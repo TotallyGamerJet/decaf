@@ -27,6 +27,7 @@ type Loader struct {
 	parent *Loader // nil for the bootstrap loader and Java loaders
 	path   []fs.FS // where a Go-side loader finds class files
 	object *Object // the java.lang.ClassLoader of a Java loader
+	mirror *Object // the object Java code sees for a Go loader (vm.loaderMu)
 	mu     sync.Mutex
 	// classes holds every class this loader has been recorded as an
 	// initiating loader of (JVMS §5.3), which includes those it defined.
@@ -34,9 +35,10 @@ type Loader struct {
 	pending map[string]*loading
 }
 
-// loading is a class being loaded by a loader.
+// loading is a class being loaded or defined by a loader.
 type loading struct {
 	thread *Thread
+	define bool // defineClass, as opposed to loadClass
 	done   chan struct{}
 }
 
@@ -51,9 +53,22 @@ func (l *Loader) Name() string { return l.name }
 // Parent returns the loader this loader asks first, or nil.
 func (l *Loader) Parent() *Loader { return l.parent }
 
-// Object returns the java.lang.ClassLoader object of a loader made by Java
-// code, or nil.
-func (l *Loader) Object() *Object { return l.object }
+// Object returns the java.lang.ClassLoader object of the loader: the
+// object of a loader made by Java code, or for a loader made in Go the one
+// the VM made when Java code first asked for it (nil before then, and
+// always nil for the bootstrap loader).
+func (l *Loader) Object() *Object {
+	l.vm.loaderMu.Lock()
+	defer l.vm.loaderMu.Unlock()
+	return l.javaObject()
+}
+
+func (l *Loader) javaObject() *Object {
+	if l.object != nil {
+		return l.object
+	}
+	return l.mirror
+}
 
 // LoadClass loads the class with the given binary name in internal form
 // (such as "java/lang/String") or array descriptor (such as "[I") using the
@@ -95,6 +110,19 @@ func linkErrorf(class, format string, args ...any) *linkError {
 // Class.forName.
 func notFound(name string) *linkError {
 	return &linkError{class: "java/lang/NoClassDefFoundError", msg: name}
+}
+
+// loaderNotFound returns the ClassNotFoundException a Java loader threw
+// for a class it could not find, or nil. Class.forName and
+// ClassLoader.loadClass rethrow it, where resolution reports a
+// NoClassDefFoundError caused by it.
+func loaderNotFound(err error) *Object {
+	var le *linkError
+	if errors.As(err, &le) && le.class == "java/lang/NoClassDefFoundError" && le.cause != nil &&
+		le.cause.class.isSubclassOfName("java/lang/ClassNotFoundException") {
+		return le.cause
+	}
+	return nil
 }
 
 func isNotFound(err error) bool {
@@ -246,24 +274,49 @@ func (l *Loader) defineRecorded(t *Thread, name string, data []byte) (*Class, er
 		}
 		name = cf.ThisClass
 	}
-	l.mu.Lock()
-	if l.classes[name] != nil || l.pending[name] != nil {
-		l.mu.Unlock()
-		return nil, linkErrorf("java/lang/LinkageError", "loader %s attempted duplicate class definition for %s", l.name, name)
+	duplicate := func() error {
+		return linkErrorf("java/lang/LinkageError", "loader %s attempted duplicate class definition for %s", l.name, name)
 	}
-	p := &loading{thread: t, done: make(chan struct{})}
-	l.pending[name] = p
-	l.mu.Unlock()
+	// A Java loader defines a class inside its loadClass, which runs while
+	// the VM has the class marked as being loaded by this thread: that
+	// definition is the one the load is waiting for.
+	var p *loading
+	for {
+		l.mu.Lock()
+		if l.classes[name] != nil {
+			l.mu.Unlock()
+			return nil, duplicate()
+		}
+		q := l.pending[name]
+		if q == nil {
+			p = &loading{thread: t, define: true, done: make(chan struct{})}
+			l.pending[name] = p
+			l.mu.Unlock()
+			break
+		}
+		l.mu.Unlock()
+		if q.thread == t {
+			if q.define {
+				return nil, duplicate()
+			}
+			break // nested in this thread's load of the class
+		}
+		if err := t.waitChan(q.done); err != nil {
+			return nil, err
+		}
+	}
 	c, err := l.define(t, name, data)
 	if err == nil {
 		err = l.vm.constraints.record(l, c)
 	}
 	l.mu.Lock()
-	delete(l.pending, name)
 	if err == nil {
 		l.classes[name] = c
 	}
-	close(p.done)
+	if p != nil {
+		delete(l.pending, name)
+		close(p.done)
+	}
 	l.mu.Unlock()
 	return c, err
 }

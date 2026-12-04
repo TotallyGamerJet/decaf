@@ -1,0 +1,23 @@
+Compiled from "Loaders.java"
+final class run.Loaders$2 implements run.Loaders$Find {
+  final run.Loaders$BlobLoader val$l1;
+
+  run.Loaders$2(run.Loaders$BlobLoader);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #1                  // Field val$l1:Lrun/Loaders$BlobLoader;
+       5: aload_0
+       6: invokespecial #2                  // Method java/lang/Object."<init>":()V
+       9: return
+
+  public void find() throws java.lang.Exception;
+    Code:
+       0: ldc           #3                  // String no.Such
+       2: iconst_1
+       3: aload_0
+       4: getfield      #1                  // Field val$l1:Lrun/Loaders$BlobLoader;
+       7: invokestatic  #4                  // Method java/lang/Class.forName:(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;
+      10: pop
+      11: return
+}

@@ -1,0 +1,4 @@
+Compiled from "Loaders.java"
+interface run.Loaders$Find {
+  public abstract void find() throws java.lang.Exception;
+}

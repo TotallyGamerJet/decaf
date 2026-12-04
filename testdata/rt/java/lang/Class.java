@@ -49,6 +49,22 @@ public final class Class<T> implements java.io.Serializable {
 		return name.substring(Math.max(dot, dollar) + 1);
 	}
 
+	public static Class<?> forName(String name) throws ClassNotFoundException {
+		return forName0(name, true, ClassLoader.getCallerClassLoader());
+	}
+
+	public static Class<?> forName(String name, boolean initialize, ClassLoader loader) throws ClassNotFoundException {
+		return forName0(name, initialize, loader);
+	}
+
+	private static native Class<?> forName0(String name, boolean initialize, ClassLoader loader) throws ClassNotFoundException;
+
+	public ClassLoader getClassLoader() {
+		return getClassLoader0();
+	}
+
+	native ClassLoader getClassLoader0();
+
 	public boolean desiredAssertionStatus() {
 		return desiredAssertionStatus0(this);
 	}

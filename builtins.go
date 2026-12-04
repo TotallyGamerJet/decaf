@@ -137,10 +137,8 @@ func (vm *VM) registerBuiltins() {
 		for c.elem != nil {
 			c = c.elem
 		}
-		if c.loader == nil {
-			return Null, nil
-		}
-		return Ref(c.loader.object), nil
+		o, err := t.vm.loaderObject(t, c.loader)
+		return Ref(o), err
 	})
 
 	// java.lang.Throwable
@@ -251,6 +249,7 @@ func (vm *VM) registerBuiltins() {
 	})
 
 	vm.registerStdio(reg)
+	vm.registerClassLoader(reg)
 }
 
 // modifiers returns the flags Class.getModifiers reports.
@@ -346,20 +345,19 @@ func classForName(t *Thread, a []Value) (Value, error) {
 		return Value{}, t.Throw("java/lang/NullPointerException", "")
 	}
 	jname := t.vm.GoString(a[0].r)
-	name := internalName(jname)
+	name, ok := binaryName(jname)
+	if !ok {
+		return Value{}, t.Throw("java/lang/ClassNotFoundException", jname)
+	}
 	l := t.vm.boot
 	if a[2].r != nil {
 		l = t.vm.loaderFor(a[2].r)
 	}
-	if len(name) > 0 && name[0] == '[' {
-		if _, err := ParseFieldType(name); err != nil {
-			return Value{}, t.Throw("java/lang/ClassNotFoundException", jname)
-		}
-	} else if !validBinaryName(name) {
-		return Value{}, t.Throw("java/lang/ClassNotFoundException", jname)
-	}
 	c, err := l.load(t, name)
 	if err != nil {
+		if cnfe := loaderNotFound(err); cnfe != nil {
+			return Value{}, &Exception{Object: cnfe}
+		}
 		if isNotFound(err) {
 			return Value{}, t.Throw("java/lang/ClassNotFoundException", jname)
 		}

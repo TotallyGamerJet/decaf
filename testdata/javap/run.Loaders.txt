@@ -1,0 +1,991 @@
+Compiled from "Loaders.java"
+public class run.Loaders {
+  public run.Loaders();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  static java.lang.String[] list(java.lang.String...);
+    Code:
+       0: aload_0
+       1: areturn
+
+  public static void main(java.lang.String[]) throws java.lang.Exception;
+    Code:
+       0: ldc           #2                  // class run/Loaders
+       2: invokevirtual #3                  // Method java/lang/Class.getClassLoader:()Ljava/lang/ClassLoader;
+       5: astore_1
+       6: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+       9: new           #5                  // class java/lang/StringBuilder
+      12: dup
+      13: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+      16: ldc           #7                  // String app loader:
+      18: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      21: aload_1
+      22: ifnull        29
+      25: iconst_1
+      26: goto          30
+      29: iconst_0
+      30: invokevirtual #9                  // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+      33: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      36: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      39: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      42: new           #5                  // class java/lang/StringBuilder
+      45: dup
+      46: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+      49: ldc           #12                 // String system loader:
+      51: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      54: invokestatic  #13                 // Method java/lang/ClassLoader.getSystemClassLoader:()Ljava/lang/ClassLoader;
+      57: aload_1
+      58: if_acmpne     65
+      61: iconst_1
+      62: goto          66
+      65: iconst_0
+      66: invokevirtual #9                  // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+      69: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      72: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      75: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      78: new           #5                  // class java/lang/StringBuilder
+      81: dup
+      82: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+      85: ldc           #14                 // String String loader:
+      87: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      90: ldc           #15                 // class java/lang/String
+      92: invokevirtual #3                  // Method java/lang/Class.getClassLoader:()Ljava/lang/ClassLoader;
+      95: invokevirtual #16                 // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+      98: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     101: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     104: aload_1
+     105: invokestatic  #17                 // Method define:(Ljava/lang/ClassLoader;)V
+     108: aload_1
+     109: invokestatic  #18                 // Method delegate:(Ljava/lang/ClassLoader;)V
+     112: aload_1
+     113: invokestatic  #19                 // Method defineErrors:(Ljava/lang/ClassLoader;)V
+     116: aload_1
+     117: invokestatic  #20                 // Method circularity:(Ljava/lang/ClassLoader;)V
+     120: aload_1
+     121: invokestatic  #21                 // Method constraints:(Ljava/lang/ClassLoader;)V
+     124: aload_1
+     125: invokestatic  #22                 // Method access:(Ljava/lang/ClassLoader;)V
+     128: return
+
+  static void define(java.lang.ClassLoader) throws java.lang.Exception;
+    Code:
+       0: new           #23                 // class run/Loaders$BlobLoader
+       3: dup
+       4: aload_0
+       5: iconst_2
+       6: anewarray     #15                 // class java/lang/String
+       9: dup
+      10: iconst_0
+      11: ldc           #24                 // String blob.Greeter
+      13: aastore
+      14: dup
+      15: iconst_1
+      16: ldc           #25                 // String blob.Init
+      18: aastore
+      19: invokespecial #26                 // Method run/Loaders$BlobLoader."<init>":(Ljava/lang/ClassLoader;[Ljava/lang/String;)V
+      22: astore_1
+      23: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      26: new           #5                  // class java/lang/StringBuilder
+      29: dup
+      30: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+      33: ldc           #27                 // String loaded before:
+      35: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      38: aload_1
+      39: ldc           #24                 // String blob.Greeter
+      41: invokevirtual #28                 // Method run/Loaders$BlobLoader.loaded:(Ljava/lang/String;)Ljava/lang/Class;
+      44: invokevirtual #16                 // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+      47: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      50: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      53: ldc           #24                 // String blob.Greeter
+      55: iconst_1
+      56: aload_1
+      57: invokestatic  #29                 // Method java/lang/Class.forName:(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;
+      60: astore_2
+      61: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      64: new           #5                  // class java/lang/StringBuilder
+      67: dup
+      68: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+      71: aload_2
+      72: invokevirtual #30                 // Method java/lang/Class.getName:()Ljava/lang/String;
+      75: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      78: ldc           #31                 // String  defined by l1:
+      80: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      83: aload_2
+      84: invokevirtual #3                  // Method java/lang/Class.getClassLoader:()Ljava/lang/ClassLoader;
+      87: aload_1
+      88: if_acmpne     95
+      91: iconst_1
+      92: goto          96
+      95: iconst_0
+      96: invokevirtual #9                  // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+      99: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     102: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     105: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     108: new           #5                  // class java/lang/StringBuilder
+     111: dup
+     112: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+     115: ldc           #32                 // String loaded after:
+     117: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     120: aload_1
+     121: ldc           #24                 // String blob.Greeter
+     123: invokevirtual #28                 // Method run/Loaders$BlobLoader.loaded:(Ljava/lang/String;)Ljava/lang/Class;
+     126: aload_2
+     127: if_acmpne     134
+     130: iconst_1
+     131: goto          135
+     134: iconst_0
+     135: invokevirtual #9                  // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+     138: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     141: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     144: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     147: new           #5                  // class java/lang/StringBuilder
+     150: dup
+     151: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+     154: ldc           #33                 // String loadClass again:
+     156: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     159: aload_1
+     160: ldc           #24                 // String blob.Greeter
+     162: invokevirtual #34                 // Method run/Loaders$BlobLoader.loadClass:(Ljava/lang/String;)Ljava/lang/Class;
+     165: aload_2
+     166: if_acmpne     173
+     169: iconst_1
+     170: goto          174
+     173: iconst_0
+     174: invokevirtual #9                  // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+     177: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     180: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     183: new           #23                 // class run/Loaders$BlobLoader
+     186: dup
+     187: aload_0
+     188: iconst_1
+     189: anewarray     #15                 // class java/lang/String
+     192: dup
+     193: iconst_0
+     194: ldc           #24                 // String blob.Greeter
+     196: aastore
+     197: invokespecial #26                 // Method run/Loaders$BlobLoader."<init>":(Ljava/lang/ClassLoader;[Ljava/lang/String;)V
+     200: astore_3
+     201: aload_3
+     202: ldc           #24                 // String blob.Greeter
+     204: invokevirtual #34                 // Method run/Loaders$BlobLoader.loadClass:(Ljava/lang/String;)Ljava/lang/Class;
+     207: astore        4
+     209: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     212: new           #5                  // class java/lang/StringBuilder
+     215: dup
+     216: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+     219: ldc           #35                 // String other loader: same
+     221: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     224: aload_2
+     225: aload         4
+     227: if_acmpne     234
+     230: iconst_1
+     231: goto          235
+     234: iconst_0
+     235: invokevirtual #9                  // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+     238: ldc           #36                 // String , assignable
+     240: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     243: aload_2
+     244: aload         4
+     246: invokevirtual #37                 // Method java/lang/Class.isAssignableFrom:(Ljava/lang/Class;)Z
+     249: invokevirtual #9                  // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+     252: ldc           #38                 // String , name
+     254: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     257: aload         4
+     259: invokevirtual #30                 // Method java/lang/Class.getName:()Ljava/lang/String;
+     262: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     265: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     268: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     271: ldc           #24                 // String blob.Greeter
+     273: iconst_1
+     274: aload_3
+     275: invokestatic  #29                 // Method java/lang/Class.forName:(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;
+     278: pop
+     279: ldc           #25                 // String blob.Init
+     281: iconst_0
+     282: aload_1
+     283: invokestatic  #29                 // Method java/lang/Class.forName:(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;
+     286: pop
+     287: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     290: ldc           #39                 // String Init loaded, not initialized
+     292: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     295: ldc           #25                 // String blob.Init
+     297: iconst_1
+     298: aload_1
+     299: invokestatic  #29                 // Method java/lang/Class.forName:(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;
+     302: pop
+     303: ldc           #25                 // String blob.Init
+     305: iconst_1
+     306: aload_1
+     307: invokestatic  #29                 // Method java/lang/Class.forName:(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;
+     310: pop
+     311: return
+
+  static void delegate(java.lang.ClassLoader) throws java.lang.Exception;
+    Code:
+       0: new           #23                 // class run/Loaders$BlobLoader
+       3: dup
+       4: aload_0
+       5: iconst_1
+       6: anewarray     #15                 // class java/lang/String
+       9: dup
+      10: iconst_0
+      11: ldc           #24                 // String blob.Greeter
+      13: aastore
+      14: invokespecial #26                 // Method run/Loaders$BlobLoader."<init>":(Ljava/lang/ClassLoader;[Ljava/lang/String;)V
+      17: astore_1
+      18: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      21: new           #5                  // class java/lang/StringBuilder
+      24: dup
+      25: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+      28: ldc           #40                 // String parent:
+      30: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      33: aload_1
+      34: invokevirtual #41                 // Method run/Loaders$BlobLoader.getParent:()Ljava/lang/ClassLoader;
+      37: aload_0
+      38: if_acmpne     45
+      41: iconst_1
+      42: goto          46
+      45: iconst_0
+      46: invokevirtual #9                  // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+      49: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      52: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      55: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      58: new           #5                  // class java/lang/StringBuilder
+      61: dup
+      62: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+      65: ldc           #42                 // String delegates app classes:
+      67: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      70: aload_1
+      71: ldc           #43                 // String run.Loaders
+      73: invokevirtual #34                 // Method run/Loaders$BlobLoader.loadClass:(Ljava/lang/String;)Ljava/lang/Class;
+      76: ldc           #2                  // class run/Loaders
+      78: if_acmpne     85
+      81: iconst_1
+      82: goto          86
+      85: iconst_0
+      86: invokevirtual #9                  // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+      89: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      92: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      95: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      98: new           #5                  // class java/lang/StringBuilder
+     101: dup
+     102: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+     105: ldc           #44                 // String delegates boot classes:
+     107: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     110: aload_1
+     111: ldc           #45                 // String java.lang.String
+     113: invokevirtual #34                 // Method run/Loaders$BlobLoader.loadClass:(Ljava/lang/String;)Ljava/lang/Class;
+     116: ldc           #15                 // class java/lang/String
+     118: if_acmpne     125
+     121: iconst_1
+     122: goto          126
+     125: iconst_0
+     126: invokevirtual #9                  // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+     129: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     132: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     135: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     138: new           #5                  // class java/lang/StringBuilder
+     141: dup
+     142: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+     145: ldc           #46                 // String forName from app code:
+     147: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     150: ldc           #43                 // String run.Loaders
+     152: invokestatic  #47                 // Method java/lang/Class.forName:(Ljava/lang/String;)Ljava/lang/Class;
+     155: ldc           #2                  // class run/Loaders
+     157: if_acmpne     164
+     160: iconst_1
+     161: goto          165
+     164: iconst_0
+     165: invokevirtual #9                  // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+     168: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     171: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     174: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     177: new           #5                  // class java/lang/StringBuilder
+     180: dup
+     181: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+     184: ldc           #48                 // String app loader loadClass:
+     186: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     189: aload_0
+     190: ldc           #43                 // String run.Loaders
+     192: invokevirtual #49                 // Method java/lang/ClassLoader.loadClass:(Ljava/lang/String;)Ljava/lang/Class;
+     195: ldc           #2                  // class run/Loaders
+     197: if_acmpne     204
+     200: iconst_1
+     201: goto          205
+     204: iconst_0
+     205: invokevirtual #9                  // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+     208: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     211: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     214: new           #50                 // class run/Loaders$1
+     217: dup
+     218: invokespecial #51                 // Method run/Loaders$1."<init>":()V
+     221: invokestatic  #52                 // Method notFound:(Lrun/Loaders$Find;)V
+     224: aload_1
+     225: astore_2
+     226: new           #53                 // class run/Loaders$2
+     229: dup
+     230: aload_2
+     231: invokespecial #54                 // Method run/Loaders$2."<init>":(Lrun/Loaders$BlobLoader;)V
+     234: invokestatic  #52                 // Method notFound:(Lrun/Loaders$Find;)V
+     237: new           #55                 // class run/Loaders$3
+     240: dup
+     241: aload_2
+     242: invokespecial #56                 // Method run/Loaders$3."<init>":(Lrun/Loaders$BlobLoader;)V
+     245: invokestatic  #52                 // Method notFound:(Lrun/Loaders$Find;)V
+     248: new           #23                 // class run/Loaders$BlobLoader
+     251: dup
+     252: aconst_null
+     253: iconst_1
+     254: anewarray     #15                 // class java/lang/String
+     257: dup
+     258: iconst_0
+     259: ldc           #24                 // String blob.Greeter
+     261: aastore
+     262: invokespecial #26                 // Method run/Loaders$BlobLoader."<init>":(Ljava/lang/ClassLoader;[Ljava/lang/String;)V
+     265: astore_3
+     266: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     269: new           #5                  // class java/lang/StringBuilder
+     272: dup
+     273: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+     276: ldc           #57                 // String no parent: boot class
+     278: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     281: aload_3
+     282: ldc           #58                 // String java.lang.Object
+     284: invokevirtual #34                 // Method run/Loaders$BlobLoader.loadClass:(Ljava/lang/String;)Ljava/lang/Class;
+     287: ldc           #59                 // class java/lang/Object
+     289: if_acmpne     296
+     292: iconst_1
+     293: goto          297
+     296: iconst_0
+     297: invokevirtual #9                  // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+     300: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     303: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     306: new           #60                 // class run/Loaders$4
+     309: dup
+     310: aload_3
+     311: invokespecial #61                 // Method run/Loaders$4."<init>":(Lrun/Loaders$BlobLoader;)V
+     314: invokestatic  #52                 // Method notFound:(Lrun/Loaders$Find;)V
+     317: return
+
+  static void notFound(run.Loaders$Find) throws java.lang.Exception;
+    Code:
+       0: aload_0
+       1: invokeinterface #62,  1           // InterfaceMethod run/Loaders$Find.find:()V
+       6: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+       9: ldc           #63                 // String found
+      11: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      14: goto          25
+      17: astore_1
+      18: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      21: aload_1
+      22: invokevirtual #65                 // Method java/io/PrintStream.println:(Ljava/lang/Object;)V
+      25: return
+    Exception table:
+       from    to  target type
+           0    14    17   Class java/lang/ClassNotFoundException
+
+  static void defineErrors(java.lang.ClassLoader);
+    Code:
+       0: ldc           #66                 // String v1
+       2: ldc           #24                 // String blob.Greeter
+       4: invokestatic  #67                 // Method run/Blobs.get:(Ljava/lang/String;Ljava/lang/String;)[B
+       7: astore_1
+       8: new           #23                 // class run/Loaders$BlobLoader
+      11: dup
+      12: aload_0
+      13: iconst_1
+      14: anewarray     #15                 // class java/lang/String
+      17: dup
+      18: iconst_0
+      19: ldc           #24                 // String blob.Greeter
+      21: aastore
+      22: invokespecial #26                 // Method run/Loaders$BlobLoader."<init>":(Ljava/lang/ClassLoader;[Ljava/lang/String;)V
+      25: astore_2
+      26: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      29: new           #5                  // class java/lang/StringBuilder
+      32: dup
+      33: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+      36: ldc           #68                 // String defined:
+      38: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      41: aload_2
+      42: aconst_null
+      43: aload_1
+      44: iconst_0
+      45: aload_1
+      46: arraylength
+      47: invokevirtual #69                 // Method run/Loaders$BlobLoader.define:(Ljava/lang/String;[BII)Ljava/lang/Class;
+      50: invokevirtual #30                 // Method java/lang/Class.getName:()Ljava/lang/String;
+      53: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      56: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      59: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      62: ldc           #70                 // String duplicate
+      64: aload_2
+      65: ldc           #24                 // String blob.Greeter
+      67: aload_1
+      68: iconst_0
+      69: aload_1
+      70: arraylength
+      71: iconst_0
+      72: invokestatic  #71                 // Method tryDefine:(Ljava/lang/String;Lrun/Loaders$BlobLoader;Ljava/lang/String;[BIIZ)V
+      75: new           #23                 // class run/Loaders$BlobLoader
+      78: dup
+      79: aload_0
+      80: iconst_0
+      81: anewarray     #15                 // class java/lang/String
+      84: invokespecial #26                 // Method run/Loaders$BlobLoader."<init>":(Ljava/lang/ClassLoader;[Ljava/lang/String;)V
+      87: astore_3
+      88: ldc           #72                 // String wrong name
+      90: aload_3
+      91: ldc           #73                 // String blob.Other
+      93: aload_1
+      94: iconst_0
+      95: aload_1
+      96: arraylength
+      97: iconst_1
+      98: invokestatic  #71                 // Method tryDefine:(Ljava/lang/String;Lrun/Loaders$BlobLoader;Ljava/lang/String;[BIIZ)V
+     101: ldc           #74                 // String java package
+     103: aload_3
+     104: ldc           #75                 // String java.lang.Greeter
+     106: aload_1
+     107: iconst_0
+     108: aload_1
+     109: arraylength
+     110: iconst_1
+     111: invokestatic  #71                 // Method tryDefine:(Ljava/lang/String;Lrun/Loaders$BlobLoader;Ljava/lang/String;[BIIZ)V
+     114: ldc           #76                 // String slash
+     116: aload_3
+     117: ldc           #77                 // String blob/Greeter
+     119: aload_1
+     120: iconst_0
+     121: aload_1
+     122: arraylength
+     123: iconst_1
+     124: invokestatic  #71                 // Method tryDefine:(Ljava/lang/String;Lrun/Loaders$BlobLoader;Ljava/lang/String;[BIIZ)V
+     127: ldc           #78                 // String not a class file
+     129: aload_3
+     130: ldc           #79                 // String blob.Bad
+     132: iconst_3
+     133: newarray       byte
+     135: dup
+     136: iconst_0
+     137: iconst_1
+     138: bastore
+     139: dup
+     140: iconst_1
+     141: iconst_2
+     142: bastore
+     143: dup
+     144: iconst_2
+     145: iconst_3
+     146: bastore
+     147: iconst_0
+     148: iconst_3
+     149: iconst_0
+     150: invokestatic  #71                 // Method tryDefine:(Ljava/lang/String;Lrun/Loaders$BlobLoader;Ljava/lang/String;[BIIZ)V
+     153: ldc           #80                 // String truncated
+     155: aload_3
+     156: ldc           #24                 // String blob.Greeter
+     158: aload_1
+     159: iconst_0
+     160: aload_1
+     161: arraylength
+     162: iconst_1
+     163: isub
+     164: iconst_0
+     165: invokestatic  #71                 // Method tryDefine:(Ljava/lang/String;Lrun/Loaders$BlobLoader;Ljava/lang/String;[BIIZ)V
+     168: ldc           #81                 // String bad range
+     170: aload_3
+     171: ldc           #24                 // String blob.Greeter
+     173: aload_1
+     174: bipush        10
+     176: aload_1
+     177: arraylength
+     178: iconst_0
+     179: invokestatic  #71                 // Method tryDefine:(Ljava/lang/String;Lrun/Loaders$BlobLoader;Ljava/lang/String;[BIIZ)V
+     182: ldc           #82                 // String negative length
+     184: aload_3
+     185: ldc           #24                 // String blob.Greeter
+     187: aload_1
+     188: iconst_0
+     189: iconst_m1
+     190: iconst_0
+     191: invokestatic  #71                 // Method tryDefine:(Ljava/lang/String;Lrun/Loaders$BlobLoader;Ljava/lang/String;[BIIZ)V
+     194: ldc           #83                 // String null bytes
+     196: aload_3
+     197: ldc           #24                 // String blob.Greeter
+     199: aconst_null
+     200: iconst_0
+     201: iconst_0
+     202: iconst_0
+     203: invokestatic  #71                 // Method tryDefine:(Ljava/lang/String;Lrun/Loaders$BlobLoader;Ljava/lang/String;[BIIZ)V
+     206: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     209: new           #5                  // class java/lang/StringBuilder
+     212: dup
+     213: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+     216: ldc           #84                 // String still definable:
+     218: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     221: aload_3
+     222: ldc           #24                 // String blob.Greeter
+     224: aload_1
+     225: iconst_0
+     226: aload_1
+     227: arraylength
+     228: invokevirtual #69                 // Method run/Loaders$BlobLoader.define:(Ljava/lang/String;[BII)Ljava/lang/Class;
+     231: invokevirtual #30                 // Method java/lang/Class.getName:()Ljava/lang/String;
+     234: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     237: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     240: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     243: return
+
+  static void tryDefine(java.lang.String, run.Loaders$BlobLoader, java.lang.String, byte[], int, int, boolean);
+    Code:
+       0: aload_1
+       1: aload_2
+       2: aload_3
+       3: iload         4
+       5: iload         5
+       7: invokevirtual #69                 // Method run/Loaders$BlobLoader.define:(Ljava/lang/String;[BII)Ljava/lang/Class;
+      10: pop
+      11: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      14: new           #5                  // class java/lang/StringBuilder
+      17: dup
+      18: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+      21: aload_0
+      22: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      25: ldc           #85                 // String : defined
+      27: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      30: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      33: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      36: goto          90
+      39: astore        7
+      41: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      44: new           #5                  // class java/lang/StringBuilder
+      47: dup
+      48: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+      51: aload_0
+      52: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      55: ldc           #87                 // String :
+      57: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      60: iload         6
+      62: ifeq          73
+      65: aload         7
+      67: invokevirtual #88                 // Method java/lang/Throwable.toString:()Ljava/lang/String;
+      70: goto          81
+      73: aload         7
+      75: invokevirtual #89                 // Method java/lang/Object.getClass:()Ljava/lang/Class;
+      78: invokevirtual #30                 // Method java/lang/Class.getName:()Ljava/lang/String;
+      81: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      84: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      87: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      90: return
+    Exception table:
+       from    to  target type
+           0    36    39   Class java/lang/Throwable
+
+  static void circularity(java.lang.ClassLoader) throws java.lang.Exception;
+    Code:
+       0: new           #23                 // class run/Loaders$BlobLoader
+       3: dup
+       4: aload_0
+       5: iconst_2
+       6: anewarray     #15                 // class java/lang/String
+       9: dup
+      10: iconst_0
+      11: ldc           #90                 // String blob.A
+      13: aastore
+      14: dup
+      15: iconst_1
+      16: ldc           #91                 // String v2:blob.B
+      18: aastore
+      19: invokespecial #26                 // Method run/Loaders$BlobLoader."<init>":(Ljava/lang/ClassLoader;[Ljava/lang/String;)V
+      22: astore_1
+      23: aload_1
+      24: ldc           #90                 // String blob.A
+      26: invokevirtual #34                 // Method run/Loaders$BlobLoader.loadClass:(Ljava/lang/String;)Ljava/lang/Class;
+      29: pop
+      30: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      33: ldc           #92                 // String circularity: loaded
+      35: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      38: goto          73
+      41: astore_2
+      42: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      45: new           #5                  // class java/lang/StringBuilder
+      48: dup
+      49: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+      52: ldc           #94                 // String circularity:
+      54: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      57: aload_2
+      58: invokevirtual #89                 // Method java/lang/Object.getClass:()Ljava/lang/Class;
+      61: invokevirtual #30                 // Method java/lang/Class.getName:()Ljava/lang/String;
+      64: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      67: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      70: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      73: new           #23                 // class run/Loaders$BlobLoader
+      76: dup
+      77: aload_0
+      78: iconst_2
+      79: anewarray     #15                 // class java/lang/String
+      82: dup
+      83: iconst_0
+      84: ldc           #90                 // String blob.A
+      86: aastore
+      87: dup
+      88: iconst_1
+      89: ldc           #95                 // String blob.B
+      91: aastore
+      92: invokespecial #26                 // Method run/Loaders$BlobLoader."<init>":(Ljava/lang/ClassLoader;[Ljava/lang/String;)V
+      95: astore_2
+      96: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      99: new           #5                  // class java/lang/StringBuilder
+     102: dup
+     103: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+     106: ldc           #96                 // String A's superclass:
+     108: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     111: aload_2
+     112: ldc           #90                 // String blob.A
+     114: invokevirtual #34                 // Method run/Loaders$BlobLoader.loadClass:(Ljava/lang/String;)Ljava/lang/Class;
+     117: invokevirtual #97                 // Method java/lang/Class.getSuperclass:()Ljava/lang/Class;
+     120: invokevirtual #30                 // Method java/lang/Class.getName:()Ljava/lang/String;
+     123: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     126: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     129: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     132: return
+    Exception table:
+       from    to  target type
+          23    38    41   Class java/lang/ClassCircularityError
+
+  static void constraints(java.lang.ClassLoader) throws java.lang.Exception;
+    Code:
+       0: new           #23                 // class run/Loaders$BlobLoader
+       3: dup
+       4: aload_0
+       5: iconst_2
+       6: anewarray     #15                 // class java/lang/String
+       9: dup
+      10: iconst_0
+      11: ldc           #98                 // String blob.D
+      13: aastore
+      14: dup
+      15: iconst_1
+      16: ldc           #99                 // String v2:blob.T
+      18: aastore
+      19: invokespecial #26                 // Method run/Loaders$BlobLoader."<init>":(Ljava/lang/ClassLoader;[Ljava/lang/String;)V
+      22: astore_1
+      23: new           #23                 // class run/Loaders$BlobLoader
+      26: dup
+      27: aload_0
+      28: iconst_1
+      29: anewarray     #15                 // class java/lang/String
+      32: dup
+      33: iconst_0
+      34: ldc           #100                // String blob.C
+      36: aastore
+      37: invokestatic  #101                // Method list:([Ljava/lang/String;)[Ljava/lang/String;
+      40: aload_1
+      41: iconst_2
+      42: anewarray     #15                 // class java/lang/String
+      45: dup
+      46: iconst_0
+      47: ldc           #98                 // String blob.D
+      49: aastore
+      50: dup
+      51: iconst_1
+      52: ldc           #102                // String blob.T
+      54: aastore
+      55: invokestatic  #101                // Method list:([Ljava/lang/String;)[Ljava/lang/String;
+      58: invokespecial #103                // Method run/Loaders$BlobLoader."<init>":(Ljava/lang/ClassLoader;[Ljava/lang/String;Ljava/lang/ClassLoader;[Ljava/lang/String;)V
+      61: astore_2
+      62: ldc           #100                // String blob.C
+      64: iconst_1
+      65: aload_2
+      66: invokestatic  #29                 // Method java/lang/Class.forName:(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;
+      69: pop
+      70: aload_1
+      71: ldc           #102                // String blob.T
+      73: invokevirtual #34                 // Method run/Loaders$BlobLoader.loadClass:(Ljava/lang/String;)Ljava/lang/Class;
+      76: pop
+      77: new           #23                 // class run/Loaders$BlobLoader
+      80: dup
+      81: aload_0
+      82: iconst_2
+      83: anewarray     #15                 // class java/lang/String
+      86: dup
+      87: iconst_0
+      88: ldc           #100                // String blob.C
+      90: aastore
+      91: dup
+      92: iconst_1
+      93: ldc           #102                // String blob.T
+      95: aastore
+      96: invokestatic  #101                // Method list:([Ljava/lang/String;)[Ljava/lang/String;
+      99: aload_1
+     100: iconst_1
+     101: anewarray     #15                 // class java/lang/String
+     104: dup
+     105: iconst_0
+     106: ldc           #98                 // String blob.D
+     108: aastore
+     109: invokestatic  #101                // Method list:([Ljava/lang/String;)[Ljava/lang/String;
+     112: invokespecial #103                // Method run/Loaders$BlobLoader."<init>":(Ljava/lang/ClassLoader;[Ljava/lang/String;Ljava/lang/ClassLoader;[Ljava/lang/String;)V
+     115: astore_3
+     116: iconst_0
+     117: istore        4
+     119: iload         4
+     121: iconst_2
+     122: if_icmpge     197
+     125: ldc           #100                // String blob.C
+     127: iconst_1
+     128: aload_3
+     129: invokestatic  #29                 // Method java/lang/Class.forName:(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;
+     132: pop
+     133: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     136: ldc           #104                // String constraint: initialized
+     138: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     141: goto          191
+     144: astore        5
+     146: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     149: new           #5                  // class java/lang/StringBuilder
+     152: dup
+     153: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+     156: ldc           #106                // String constraint:
+     158: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     161: iload         4
+     163: ifne          177
+     166: aload         5
+     168: invokevirtual #89                 // Method java/lang/Object.getClass:()Ljava/lang/Class;
+     171: invokevirtual #30                 // Method java/lang/Class.getName:()Ljava/lang/String;
+     174: goto          182
+     177: aload         5
+     179: invokevirtual #107                // Method java/lang/LinkageError.toString:()Ljava/lang/String;
+     182: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     185: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     188: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     191: iinc          4, 1
+     194: goto          119
+     197: return
+    Exception table:
+       from    to  target type
+         125   141   144   Class java/lang/LinkageError
+
+  static void access(java.lang.ClassLoader) throws java.lang.Exception;
+    Code:
+       0: bipush        8
+       2: anewarray     #15                 // class java/lang/String
+       5: dup
+       6: iconst_0
+       7: ldc           #108                // String blob.UseF
+       9: aastore
+      10: dup
+      11: iconst_1
+      12: ldc           #109                // String blob.UseS
+      14: aastore
+      15: dup
+      16: iconst_2
+      17: ldc           #110                // String blob.UseM
+      19: aastore
+      20: dup
+      21: iconst_3
+      22: ldc           #111                // String blob.UseN
+      24: aastore
+      25: dup
+      26: iconst_4
+      27: ldc           #112                // String blob.UsePkg
+      29: aastore
+      30: dup
+      31: iconst_5
+      32: ldc           #113                // String blob.UseGone
+      34: aastore
+      35: dup
+      36: bipush        6
+      38: ldc           #114                // String blob.other.UseP
+      40: aastore
+      41: dup
+      42: bipush        7
+      44: ldc           #115                // String blob.other.UseHidden
+      46: aastore
+      47: astore_1
+      48: aload_1
+      49: arraylength
+      50: iconst_2
+      51: iadd
+      52: anewarray     #15                 // class java/lang/String
+      55: astore_2
+      56: aload_1
+      57: arraylength
+      58: iconst_2
+      59: iadd
+      60: anewarray     #15                 // class java/lang/String
+      63: astore_3
+      64: iconst_0
+      65: istore        4
+      67: iload         4
+      69: aload_1
+      70: arraylength
+      71: if_icmpge     96
+      74: aload_2
+      75: iload         4
+      77: aload_1
+      78: iload         4
+      80: aaload
+      81: aastore
+      82: aload_3
+      83: iload         4
+      85: aload_1
+      86: iload         4
+      88: aaload
+      89: aastore
+      90: iinc          4, 1
+      93: goto          67
+      96: aload_2
+      97: aload_1
+      98: arraylength
+      99: ldc           #116                // String blob.Target
+     101: aastore
+     102: aload_2
+     103: aload_1
+     104: arraylength
+     105: iconst_1
+     106: iadd
+     107: ldc           #117                // String blob.Hidden
+     109: aastore
+     110: aload_3
+     111: aload_1
+     112: arraylength
+     113: ldc           #118                // String v2:blob.Target
+     115: aastore
+     116: aload_3
+     117: aload_1
+     118: arraylength
+     119: iconst_1
+     120: iadd
+     121: ldc           #119                // String v2:blob.Hidden
+     123: aastore
+     124: new           #23                 // class run/Loaders$BlobLoader
+     127: dup
+     128: aload_0
+     129: aload_2
+     130: invokespecial #26                 // Method run/Loaders$BlobLoader."<init>":(Ljava/lang/ClassLoader;[Ljava/lang/String;)V
+     133: astore        4
+     135: new           #23                 // class run/Loaders$BlobLoader
+     138: dup
+     139: aload_0
+     140: aload_3
+     141: invokespecial #26                 // Method run/Loaders$BlobLoader."<init>":(Ljava/lang/ClassLoader;[Ljava/lang/String;)V
+     144: astore        5
+     146: aload_1
+     147: astore        6
+     149: aload         6
+     151: arraylength
+     152: istore        7
+     154: iconst_0
+     155: istore        8
+     157: iload         8
+     159: iload         7
+     161: if_icmpge     186
+     164: aload         6
+     166: iload         8
+     168: aaload
+     169: astore        9
+     171: aload         9
+     173: iconst_1
+     174: aload         4
+     176: invokestatic  #29                 // Method java/lang/Class.forName:(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;
+     179: pop
+     180: iinc          8, 1
+     183: goto          157
+     186: aload_1
+     187: astore        6
+     189: aload         6
+     191: arraylength
+     192: istore        7
+     194: iconst_0
+     195: istore        8
+     197: iload         8
+     199: iload         7
+     201: if_icmpge     268
+     204: aload         6
+     206: iload         8
+     208: aaload
+     209: astore        9
+     211: aload         9
+     213: iconst_1
+     214: aload         5
+     216: invokestatic  #29                 // Method java/lang/Class.forName:(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;
+     219: pop
+     220: goto          262
+     223: astore        10
+     225: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     228: new           #5                  // class java/lang/StringBuilder
+     231: dup
+     232: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+     235: aload         9
+     237: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     240: ldc           #87                 // String :
+     242: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     245: aload         10
+     247: invokevirtual #89                 // Method java/lang/Object.getClass:()Ljava/lang/Class;
+     250: invokevirtual #30                 // Method java/lang/Class.getName:()Ljava/lang/String;
+     253: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     256: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     259: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     262: iinc          8, 1
+     265: goto          197
+     268: new           #23                 // class run/Loaders$BlobLoader
+     271: dup
+     272: aload_0
+     273: iconst_1
+     274: anewarray     #15                 // class java/lang/String
+     277: dup
+     278: iconst_0
+     279: ldc           #116                // String blob.Target
+     281: aastore
+     282: invokespecial #26                 // Method run/Loaders$BlobLoader."<init>":(Ljava/lang/ClassLoader;[Ljava/lang/String;)V
+     285: astore        6
+     287: new           #23                 // class run/Loaders$BlobLoader
+     290: dup
+     291: aload_0
+     292: iconst_1
+     293: anewarray     #15                 // class java/lang/String
+     296: dup
+     297: iconst_0
+     298: ldc           #112                // String blob.UsePkg
+     300: aastore
+     301: invokestatic  #101                // Method list:([Ljava/lang/String;)[Ljava/lang/String;
+     304: aload         6
+     306: iconst_1
+     307: anewarray     #15                 // class java/lang/String
+     310: dup
+     311: iconst_0
+     312: ldc           #116                // String blob.Target
+     314: aastore
+     315: invokestatic  #101                // Method list:([Ljava/lang/String;)[Ljava/lang/String;
+     318: invokespecial #103                // Method run/Loaders$BlobLoader."<init>":(Ljava/lang/ClassLoader;[Ljava/lang/String;Ljava/lang/ClassLoader;[Ljava/lang/String;)V
+     321: astore        7
+     323: ldc           #112                // String blob.UsePkg
+     325: iconst_1
+     326: aload         7
+     328: invokestatic  #29                 // Method java/lang/Class.forName:(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;
+     331: pop
+     332: goto          369
+     335: astore        8
+     337: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     340: new           #5                  // class java/lang/StringBuilder
+     343: dup
+     344: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+     347: ldc           #120                // String other runtime package:
+     349: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     352: aload         8
+     354: invokevirtual #89                 // Method java/lang/Object.getClass:()Ljava/lang/Class;
+     357: invokevirtual #30                 // Method java/lang/Class.getName:()Ljava/lang/String;
+     360: invokevirtual #8                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     363: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     366: invokevirtual #11                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     369: return
+    Exception table:
+       from    to  target type
+         211   220   223   Class java/lang/LinkageError
+         323   332   335   Class java/lang/LinkageError
+}

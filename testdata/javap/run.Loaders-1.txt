@@ -1,0 +1,15 @@
+Compiled from "Loaders.java"
+final class run.Loaders$1 implements run.Loaders$Find {
+  run.Loaders$1();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  public void find() throws java.lang.Exception;
+    Code:
+       0: ldc           #2                  // String blob.Greeter
+       2: invokestatic  #3                  // Method java/lang/Class.forName:(Ljava/lang/String;)Ljava/lang/Class;
+       5: pop
+       6: return
+}

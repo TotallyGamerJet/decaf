@@ -1,0 +1,55 @@
+app loader: true
+system loader: true
+String loader: null
+loaded before: null
+Greeter initialized by run.Loaders$BlobLoader
+blob.Greeter defined by l1: true
+loaded after: true
+loadClass again: true
+other loader: same false, assignable false, name blob.Greeter
+Greeter initialized by run.Loaders$BlobLoader
+Init loaded, not initialized
+Init initialized
+parent: true
+delegates app classes: true
+delegates boot classes: true
+forName from app code: true
+app loader loadClass: true
+java.lang.ClassNotFoundException: blob.Greeter
+java.lang.ClassNotFoundException: no.Such
+java.lang.ClassNotFoundException: blob.Missing
+no parent: boot class true
+java.lang.ClassNotFoundException: run.Loaders
+defined: blob.Greeter
+duplicate: java.lang.LinkageError
+wrong name: java.lang.NoClassDefFoundError: blob/Other (wrong name: blob/Greeter)
+java package: java.lang.SecurityException: Prohibited package name: java.lang
+slash: java.lang.NoClassDefFoundError: IllegalName: blob/Greeter
+not a class file: java.lang.ClassFormatError
+truncated: java.lang.ClassFormatError
+bad range: java.lang.ArrayIndexOutOfBoundsException
+negative length: java.lang.ArrayIndexOutOfBoundsException
+null bytes: java.lang.NullPointerException
+still definable: blob.Greeter
+circularity: java.lang.ClassCircularityError
+A's superclass: blob.B
+C calls D.m(T2)
+constraint: java.lang.LinkageError
+constraint: java.lang.NoClassDefFoundError: Could not initialize class blob.C
+UseF got 1
+UseS got 2
+UseM got 3
+UseN got 4
+UsePkg got 5
+UseGone got 7
+UseP got 6
+UseHidden got 8
+blob.UseF: java.lang.IllegalAccessError
+blob.UseS: java.lang.IncompatibleClassChangeError
+blob.UseM: java.lang.IllegalAccessError
+blob.UseN: java.lang.IncompatibleClassChangeError
+UsePkg got 5
+blob.UseGone: java.lang.NoSuchFieldError
+blob.other.UseP: java.lang.IllegalAccessError
+blob.other.UseHidden: java.lang.IllegalAccessError
+other runtime package: java.lang.IllegalAccessError

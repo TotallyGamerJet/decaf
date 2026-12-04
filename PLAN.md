@@ -90,6 +90,19 @@ accepting newer files.
   `java.lang.ClassLoader` become loaders whose `loadClass` is called through
   Java, and `defineClass` natives define classes in them. `fs.FS` is the
   extension point for class bytes; no separate interface is needed.
+- Java code sees a Go loader (application or `NewLoader`) as an instance
+  of `jvm.GoClassLoader`, a final subclass of `java.lang.ClassLoader` that
+  the VM writes as a class file and defines with the bootstrap loader the
+  first time Java asks (`Class.getClassLoader`,
+  `ClassLoader.getSystemClassLoader`). Its `loadClass(String, boolean)` is
+  a native that loads with the Go loader, and its `parent` field holds the
+  parent's object, so Java loaders can delegate to Go loaders. The
+  bootstrap loader is null, as in the JDK.
+- A Java loader's `defineClass` inside its own `loadClass` completes the
+  load the VM is waiting for; a second definition of a name is a
+  LinkageError. Class.forName and `loadClass` rethrow the
+  ClassNotFoundException of a Java loader; resolution wraps it in a
+  NoClassDefFoundError.
 - Class identity is (binary name, defining loader). Each loader records the
   classes it defined and those it initiated. Loader constraints (§5.3.4)
   are checked when fields and methods are resolved across loaders.
@@ -231,8 +244,8 @@ jar, err := jvm.OpenJAR(r, size, jvm.JARLimits{})
 | 1 | Class-file parser, constant pool, MUTF-8, descriptors, attributes, decoder, disassembler | done |
 | 2 | Values, frames, operand stack, locals, arithmetic, branches, switches, static calls, jsr/ret | done |
 | 3 | Objects, arrays, fields, identity, type checks | done |
-| 4 | Inheritance, interfaces, dispatch, resolution, access control | done; access-error cases untested (see remaining work) |
-| 5 | Loaders, linking, initialization, verification | partly done: loading, linking, §2.17.5 initialization, loader constraints and the verifiers (static constraints, type checking, inference); Java class loaders to do |
+| 4 | Inheritance, interfaces, dispatch, resolution, access control | done |
+| 5 | Loaders, linking, initialization, verification | done |
 | 6 | Exceptions | implemented and tested by programs; see remaining work |
 | 7 | Natives | implemented and tested (registry, reentrancy, UnsatisfiedLinkError, Go errors) |
 | 8 | Threads and monitors | implemented and tested by programs; see remaining work |
@@ -332,6 +345,7 @@ again as javac compiles them, compared with JDK 8.
 | Exceptions, finally, stack traces, causes, uncaught output | done; byte-identical with JDK 8 |
 | StackOverflowError, OutOfMemoryError from limits | done; TestLimits |
 | Threads, monitors, wait/notify, interrupt, join, daemon | done; run.Threads |
+| Class loaders: Java-defined, Go (`NewLoader`, `DefineClass`), Class.forName, loader constraints, circularity, duplicate definitions, access errors across versions and runtime packages | done; run.Loaders, TestNewLoader, TestDefineClass, TestClassCircularity, TestConcurrentLoading |
 | System.exit, Runtime.halt | done; run.Exit, TestExitAndLeftoverThreads |
 | Cancellation, Close, instruction limits | done; TestCancel, TestClose, TestLimits |
 | Standard streams (FileInputStream/FileOutputStream natives, fds 0-2 only) | done |
@@ -344,7 +358,10 @@ replace them: Object (getClass, hashCode, clone, notify, notifyAll, wait),
 System (arraycopy, identityHashCode, currentTimeMillis, nanoTime), Class
 (name, modifiers, isInstance, isAssignableFrom, isInterface, isArray,
 isPrimitive, superclass, component type, getPrimitiveClass, forName0,
-desiredAssertionStatus0, getClassLoader0), Throwable (fillInStackTrace,
+desiredAssertionStatus0, getClassLoader0), ClassLoader (defineClass1,
+resolveClass0, findBootstrapClass, findLoadedClass0, and
+getSystemClassLoader0, which OpenJDK does in Java),
+`sun.reflect.Reflection.getCallerClass(int)`, Throwable (fillInStackTrace,
 getStackTraceDepth, getStackTraceElement), String.intern, Float and Double
 bit conversions, StrictMath.sqrt, Thread (currentThread, start0, isAlive,
 sleep, yield, interrupt0, isInterrupted, holdsLock, setPriority0),
@@ -355,7 +372,9 @@ and FileOutputStream on file descriptors 0-2, and the `registerNatives` /
 ## Testing
 
 - `testdata/src`: Java sources of fixtures (`disasm/` for the
-  disassembler, `run/` and `old/run/` programs for the interpreter);
+  disassembler, `run/` and `old/run/` programs for the interpreter,
+  `blob/v1` and `blob/v2` for the class loaders of `run/Loaders.java`,
+  which gets them as the generated `run/Blobs.java`);
   `testdata/rt`: the minimal class library the tests run on, compiled
   alone (empty boot class path) so that it is self-contained. Its
   `Float.toString` and `Double.toString` are natives the tests register.
@@ -383,28 +402,20 @@ and FileOutputStream on file descriptors 0-2, and the `registerNatives` /
 
 In order. Each item lists what "done" means.
 
-1. **Phase 5, loaders.** A `java.lang.ClassLoader` in the test library and
-   natives for `defineClass`/`findLoadedClass`/`findBootstrapClass`;
-   tests for Java-defined loaders, `Class.forName` (re-add it to the test
-   library), loader constraints violations (LinkageError), class
-   circularity, duplicate definitions, `NewLoader` delegation, and the
-   access-control failures of phase 4 (IllegalAccessError for private,
-   package-private across runtime packages and protected members;
-   IncompatibleClassChangeError for static/instance mismatches).
-2. **Phase 6.** Tests for exceptions thrown while making exceptions
+1. **Phase 6.** Tests for exceptions thrown while making exceptions
    (OOME and StackOverflowError inside constructors), catch types that fail
    to resolve, and monitors released by abrupt completion of synchronized
    methods.
-3. **Phase 8.** Stress tests under `-race` (many threads contending on
+2. **Phase 8.** Stress tests under `-race` (many threads contending on
    monitors, `wait` with timeouts, `join(millis)`, interrupting threads
    blocked on monitor entry), and on js/wasm.
-4. **Phase 9.** `OpenJAR` over `archive/zip` with entry-count and size
+3. **Phase 9.** `OpenJAR` over `archive/zip` with entry-count and size
    limits, manifest `Main-Class` and `Class-Path`, `FuzzJAR`, an example.
-5. **Phase 10.** Evaluate GNU Classpath and phoneME (licenses, natives
+4. **Phase 10.** Evaluate GNU Classpath and phoneME (licenses, natives
    needed, Java ME/BD-J fit, wasm): write up the findings and ask before
    vendoring either. Reflection natives, `java.lang.ref` with
    `weak.Pointer`, `System.initProperties` from `Options.Properties`,
    fdlibm-exact StrictMath (only `sqrt` is exact today).
-6. **Phase 11.** Conformance matrix review, benchmarks (interpreter loop,
+5. **Phase 11.** Conformance matrix review, benchmarks (interpreter loop,
    calls, allocation), Windows and Linux runs on the Parallels VMs, the
    wasm example, and the remaining documentation.
