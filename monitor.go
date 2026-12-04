@@ -149,15 +149,22 @@ func (t *Thread) wait(o *Object, timeout time.Duration) error {
 	m.mu.Unlock()
 
 	err := t.park(timeout)
+	if errors.Is(err, errInterrupted) {
+		err = nil // decided below
+	}
 
+	// A notify takes the thread out of the wait set. One that is still in
+	// it woke for an interrupt, a timeout or spuriously. A thread both
+	// notified and interrupted returns normally with the interrupt still
+	// pending, so that the notification is not lost (JLS §17.2.4).
 	m.mu.Lock()
+	notified := !slices.Contains(m.waiters, t)
 	m.waiters = slices.DeleteFunc(m.waiters, func(w *Thread) bool { return w == t })
 	m.mu.Unlock()
 	if aerr := t.monitorAcquire(m, count); aerr != nil {
 		return aerr
 	}
-	if errors.Is(err, errInterrupted) {
-		t.interrupted.Store(false)
+	if err == nil && !notified && t.interrupted.Swap(false) {
 		return linkErrorf("java/lang/InterruptedException", "")
 	}
 	return err

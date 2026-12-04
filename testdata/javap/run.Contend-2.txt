@@ -1,0 +1,63 @@
+Compiled from "Contend.java"
+final class run.Contend$2 extends java.lang.Thread {
+  final boolean val$producer;
+
+  final run.Contend$Buffer val$b;
+
+  final run.Contend$Counter val$total;
+
+  run.Contend$2(boolean, run.Contend$Buffer, run.Contend$Counter);
+    Code:
+       0: aload_0
+       1: iload_1
+       2: putfield      #1                  // Field val$producer:Z
+       5: aload_0
+       6: aload_2
+       7: putfield      #2                  // Field val$b:Lrun/Contend$Buffer;
+      10: aload_0
+      11: aload_3
+      12: putfield      #3                  // Field val$total:Lrun/Contend$Counter;
+      15: aload_0
+      16: invokespecial #4                  // Method java/lang/Thread."<init>":()V
+      19: return
+
+  public void run();
+    Code:
+       0: iconst_1
+       1: istore_1
+       2: iload_1
+       3: sipush        1000
+       6: if_icmpgt     47
+       9: aload_0
+      10: getfield      #1                  // Field val$producer:Z
+      13: ifeq          27
+      16: aload_0
+      17: getfield      #2                  // Field val$b:Lrun/Contend$Buffer;
+      20: iload_1
+      21: invokevirtual #5                  // Method run/Contend$Buffer.put:(I)V
+      24: goto          41
+      27: aload_0
+      28: getfield      #3                  // Field val$total:Lrun/Contend$Counter;
+      31: aload_0
+      32: getfield      #2                  // Field val$b:Lrun/Contend$Buffer;
+      35: invokevirtual #6                  // Method run/Contend$Buffer.take:()I
+      38: invokevirtual #7                  // Method run/Contend$Counter.add:(I)V
+      41: iinc          1, 1
+      44: goto          2
+      47: goto          76
+      50: astore_1
+      51: getstatic     #9                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      54: new           #10                 // class java/lang/StringBuilder
+      57: dup
+      58: invokespecial #11                 // Method java/lang/StringBuilder."<init>":()V
+      61: ldc           #12                 // String unexpected
+      63: invokevirtual #13                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      66: aload_1
+      67: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+      70: invokevirtual #15                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      73: invokevirtual #16                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      76: return
+    Exception table:
+       from    to  target type
+           0    47    50   Class java/lang/InterruptedException
+}

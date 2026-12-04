@@ -1,0 +1,73 @@
+Compiled from "Contend.java"
+final class run.Contend$3 extends java.lang.Thread {
+  final java.lang.Object val$m;
+
+  final int[] val$state;
+
+  run.Contend$3(java.lang.Object, int[]);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #1                  // Field val$m:Ljava/lang/Object;
+       5: aload_0
+       6: aload_2
+       7: putfield      #2                  // Field val$state:[I
+      10: aload_0
+      11: invokespecial #3                  // Method java/lang/Thread."<init>":()V
+      14: return
+
+  public void run();
+    Code:
+       0: aload_0
+       1: getfield      #1                  // Field val$m:Ljava/lang/Object;
+       4: dup
+       5: astore_1
+       6: monitorenter
+       7: aload_0
+       8: getfield      #2                  // Field val$state:[I
+      11: iconst_0
+      12: dup2
+      13: iaload
+      14: iconst_1
+      15: iadd
+      16: iastore
+      17: aload_0
+      18: getfield      #1                  // Field val$m:Ljava/lang/Object;
+      21: invokevirtual #4                  // Method java/lang/Object.notifyAll:()V
+      24: aload_0
+      25: getfield      #2                  // Field val$state:[I
+      28: iconst_1
+      29: iaload
+      30: ifne          47
+      33: aload_0
+      34: getfield      #1                  // Field val$m:Ljava/lang/Object;
+      37: invokevirtual #5                  // Method java/lang/Object.wait:()V
+      40: goto          24
+      43: astore_2
+      44: aload_1
+      45: monitorexit
+      46: return
+      47: aload_0
+      48: getfield      #2                  // Field val$state:[I
+      51: iconst_2
+      52: dup2
+      53: iaload
+      54: iconst_1
+      55: iadd
+      56: iastore
+      57: aload_1
+      58: monitorexit
+      59: goto          67
+      62: astore_3
+      63: aload_1
+      64: monitorexit
+      65: aload_3
+      66: athrow
+      67: return
+    Exception table:
+       from    to  target type
+          33    40    43   Class java/lang/InterruptedException
+           7    46    62   any
+          47    59    62   any
+          62    65    62   any
+}

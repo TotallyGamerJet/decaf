@@ -1,0 +1,47 @@
+Compiled from "Contend.java"
+final class run.Contend$7 extends java.lang.Thread {
+  final java.lang.Object val$m;
+
+  final int[] val$seen;
+
+  run.Contend$7(java.lang.Object, int[]);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #1                  // Field val$m:Ljava/lang/Object;
+       5: aload_0
+       6: aload_2
+       7: putfield      #2                  // Field val$seen:[I
+      10: aload_0
+      11: invokespecial #3                  // Method java/lang/Thread."<init>":()V
+      14: return
+
+  public void run();
+    Code:
+       0: aload_0
+       1: getfield      #1                  // Field val$m:Ljava/lang/Object;
+       4: dup
+       5: astore_1
+       6: monitorenter
+       7: aload_0
+       8: getfield      #2                  // Field val$seen:[I
+      11: iconst_0
+      12: iconst_1
+      13: iastore
+      14: aload_0
+      15: getfield      #1                  // Field val$m:Ljava/lang/Object;
+      18: invokevirtual #4                  // Method java/lang/Object.notifyAll:()V
+      21: aload_1
+      22: monitorexit
+      23: goto          31
+      26: astore_2
+      27: aload_1
+      28: monitorexit
+      29: aload_2
+      30: athrow
+      31: return
+    Exception table:
+       from    to  target type
+           7    23    26   any
+          26    29    26   any
+}

@@ -1,0 +1,54 @@
+Compiled from "Contend.java"
+final class run.Contend$4 extends java.lang.Thread {
+  final java.lang.Object val$gate;
+
+  run.Contend$4(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #1                  // Field val$gate:Ljava/lang/Object;
+       5: aload_0
+       6: invokespecial #2                  // Method java/lang/Thread."<init>":()V
+       9: return
+
+  public void run();
+    Code:
+       0: aload_0
+       1: getfield      #1                  // Field val$gate:Ljava/lang/Object;
+       4: dup
+       5: astore_1
+       6: monitorenter
+       7: aload_0
+       8: getfield      #1                  // Field val$gate:Ljava/lang/Object;
+      11: invokevirtual #3                  // Method java/lang/Object.wait:()V
+      14: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      17: ldc           #5                  // String waiter woke
+      19: invokevirtual #6                  // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      22: goto          54
+      25: astore_2
+      26: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      29: new           #8                  // class java/lang/StringBuilder
+      32: dup
+      33: invokespecial #9                  // Method java/lang/StringBuilder."<init>":()V
+      36: ldc           #10                 // String waiter interrupted, flag
+      38: invokevirtual #11                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      41: aload_0
+      42: invokevirtual #12                 // Method isInterrupted:()Z
+      45: invokevirtual #13                 // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+      48: invokevirtual #14                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      51: invokevirtual #6                  // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      54: aload_1
+      55: monitorexit
+      56: goto          64
+      59: astore_3
+      60: aload_1
+      61: monitorexit
+      62: aload_3
+      63: athrow
+      64: return
+    Exception table:
+       from    to  target type
+           7    22    25   Class java/lang/InterruptedException
+           7    56    59   any
+          59    62    59   any
+}

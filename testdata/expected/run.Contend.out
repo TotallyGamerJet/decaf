@@ -1,0 +1,15 @@
+counter 80000, shared 160000
+buffer total 4004000
+woken 8 of 8
+wait(50) returned after the timeout: true
+join(30) returned after the timeout: true, alive true
+waiter interrupted, flag false
+after interrupt: alive false
+blocked on entry after interrupt: alive true
+entered, interrupted true
+sleep interrupted, flag false
+wait interrupted, flag false, holds lock true
+sleep interrupted by another thread
+other thread entered during wait, holds lock true
+after inner exit, holds lock true
+after outer exit, holds lock false

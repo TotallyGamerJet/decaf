@@ -1,0 +1,27 @@
+Compiled from "Contend.java"
+final class run.Contend$Counter {
+  private long n;
+
+  run.Contend$Counter();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  synchronized void add(int);
+    Code:
+       0: aload_0
+       1: dup
+       2: getfield      #2                  // Field n:J
+       5: iload_1
+       6: i2l
+       7: ladd
+       8: putfield      #2                  // Field n:J
+      11: return
+
+  synchronized long get();
+    Code:
+       0: aload_0
+       1: getfield      #2                  // Field n:J
+       4: lreturn
+}

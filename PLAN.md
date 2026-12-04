@@ -198,7 +198,11 @@ accepting newer files.
   waiters, not `sync.Mutex`, so that blocking is cancellable and
   interruptible. `wait`/`notify`/`notifyAll` use per-thread park channels.
 - Interruption sets a flag and unparks; sleeping, waiting and joining
-  threads see it and throw `InterruptedException`.
+  threads see it and throw `InterruptedException`. A waiting thread tells
+  a notify from an interrupt by whether it is still in the wait set: one
+  both notified and interrupted returns normally with the interrupt
+  pending, so the notification is not lost (JLS §17.2.4). Monitor entry is
+  not interruptible.
 - The interpreter counts instructions; at safepoints (every few thousand
   instructions and on backward branches) it checks cancellation and the
   instruction budget, and calls `runtime.Gosched` so that busy Java threads
@@ -258,7 +262,7 @@ jar, err := jvm.OpenJAR(r, size, jvm.JARLimits{})
 | 5 | Loaders, linking, initialization, verification | done |
 | 6 | Exceptions | done |
 | 7 | Natives | implemented and tested (registry, reentrancy, UnsatisfiedLinkError, Go errors) |
-| 8 | Threads and monitors | implemented and tested by programs; see remaining work |
+| 8 | Threads and monitors | done |
 | 9 | JAR loading | pending |
 | 10 | Class-library evaluation and VM natives | pending |
 | 11 | Conformance review, benchmarks, portability | pending |
@@ -358,6 +362,7 @@ again as javac compiles them, compared with JDK 8.
 | VM exceptions at the stack limit and after the allocation limit | done; TestExceptionAtStackLimit, TestExceptionAfterOutOfMemory |
 | StackOverflowError, OutOfMemoryError from limits | done; TestLimits |
 | Threads, monitors, wait/notify, interrupt, join, daemon | done; run.Threads |
+| Contention (counting, bounded buffer, notifyAll), wait(ms), join(ms), interrupting threads sleeping, waiting and blocked on entry, reentrant wait | done; run.Contend, TestContendStress (parallel VMs, `-race`, js/wasm), TestConcurrentCalls |
 | Class loaders: Java-defined, Go (`NewLoader`, `DefineClass`), Class.forName, loader constraints, circularity, duplicate definitions, access errors across versions and runtime packages | done; run.Loaders, TestNewLoader, TestDefineClass, TestClassCircularity, TestConcurrentLoading |
 | System.exit, Runtime.halt | done; run.Exit, TestExitAndLeftoverThreads |
 | Cancellation, Close, instruction limits | done; TestCancel, TestClose, TestLimits |
@@ -415,16 +420,13 @@ and FileOutputStream on file descriptors 0-2, and the `registerNatives` /
 
 In order. Each item lists what "done" means.
 
-1. **Phase 8.** Stress tests under `-race` (many threads contending on
-   monitors, `wait` with timeouts, `join(millis)`, interrupting threads
-   blocked on monitor entry), and on js/wasm.
-2. **Phase 9.** `OpenJAR` over `archive/zip` with entry-count and size
+1. **Phase 9.** `OpenJAR` over `archive/zip` with entry-count and size
    limits, manifest `Main-Class` and `Class-Path`, `FuzzJAR`, an example.
-3. **Phase 10.** Evaluate GNU Classpath and phoneME (licenses, natives
+2. **Phase 10.** Evaluate GNU Classpath and phoneME (licenses, natives
    needed, Java ME/BD-J fit, wasm): write up the findings and ask before
    vendoring either. Reflection natives, `java.lang.ref` with
    `weak.Pointer`, `System.initProperties` from `Options.Properties`,
    fdlibm-exact StrictMath (only `sqrt` is exact today).
-4. **Phase 11.** Conformance matrix review, benchmarks (interpreter loop,
+3. **Phase 11.** Conformance matrix review, benchmarks (interpreter loop,
    calls, allocation), Windows and Linux runs on the Parallels VMs, the
    wasm example, and the remaining documentation.

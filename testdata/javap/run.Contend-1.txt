@@ -1,0 +1,48 @@
+Compiled from "Contend.java"
+final class run.Contend$1 extends java.lang.Thread {
+  final run.Contend$Counter val$shared;
+
+  run.Contend$1(run.Contend$Counter);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #1                  // Field val$shared:Lrun/Contend$Counter;
+       5: aload_0
+       6: invokespecial #2                  // Method java/lang/Thread."<init>":()V
+       9: return
+
+  public void run();
+    Code:
+       0: iconst_0
+       1: istore_1
+       2: iload_1
+       3: sipush        5000
+       6: if_icmpge     47
+       9: getstatic     #3                  // Field run/Contend.lock:Ljava/lang/Object;
+      12: dup
+      13: astore_2
+      14: monitorenter
+      15: getstatic     #4                  // Field run/Contend.counter:I
+      18: iconst_1
+      19: iadd
+      20: putstatic     #4                  // Field run/Contend.counter:I
+      23: aload_2
+      24: monitorexit
+      25: goto          33
+      28: astore_3
+      29: aload_2
+      30: monitorexit
+      31: aload_3
+      32: athrow
+      33: aload_0
+      34: getfield      #1                  // Field val$shared:Lrun/Contend$Counter;
+      37: iconst_2
+      38: invokevirtual #5                  // Method run/Contend$Counter.add:(I)V
+      41: iinc          1, 1
+      44: goto          2
+      47: return
+    Exception table:
+       from    to  target type
+          15    25    28   any
+          28    31    28   any
+}
