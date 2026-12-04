@@ -257,3 +257,41 @@ func TestConcurrentLoading(t *testing.T) {
 		}
 	}
 }
+
+// TestCatchTypeAccess throws through handlers whose catch type the code
+// cannot access: resolving it fails when an exception reaches the handler,
+// and that IllegalAccessError replaces the exception.
+func TestCatchTypeAccess(t *testing.T) {
+	ctx := context.Background()
+	vm := newTestVM(t, Options{})
+	hidden := newClass("p/Hidden", "java/lang/RuntimeException")
+	hidden.flags = AccSuper // package-private
+	user := newClass("q/User", "java/lang/Object")
+	user.major = 49 // no StackMapTable needed
+	add := func(name string, handlers []handler) {
+		// 0: aconst_null; 1: athrow; 2: pop; 3: return. The handler at 2
+		// pops the exception.
+		user.method(AccPublic|AccStatic, name, "()V", user.code(1, 0, bc(AconstNull, Athrow, Pop, Return), handlers))
+	}
+	add("outside", []handler{{0, 2, 2, "p/Hidden"}})
+	// The handler covers its own start: after the catch type fails there,
+	// looking again from the handler finds the same handler.
+	add("covering", []handler{{0, 4, 2, "p/Hidden"}})
+	add("thenAny", []handler{{0, 2, 2, "p/Hidden"}, {0, 2, 2, ""}})
+	l := vm.NewLoader("access", nil, classFS(map[string][]byte{
+		"p/Hidden": hidden.bytes(),
+		"q/User":   user.bytes(),
+	}))
+	c, err := l.LoadClass(ctx, "q/User")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"outside", "covering"} {
+		_, err := vm.CallStatic(ctx, c, name, "()V")
+		wantException(t, err, "java/lang/IllegalAccessError")
+	}
+	// The IllegalAccessError is thrown at the first handler, outside the
+	// range of the second, so it propagates.
+	_, err = vm.CallStatic(ctx, c, "thenAny", "()V")
+	wantException(t, err, "java/lang/IllegalAccessError")
+}

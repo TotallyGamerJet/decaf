@@ -5,9 +5,10 @@ package run;
 
 // Loaders defines classes with Java class loaders from the class files in
 // Blobs (compiled by gen.sh from src/blob) and checks loading, delegation,
-// definition errors, class circularity, loader constraints and the access
-// checks of linking, which need class files compiled against other
-// versions of the classes they use.
+// definition errors, class circularity, loader constraints, the access
+// checks of linking and handlers for missing exception classes, which
+// need class files compiled against other versions of the classes they
+// use.
 public class Loaders {
 	// A BlobLoader defines the classes it is given, each from the class file
 	// of version v1 unless given as "v2:name". It hands the names in
@@ -93,6 +94,7 @@ public class Loaders {
 		circularity(app);
 		constraints(app);
 		access(app);
+		catchTypes(app);
 	}
 
 	static void define(ClassLoader app) throws Exception {
@@ -247,6 +249,36 @@ public class Loaders {
 			Class.forName("blob.UsePkg", true, user);
 		} catch (LinkageError e) {
 			System.out.println("other runtime package: " + e.getClass().getName());
+		}
+	}
+
+	static void catchTypes(ClassLoader app) {
+		// Each class has a handler for Oops, which is missing from the
+		// first loader and not Throwable in the second.
+		String[] uses = {"blob.CatchNothing", "blob.CatchOther"};
+		BlobLoader[] loaders = {new BlobLoader(app, uses), new BlobLoader(app, "blob.CatchNothing", "blob.CatchOther", "v2:blob.Oops")};
+		for (BlobLoader l : loaders) {
+			for (String use : uses) {
+				try {
+					Class.forName(use, true, l);
+					System.out.println(use + ": initialized");
+				} catch (Throwable e) {
+					// HotSpot's VerifyError messages include a dump of the method.
+					System.out.println(use + ": " + (e instanceof VerifyError ? e.getClass().getName() : e + ", cause " + e.getCause()));
+				}
+			}
+		}
+		// A handler for a class the code cannot access fails only when an
+		// exception reaches it.
+		String[] hidden = {"blob.other.CatchHiddenNothing", "blob.other.CatchHiddenOther", "blob.other.CatchHiddenSame"};
+		BlobLoader l = new BlobLoader(app, hidden[0], hidden[1], hidden[2], "v2:blob.HiddenOops");
+		for (String use : hidden) {
+			try {
+				Class.forName(use, true, l);
+				System.out.println(use + ": initialized");
+			} catch (Throwable e) {
+				System.out.println(use + ": " + e.getClass().getName() + ", cause " + e.getCause());
+			}
 		}
 	}
 }

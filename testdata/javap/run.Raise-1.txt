@@ -1,0 +1,51 @@
+Compiled from "Raise.java"
+final class run.Raise$1 extends java.lang.Thread {
+  final run.Raise val$r;
+
+  run.Raise$1(run.Raise);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #1                  // Field val$r:Lrun/Raise;
+       5: aload_0
+       6: invokespecial #2                  // Method java/lang/Thread."<init>":()V
+       9: return
+
+  public void run();
+    Code:
+       0: aload_0
+       1: getfield      #1                  // Field val$r:Lrun/Raise;
+       4: dup
+       5: astore_1
+       6: monitorenter
+       7: ldc           #3                  // class run/Raise
+       9: dup
+      10: astore_2
+      11: monitorenter
+      12: getstatic     #4                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      15: ldc           #5                  // String another thread takes both locks
+      17: invokevirtual #6                  // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      20: aload_2
+      21: monitorexit
+      22: goto          30
+      25: astore_3
+      26: aload_2
+      27: monitorexit
+      28: aload_3
+      29: athrow
+      30: aload_1
+      31: monitorexit
+      32: goto          42
+      35: astore        4
+      37: aload_1
+      38: monitorexit
+      39: aload         4
+      41: athrow
+      42: return
+    Exception table:
+       from    to  target type
+          12    22    25   any
+          25    28    25   any
+           7    32    35   any
+          35    39    35   any
+}

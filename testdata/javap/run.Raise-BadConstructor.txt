@@ -1,0 +1,16 @@
+Compiled from "Raise.java"
+class run.Raise$BadConstructor extends java.lang.RuntimeException {
+  run.Raise$BadConstructor();
+    Code:
+       0: aload_0
+       1: ldc           #1                  // String never thrown
+       3: invokespecial #2                  // Method java/lang/RuntimeException."<init>":(Ljava/lang/String;)V
+       6: aload_0
+       7: ifnull        20
+      10: new           #3                  // class java/lang/IllegalStateException
+      13: dup
+      14: ldc           #4                  // String from the constructor
+      16: invokespecial #5                  // Method java/lang/IllegalStateException."<init>":(Ljava/lang/String;)V
+      19: athrow
+      20: return
+}

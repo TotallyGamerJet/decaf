@@ -243,6 +243,7 @@ type Code struct {
 type ExceptionHandler struct {
 	StartPC, EndPC, HandlerPC uint16
 	CatchType                 string // binary class name, or "" to catch everything
+	CatchTypeIndex            uint16 // the constant-pool Class entry of CatchType, or 0
 }
 
 // A LineNumber maps the start of a range of bytecode to a source line.
@@ -276,7 +277,7 @@ func (cf *ClassFile) parseCode(r *reader) (*Code, error) {
 			if err != nil {
 				return nil, fmt.Errorf("exception table: %v", err)
 			}
-			h.CatchType = name
+			h.CatchType, h.CatchTypeIndex = name, t
 		}
 		if r.err == nil && (h.StartPC >= h.EndPC || uint32(h.EndPC) > n || uint32(h.HandlerPC) >= n) {
 			return nil, fmt.Errorf("exception table entry [%d, %d) -> %d is out of range", h.StartPC, h.EndPC, h.HandlerPC)

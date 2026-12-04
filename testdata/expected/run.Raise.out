@@ -1,0 +1,12 @@
+bad constructor: java.lang.IllegalStateException: from the constructor
+endless constructors: java.lang.StackOverflowError
+bad initializer: java.lang.ExceptionInInitializerError, cause java.lang.UnsupportedOperationException: in <clinit>
+bad initializer: java.lang.NoClassDefFoundError: Could not initialize class run.Raise$BadInit, cause null
+bad fillInStackTrace: java.lang.ArithmeticException: from fillInStackTrace
+no trace: 0 frames
+after overflow: made after the overflow, deep: true
+static synchronized: holds lock false
+synchronized NPE: holds lock false
+nested: holds lock false
+synchronized block: holds lock false
+another thread takes both locks

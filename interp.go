@@ -1144,18 +1144,26 @@ func (t *Thread) run(base int) (ret Value, err error) {
 			err = vm.toJava(t, le)
 		}
 		ex, _ = err.(*Exception)
+		retries := 0 // catch-type failures in this frame
 		for {
 			f = t.frames[len(t.frames)-1]
-			if ex != nil && !f.native {
+			// Each restart below moves to a handler whose catch type
+			// failed; more restarts than handlers means a handler covers
+			// its own start, and the search would never end.
+			if ex != nil && !f.native && retries <= len(f.m.code.ExceptionTable) {
 				h, herr := t.findHandler(f, ex.Object)
 				if herr != nil {
+					retries++
 					// Resolving a catch type failed: that error
-					// replaces the exception, as in HotSpot.
+					// replaces the exception and is looked up as if
+					// thrown at the start of the handler, as in
+					// HotSpot, so the same handler is not tried again.
 					if le, ok := herr.(*linkError); ok {
 						herr = vm.toJava(t, le)
 					}
 					err = herr
 					ex, _ = herr.(*Exception)
+					f.pc = h
 					continue
 				}
 				if h >= 0 {
@@ -1167,6 +1175,7 @@ func (t *Thread) run(base int) (ret Value, err error) {
 			}
 			t.unwindFrame(f)
 			t.popFrame()
+			retries = 0
 			if len(t.frames) == base {
 				return Value{}, err
 			}
@@ -1187,54 +1196,22 @@ func (t *Thread) unwindFrame(f *frame) {
 	}
 }
 
-// resolvedHandler is an exception-table entry with its catch type
-// resolved.
-type resolvedHandler struct {
-	start, end, pc int
-	catch          *Class // nil catches everything
-}
-
 // findHandler returns where the frame handles an exception thrown at f.pc,
-// or -1 (JVMS §3.10, §6 athrow).
+// or -1 (JVMS §3.10, §6 athrow). Catch types are resolved, with access
+// checks, when an exception reaches their handler. If that fails, it
+// returns the error and the pc of the handler whose type failed.
 func (t *Thread) findHandler(f *frame, ex *Object) (int, error) {
 	m := f.m
-	if len(m.code.ExceptionTable) == 0 {
-		return -1, nil
-	}
-	m.handlerMu.Lock()
-	hs := m.handlers
-	m.handlerMu.Unlock()
-	if hs == nil {
-		hs = make([]resolvedHandler, len(m.code.ExceptionTable))
-		for i, h := range m.code.ExceptionTable {
-			hs[i] = resolvedHandler{start: int(h.StartPC), end: int(h.EndPC), pc: int(h.HandlerPC)}
-		}
-		m.handlerMu.Lock()
-		if m.handlers == nil {
-			m.handlers = hs
-		}
-		hs = m.handlers
-		m.handlerMu.Unlock()
-	}
-	for i, h := range m.code.ExceptionTable {
+	for _, h := range m.code.ExceptionTable {
 		if f.pc < int(h.StartPC) || f.pc >= int(h.EndPC) {
 			continue
 		}
-		if h.CatchType == "" {
+		if h.CatchTypeIndex == 0 {
 			return int(h.HandlerPC), nil
 		}
-		m.handlerMu.Lock()
-		catch := hs[i].catch
-		m.handlerMu.Unlock()
-		if catch == nil {
-			c, err := m.class.loader.load(t, h.CatchType)
-			if err != nil {
-				return -1, err
-			}
-			m.handlerMu.Lock()
-			hs[i].catch = c
-			m.handlerMu.Unlock()
-			catch = c
+		catch, err := m.class.resolveClass(t, int(h.CatchTypeIndex))
+		if err != nil {
+			return int(h.HandlerPC), err
 		}
 		if ex.class.assignableTo(catch) {
 			return int(h.HandlerPC), nil

@@ -157,8 +157,18 @@ accepting newer files.
   by subclassing), unwinding frames, releasing monitors of synchronized
   methods, until a handler is found or the invocation from Go returns
   `*Exception`.
+- Catch types are resolved through the constant pool, with access checks,
+  when an exception reaches the handler. A failure replaces the exception
+  and the search restarts at that handler's pc, as in HotSpot (bugs
+  4307310 and 4546590); the verifier has already loaded the catch type, so
+  only access errors are left by then. Restarts are bounded by the size of
+  the exception table, so a handler covering its own start cannot loop.
 - VM-created exceptions (`NullPointerException` and friends) are created by
   running their `<init>(String)` constructor from the boot class path.
+  Loading and initializing their class and running the constructor get room
+  past the stack and allocation limits, so the first NPE thrown at the
+  stack limit, or after Java code exhausted its allocation budget, is made
+  rather than leaving the class erroneous.
 - Stack traces are recorded by the VM's `Throwable.fillInStackTrace`
   native as Go data on the throwable, available to Java through
   `getStackTrace` natives and to Go through `Exception.StackTrace`.
@@ -246,7 +256,7 @@ jar, err := jvm.OpenJAR(r, size, jvm.JARLimits{})
 | 3 | Objects, arrays, fields, identity, type checks | done |
 | 4 | Inheritance, interfaces, dispatch, resolution, access control | done |
 | 5 | Loaders, linking, initialization, verification | done |
-| 6 | Exceptions | implemented and tested by programs; see remaining work |
+| 6 | Exceptions | done |
 | 7 | Natives | implemented and tested (registry, reentrancy, UnsatisfiedLinkError, Go errors) |
 | 8 | Threads and monitors | implemented and tested by programs; see remaining work |
 | 9 | JAR loading | pending |
@@ -343,6 +353,9 @@ again as javac compiles them, compared with JDK 8.
 | Inheritance, overriding (§5.4.5 SE 8 rules), interface dispatch | done; run.Objects |
 | Class initialization (§2.17.5), EIIE then NoClassDefFoundError | done; run.Exceptions |
 | Exceptions, finally, stack traces, causes, uncaught output | done; byte-identical with JDK 8 |
+| Exceptions raised while making exceptions (throwing constructors, endless constructors, failing initializers, fillInStackTrace), monitors released by abrupt completion | done; run.Raise |
+| Catch types missing, not Throwable or inaccessible | done; run.Loaders, TestCatchTypeAccess |
+| VM exceptions at the stack limit and after the allocation limit | done; TestExceptionAtStackLimit, TestExceptionAfterOutOfMemory |
 | StackOverflowError, OutOfMemoryError from limits | done; TestLimits |
 | Threads, monitors, wait/notify, interrupt, join, daemon | done; run.Threads |
 | Class loaders: Java-defined, Go (`NewLoader`, `DefineClass`), Class.forName, loader constraints, circularity, duplicate definitions, access errors across versions and runtime packages | done; run.Loaders, TestNewLoader, TestDefineClass, TestClassCircularity, TestConcurrentLoading |
@@ -402,20 +415,16 @@ and FileOutputStream on file descriptors 0-2, and the `registerNatives` /
 
 In order. Each item lists what "done" means.
 
-1. **Phase 6.** Tests for exceptions thrown while making exceptions
-   (OOME and StackOverflowError inside constructors), catch types that fail
-   to resolve, and monitors released by abrupt completion of synchronized
-   methods.
-2. **Phase 8.** Stress tests under `-race` (many threads contending on
+1. **Phase 8.** Stress tests under `-race` (many threads contending on
    monitors, `wait` with timeouts, `join(millis)`, interrupting threads
    blocked on monitor entry), and on js/wasm.
-3. **Phase 9.** `OpenJAR` over `archive/zip` with entry-count and size
+2. **Phase 9.** `OpenJAR` over `archive/zip` with entry-count and size
    limits, manifest `Main-Class` and `Class-Path`, `FuzzJAR`, an example.
-4. **Phase 10.** Evaluate GNU Classpath and phoneME (licenses, natives
+3. **Phase 10.** Evaluate GNU Classpath and phoneME (licenses, natives
    needed, Java ME/BD-J fit, wasm): write up the findings and ask before
    vendoring either. Reflection natives, `java.lang.ref` with
    `weak.Pointer`, `System.initProperties` from `Options.Properties`,
    fdlibm-exact StrictMath (only `sqrt` is exact today).
-5. **Phase 11.** Conformance matrix review, benchmarks (interpreter loop,
+4. **Phase 11.** Conformance matrix review, benchmarks (interpreter loop,
    calls, allocation), Windows and Linux runs on the Parallels VMs, the
    wasm example, and the remaining documentation.

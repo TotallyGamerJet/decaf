@@ -136,6 +136,12 @@ func (t *Thread) newThrowable(class, msg string) error {
 		// Making exceptions keeps throwing exceptions.
 		return t.vm.missingCore(class+" (recursive failure)", nil)
 	}
+	// Making an exception runs Java code, its class's initializers and
+	// constructor, and the thread may be out of stack or memory because of
+	// what it was doing: give it some room past the limits, so that the
+	// class is not left erroneous by an initializer that had no room.
+	t.reserve++
+	defer func() { t.reserve-- }()
 	c, err := t.vm.boot.load(t, class)
 	if err != nil {
 		return t.vm.missingCore(class, err)
@@ -143,10 +149,6 @@ func (t *Thread) newThrowable(class, msg string) error {
 	if err := c.initialize(t); err != nil {
 		return t.vm.missingCore(class, err)
 	}
-	// Making an exception runs Java code, which may itself be what ran out
-	// of stack or memory: give it some room past the limits.
-	t.reserve++
-	defer func() { t.reserve-- }()
 	obj, err := t.newObject(c)
 	if err != nil {
 		return err
@@ -173,6 +175,8 @@ func (t *Thread) newThrowable(class, msg string) error {
 
 // newThrowableCause makes an exception with the (Throwable) constructor.
 func (t *Thread) newThrowableCause(class string, cause *Object) error {
+	t.reserve++ // as in newThrowable
+	defer func() { t.reserve-- }()
 	c, err := t.vm.boot.load(t, class)
 	if err != nil {
 		return t.vm.missingCore(class, err)
@@ -180,8 +184,6 @@ func (t *Thread) newThrowableCause(class string, cause *Object) error {
 	if err := c.initialize(t); err != nil {
 		return t.vm.missingCore(class, err)
 	}
-	t.reserve++
-	defer func() { t.reserve-- }()
 	init := c.DeclaredMethod("<init>", "(Ljava/lang/Throwable;)V")
 	if init == nil {
 		return t.vm.missingCore(class+".<init>(Ljava/lang/Throwable;)V", nil)

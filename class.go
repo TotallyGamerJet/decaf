@@ -275,9 +275,7 @@ type Method struct {
 	argSlots int // local slots taken by the arguments, receiver included
 	argCount int // Values taken by the arguments, receiver included
 
-	native    atomic.Pointer[NativeFunc]
-	handlers  []resolvedHandler // the exception table with catch types resolved
-	handlerMu sync.Mutex
+	native atomic.Pointer[NativeFunc]
 }
 
 // Class returns the class that declares the method.

@@ -53,3 +53,11 @@ blob.UseGone: java.lang.NoSuchFieldError
 blob.other.UseP: java.lang.IllegalAccessError
 blob.other.UseHidden: java.lang.IllegalAccessError
 other runtime package: java.lang.IllegalAccessError
+blob.CatchNothing: java.lang.NoClassDefFoundError: blob/Oops, cause java.lang.ClassNotFoundException: blob.Oops
+blob.CatchOther: java.lang.NoClassDefFoundError: blob/Oops, cause java.lang.ClassNotFoundException: blob.Oops
+blob.CatchNothing: java.lang.VerifyError
+blob.CatchOther: java.lang.VerifyError
+CatchHiddenNothing runs
+blob.other.CatchHiddenNothing: initialized
+blob.other.CatchHiddenOther: java.lang.IllegalAccessError, cause null
+blob.other.CatchHiddenSame: java.lang.IllegalAccessError, cause null

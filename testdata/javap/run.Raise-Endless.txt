@@ -1,0 +1,12 @@
+Compiled from "Raise.java"
+class run.Raise$Endless extends java.lang.RuntimeException {
+  run.Raise$Endless();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/RuntimeException."<init>":()V
+       4: new           #2                  // class run/Raise$Endless
+       7: dup
+       8: invokespecial #3                  // Method "<init>":()V
+      11: pop
+      12: return
+}
