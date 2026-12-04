@@ -247,10 +247,10 @@ ExampleJARClassPath.
 The VM runs with whatever bootstrap classes the caller supplies. Tests use a
 minimal library under `testdata/rt` (Object, String, Class, System,
 Throwable and the exceptions the VM throws, Thread, a PrintStream backed by
-a native). GNU Classpath and phoneME are evaluated in phase 10 for
-completeness, Java ME/BD-J fit, natives needed, licensing (GPL with
-classpath exception, GPLv2) and wasm suitability, without vendoring either
-until that review is done.
+a native). The evaluation of GNU Classpath, phoneME Advanced, Apache Harmony
+and the OpenJDK 6 library is in `CLASSLIB.md`; it recommends a CDC/PBP
+subset of Harmony's Apache-2.0 classlib. Nothing is vendored until the
+maintainer chooses.
 
 ### Public API
 
@@ -436,11 +436,11 @@ and FileOutputStream on file descriptors 0-2, and the `registerNatives` /
 
 In order. Each item lists what "done" means.
 
-1. **Phase 10.** Evaluate GNU Classpath and phoneME (licenses, natives
-   needed, Java ME/BD-J fit, wasm): write up the findings and ask before
-   vendoring either. Reflection natives, `java.lang.ref` with
-   `weak.Pointer`, `System.initProperties` from `Options.Properties`,
-   fdlibm-exact StrictMath (only `sqrt` is exact today).
+1. **Phase 10.** Evaluation written (`CLASSLIB.md`); waiting for the
+   maintainer's choice of library before vendoring anything. Then, for
+   that library: reflection natives, `java.lang.ref` with `weak.Pointer`,
+   `System.initProperties` from `Options.Properties`, fdlibm-exact
+   StrictMath (only `sqrt` is exact today).
 2. **Phase 11.** Conformance matrix review, benchmarks (interpreter loop,
    calls, allocation), Windows and Linux runs on the Parallels VMs, the
    wasm example, and the remaining documentation.
