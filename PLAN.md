@@ -222,10 +222,25 @@ accepting newer files.
 
 ### JAR files (phase 9)
 
-`OpenJAR(io.ReaderAt, size, JARLimits)` wraps `archive/zip` as an `fs.FS`
-with limits on entries, per-entry and total uncompressed size, and parses
-`META-INF/MANIFEST.MF` (`Main-Class`, `Class-Path`). JARs inside class path
-entries are opened in memory, never extracted.
+Done (`jar.go`). `OpenJAR(io.ReaderAt, size, JARLimits)` wraps
+`archive/zip` as an `fs.FS` and parses `META-INF/MANIFEST.MF` (the JAR
+File Specification's syntax: CR LF, LF or CR line ends, continuation
+lines, case-insensitive names, per-entry sections). `ReadJAR` reads one
+from an `fs.FS`; `JARClassPath` also follows `Class-Path` URLs relative to
+the archive, depth first and each once like the JDK's URLClassPath,
+skipping missing entries, absolute URLs and paths outside the file system.
+JARs are read in memory, never extracted, and signatures are not checked.
+
+`JARLimits`: archive size, entry count, per-entry uncompressed size
+(checked at open; `archive/zip` refuses to read past an entry's declared
+size, so lying headers fail instead of inflating more), the sum of
+declared uncompressed sizes, and the number of archives `JARClassPath`
+follows. Tests: TestRunJAR (testdata/jars, built reproducibly by
+TestJARFixtures from the JDK-compiled classes, output compared with JDK
+8), TestJARLimits (a 32 MiB entry compressed to 32 KiB, an understated
+size), TestParseManifest, TestJARClassPath (cycles, directories, escapes,
+URL escapes, broken archives), FuzzJAR, FuzzManifest, and
+ExampleJARClassPath.
 
 ### Class library (phase 10)
 
@@ -249,6 +264,7 @@ obj, err := vm.NewObject(ctx, c, "()V")
 v, err = vm.CallVirtual(ctx, obj, "m", "()V")
 vm.RegisterNative("pkg/Name", "m", "(I)I", fn)
 jar, err := jvm.OpenJAR(r, size, jvm.JARLimits{})
+classPath, jar, err := jvm.JARClassPath(fsys, "app.jar", jvm.JARLimits{})
 ```
 
 ## Phases and status
@@ -263,7 +279,7 @@ jar, err := jvm.OpenJAR(r, size, jvm.JARLimits{})
 | 6 | Exceptions | done |
 | 7 | Natives | implemented and tested (registry, reentrancy, UnsatisfiedLinkError, Go errors) |
 | 8 | Threads and monitors | done |
-| 9 | JAR loading | pending |
+| 9 | JAR loading | done |
 | 10 | Class-library evaluation and VM natives | pending |
 | 11 | Conformance review, benchmarks, portability | pending |
 
@@ -408,8 +424,8 @@ and FileOutputStream on file descriptors 0-2, and the `registerNatives` /
   floating-point numbers differently).
 - Fuzz targets: class files, constant pools, MUTF-8, descriptors and
   signatures, bytecode decoding, verification (`FuzzVerifyCode`: code the
-  verifier accepts must run, under limits, without an internal error); JAR
-  loading to come.
+  verifier accepts must run, under limits, without an internal error), JAR
+  archives and manifests.
 - Platforms: `go test` (and `-race`) natively on darwin/arm64; js/wasm with
   `go_js_wasm_exec` (Node), all tests passing including threads and
   cancellation; the linux/amd64 test binary run in Docker (emulated);
@@ -420,13 +436,11 @@ and FileOutputStream on file descriptors 0-2, and the `registerNatives` /
 
 In order. Each item lists what "done" means.
 
-1. **Phase 9.** `OpenJAR` over `archive/zip` with entry-count and size
-   limits, manifest `Main-Class` and `Class-Path`, `FuzzJAR`, an example.
-2. **Phase 10.** Evaluate GNU Classpath and phoneME (licenses, natives
+1. **Phase 10.** Evaluate GNU Classpath and phoneME (licenses, natives
    needed, Java ME/BD-J fit, wasm): write up the findings and ask before
    vendoring either. Reflection natives, `java.lang.ref` with
    `weak.Pointer`, `System.initProperties` from `Options.Properties`,
    fdlibm-exact StrictMath (only `sqrt` is exact today).
-3. **Phase 11.** Conformance matrix review, benchmarks (interpreter loop,
+2. **Phase 11.** Conformance matrix review, benchmarks (interpreter loop,
    calls, allocation), Windows and Linux runs on the Parallels VMs, the
    wasm example, and the remaining documentation.

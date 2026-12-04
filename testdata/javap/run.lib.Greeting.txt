@@ -1,0 +1,13 @@
+Compiled from "Greeting.java"
+public class run.lib.Greeting {
+  public run.lib.Greeting();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  public static java.lang.String text();
+    Code:
+       0: ldc           #2                  // String Hello from a library
+       2: areturn
+}

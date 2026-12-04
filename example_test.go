@@ -114,3 +114,28 @@ func ExampleVM_RegisterNative() {
 	fmt.Println(vm.GoString(v.Ref()))
 	// Output: 3.14
 }
+
+// Run an application packaged as a JAR, as java -jar does: the class path
+// is the JAR and what its manifest's Class-Path names, and the manifest
+// names the main class.
+func ExampleJARClassPath() {
+	classPath, jar, err := jvm.JARClassPath(os.DirFS("testdata/jars"), "app.jar", jvm.JARLimits{})
+	if err != nil {
+		log.Fatal(err)
+	}
+	vm, err := jvm.NewVM(jvm.Options{
+		BootClassPath: classLibrary(),
+		ClassPath:     classPath,
+		Stdout:        os.Stdout,
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer closeVM(vm)
+	if err := vm.Run(context.Background(), jar.MainClass(), nil); err != nil {
+		log.Fatal(err)
+	}
+	// Output:
+	// Hello from a library, 0 args
+	// same loader: true
+}

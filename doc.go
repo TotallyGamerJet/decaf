@@ -27,6 +27,20 @@
 // Java objects are Go values, collected by Go's garbage collector. Java
 // threads are goroutines.
 //
+// # Class loaders and JARs
+//
+// The bootstrap loader reads Options.BootClassPath and the application
+// loader Options.ClassPath. [VM.NewLoader] makes more loaders over other
+// file systems, and [Loader.DefineClass] defines classes from bytes. Java
+// code can subclass java.lang.ClassLoader; it sees the loaders made in Go
+// as ClassLoader objects it can delegate to.
+//
+// [OpenJAR] and [ReadJAR] open a JAR as an [io/fs.FS] for a class path,
+// with its [Manifest]; [JARClassPath] also follows the manifest's
+// Class-Path attribute within one file system, as java -jar does.
+// [JARLimits] bound the archive's size, entries and uncompressed size, so
+// that a crafted archive cannot make the VM inflate more than they allow.
+//
 // # Natives
 //
 // [VM.RegisterNative] implements a Java native method in Go, for one VM.
@@ -84,5 +98,7 @@
 // last javac that writes class files older than Java 6 and the jsr/ret
 // instructions that compilers of that time used. gen.sh also records what
 // the JDK's java command prints for each test program, in
-// testdata/expected, which the tests compare the VM's output with.
+// testdata/expected, which the tests compare the VM's output with. The JARs
+// in testdata/jars are built from those class files by the tests themselves
+// ("go test -run TestJARFixtures -update").
 package jvm
