@@ -12,31 +12,38 @@ import (
 // (JVMS §4.8, §4.10). A class that fails gets a VerifyError (or, for a
 // method that cannot be run at all, a ClassFormatError).
 //
-// These are the static constraints of §4.8.1: that the code decodes into
-// instructions, that branches and exception handlers land on instruction
-// boundaries, that local-variable and constant-pool operands are in range
-// and of the right kind, and so on. They make sure the interpreter can read
-// every instruction. The structural constraints of §4.8.2 (the types of
-// stack and local values) are checked by the type checker of Phase 5; until
-// then the interpreter relies on Go's own memory safety for code that
-// breaks them, and a run of such code fails with an InternalError.
+// First come the static constraints of §4.8.1 (verifyStatic): that the
+// code decodes into instructions, that branches and exception handlers land
+// on instruction boundaries, that local-variable and constant-pool operands
+// are in range and of the right kind, and so on. Then the structural
+// constraints of §4.8.2, the types of stack and local values, are checked
+// by type checking or type inference (verifyTypes). The interpreter relies
+// on both.
 func (c *Class) verify(t *Thread) error {
-	if err := t.stopped(); err != nil {
-		return err
-	}
 	for _, m := range c.methods {
-		if err := m.verifyStatic(); err != nil {
+		if err := t.stopped(); err != nil {
+			return err
+		}
+		insns, err := m.verifyStatic()
+		if err != nil {
+			return err
+		}
+		if insns == nil {
+			continue
+		}
+		if err := m.verifyTypes(t, insns); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-// verifyStatic checks the static constraints of the method's code.
-func (m *Method) verifyStatic() error {
+// verifyStatic checks the static constraints of the method's code and
+// returns its instructions, or nil if it has no code.
+func (m *Method) verifyStatic() ([]Instruction, error) {
 	code := m.code
 	if code == nil {
-		return nil
+		return nil, nil
 	}
 	file := m.class.file
 	cp := file.ConstantPool
@@ -47,10 +54,10 @@ func (m *Method) verifyStatic() error {
 	}
 	bc := code.Bytecode
 	if len(bc) == 0 || len(bc) >= 65536 {
-		return linkErrorf("java/lang/ClassFormatError", "method %s%s in class %s has code of length %d", m.name, m.desc, m.class.name, len(bc))
+		return nil, linkErrorf("java/lang/ClassFormatError", "method %s%s in class %s has code of length %d", m.name, m.desc, m.class.name, len(bc))
 	}
 	if int(code.MaxLocals) < m.argSlots {
-		return linkErrorf("java/lang/ClassFormatError", "method %s%s in class %s has %d locals for %d argument slots",
+		return nil, linkErrorf("java/lang/ClassFormatError", "method %s%s in class %s has %d locals for %d argument slots",
 			m.name, m.desc, m.class.name, code.MaxLocals, m.argSlots)
 	}
 
@@ -60,7 +67,7 @@ func (m *Method) verifyStatic() error {
 	for pc := 0; pc < len(bc); {
 		ins, err := DecodeInstruction(bc, pc, major)
 		if err != nil {
-			return fail(pc, "%s", err.(*DecodeError).Msg)
+			return nil, fail(pc, "%s", err.(*DecodeError).Msg)
 		}
 		start[pc] = true
 		insns = append(insns, ins)
@@ -94,78 +101,78 @@ func (m *Method) verifyStatic() error {
 		switch op {
 		case Iload, Fload, Aload, Istore, Fstore, Astore, Ret, Iinc:
 			if err := local(ins, 1); err != nil {
-				return err
+				return nil, err
 			}
 		case Lload, Dload, Lstore, Dstore:
 			if err := local(ins, 2); err != nil {
-				return err
+				return nil, err
 			}
 		case Iload0, Iload1, Iload2, Iload3:
 			ins.Index = int(op - Iload0)
 			if err := local(ins, 1); err != nil {
-				return err
+				return nil, err
 			}
 		case Fload0, Fload1, Fload2, Fload3:
 			ins.Index = int(op - Fload0)
 			if err := local(ins, 1); err != nil {
-				return err
+				return nil, err
 			}
 		case Aload0, Aload1, Aload2, Aload3:
 			ins.Index = int(op - Aload0)
 			if err := local(ins, 1); err != nil {
-				return err
+				return nil, err
 			}
 		case Istore0, Istore1, Istore2, Istore3:
 			ins.Index = int(op - Istore0)
 			if err := local(ins, 1); err != nil {
-				return err
+				return nil, err
 			}
 		case Fstore0, Fstore1, Fstore2, Fstore3:
 			ins.Index = int(op - Fstore0)
 			if err := local(ins, 1); err != nil {
-				return err
+				return nil, err
 			}
 		case Astore0, Astore1, Astore2, Astore3:
 			ins.Index = int(op - Astore0)
 			if err := local(ins, 1); err != nil {
-				return err
+				return nil, err
 			}
 		case Lload0, Lload1, Lload2, Lload3:
 			ins.Index = int(op - Lload0)
 			if err := local(ins, 2); err != nil {
-				return err
+				return nil, err
 			}
 		case Dload0, Dload1, Dload2, Dload3:
 			ins.Index = int(op - Dload0)
 			if err := local(ins, 2); err != nil {
-				return err
+				return nil, err
 			}
 		case Lstore0, Lstore1, Lstore2, Lstore3:
 			ins.Index = int(op - Lstore0)
 			if err := local(ins, 2); err != nil {
-				return err
+				return nil, err
 			}
 		case Dstore0, Dstore1, Dstore2, Dstore3:
 			ins.Index = int(op - Dstore0)
 			if err := local(ins, 2); err != nil {
-				return err
+				return nil, err
 			}
 
 		case Ifeq, Ifne, Iflt, Ifge, Ifgt, Ifle, IfIcmpeq, IfIcmpne, IfIcmplt, IfIcmpge, IfIcmpgt, IfIcmple,
 			IfAcmpeq, IfAcmpne, Ifnull, Ifnonnull, Goto, GotoW, Jsr, JsrW:
 			if err := target(ins, ins.Target); err != nil {
-				return err
+				return nil, err
 			}
 		case Tableswitch, Lookupswitch:
 			if err := target(ins, ins.Target); err != nil {
-				return err
+				return nil, err
 			}
 			for i, to := range ins.Targets {
 				if err := target(ins, to); err != nil {
-					return err
+					return nil, err
 				}
 				if op == Lookupswitch && i > 0 && ins.Keys[i] <= ins.Keys[i-1] {
-					return fail(ins.PC, "lookupswitch keys are not sorted")
+					return nil, fail(ins.PC, "lookupswitch keys are not sorted")
 				}
 			}
 
@@ -175,15 +182,15 @@ func (m *Method) verifyStatic() error {
 				allowed = append(allowed, TagClass)
 			}
 			if _, err := tag(ins, allowed...); err != nil {
-				return err
+				return nil, err
 			}
 		case Ldc2W:
 			if _, err := tag(ins, TagLong, TagDouble); err != nil {
-				return err
+				return nil, err
 			}
 		case Getstatic, Putstatic, Getfield, Putfield:
 			if _, err := tag(ins, TagFieldref); err != nil {
-				return err
+				return nil, err
 			}
 		case Invokevirtual, Invokespecial, Invokestatic, Invokeinterface:
 			want := TagMethodref
@@ -191,55 +198,55 @@ func (m *Method) verifyStatic() error {
 				want = TagInterfaceMethodref
 			}
 			if _, err := tag(ins, want); err != nil {
-				return err
+				return nil, err
 			}
 			ref, err := cp.MemberRef(uint16(ins.Index), want)
 			if err != nil {
-				return fail(ins.PC, "%v", err)
+				return nil, fail(ins.PC, "%v", err)
 			}
 			if strings.HasPrefix(ref.Name, "<") && (op != Invokespecial || ref.Name != "<init>") {
-				return fail(ins.PC, "%v cannot call %s", op, ref.Name)
+				return nil, fail(ins.PC, "%v cannot call %s", op, ref.Name)
 			}
 			if op == Invokeinterface {
 				d, err := ParseMethodDescriptor(ref.Descriptor)
 				if err != nil {
-					return fail(ins.PC, "%v", err)
+					return nil, fail(ins.PC, "%v", err)
 				}
 				if int(ins.Const) != d.ArgSlots()+1 {
-					return fail(ins.PC, "invokeinterface count %d does not match %s", ins.Const, ref.Descriptor)
+					return nil, fail(ins.PC, "invokeinterface count %d does not match %s", ins.Const, ref.Descriptor)
 				}
 				if bc[ins.PC+4] != 0 {
-					return fail(ins.PC, "invokeinterface fourth operand byte is not zero")
+					return nil, fail(ins.PC, "invokeinterface fourth operand byte is not zero")
 				}
 			}
 		case New, Anewarray, Checkcast, Instanceof, Multianewarray:
 			if _, err := tag(ins, TagClass); err != nil {
-				return err
+				return nil, err
 			}
 			name, err := cp.ClassName(uint16(ins.Index))
 			if err != nil {
-				return fail(ins.PC, "%v", err)
+				return nil, fail(ins.PC, "%v", err)
 			}
 			switch op {
 			case New:
 				if strings.HasPrefix(name, "[") {
-					return fail(ins.PC, "new of array class %s", name)
+					return nil, fail(ins.PC, "new of array class %s", name)
 				}
 			case Anewarray:
 				if FieldType(name).Dims() >= 255 {
-					return fail(ins.PC, "anewarray makes an array of more than 255 dimensions")
+					return nil, fail(ins.PC, "anewarray makes an array of more than 255 dimensions")
 				}
 			case Multianewarray:
 				if ins.Const < 1 {
-					return fail(ins.PC, "multianewarray with %d dimensions", ins.Const)
+					return nil, fail(ins.PC, "multianewarray with %d dimensions", ins.Const)
 				}
 				if FieldType(name).Dims() < int(ins.Const) {
-					return fail(ins.PC, "multianewarray of %d dimensions of %s", ins.Const, name)
+					return nil, fail(ins.PC, "multianewarray of %d dimensions of %s", ins.Const, name)
 				}
 			}
 		case Newarray:
 			if ins.Const < 4 || ins.Const > 11 {
-				return fail(ins.PC, "newarray of type %d", ins.Const)
+				return nil, fail(ins.PC, "newarray of type %d", ins.Const)
 			}
 		}
 	}
@@ -247,11 +254,11 @@ func (m *Method) verifyStatic() error {
 	for _, h := range code.ExceptionTable {
 		s, e, hp := int(h.StartPC), int(h.EndPC), int(h.HandlerPC)
 		if s >= e || s >= len(bc) || !start[s] || e > len(bc) || !start[e] && e != len(bc) {
-			return fail(s, "exception handler range %d to %d is not valid", s, e)
+			return nil, fail(s, "exception handler range %d to %d is not valid", s, e)
 		}
 		if hp >= len(bc) || !start[hp] {
-			return fail(hp, "exception handler at %d is not an instruction", hp)
+			return nil, fail(hp, "exception handler at %d is not an instruction", hp)
 		}
 	}
-	return nil
+	return insns, nil
 }

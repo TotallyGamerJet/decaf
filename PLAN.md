@@ -127,8 +127,15 @@ accepting newer files.
 - Structural constraints (§4.8.2), checked by the two verifiers: operand
   types, stack depth within `max_stack`, uninitialized objects,
   protected access (§4.10.1.8 / §5.4.4), returns matching the descriptor.
-- Classes loaded by the bootstrap loader are verified too; the option
-  `Options.TrustBootClasses` may skip them for speed.
+- Classes loaded by the bootstrap loader are verified too.
+- Done (`vtypes.go`, `typecheck.go`, `verifyflow.go`): one transfer
+  function serves both verifiers. long and double take [long, top] slot
+  pairs; interfaces are treated as Object for assignability, as the JVMS
+  allows; arrays are assignable to Object, Cloneable and Serializable.
+  Inference tracks, per `jsr` target, the locals the subroutine stores to;
+  at `ret` those come from the subroutine and the rest from the `jsr`
+  site, and a subroutine that calls itself is rejected. Errors are
+  `VerifyError` naming the class, method and bytecode offset.
 
 ### Exceptions (phase 6)
 
@@ -225,7 +232,7 @@ jar, err := jvm.OpenJAR(r, size, jvm.JARLimits{})
 | 2 | Values, frames, operand stack, locals, arithmetic, branches, switches, static calls, jsr/ret | done |
 | 3 | Objects, arrays, fields, identity, type checks | done |
 | 4 | Inheritance, interfaces, dispatch, resolution, access control | done; access-error cases untested (see remaining work) |
-| 5 | Loaders, linking, initialization, verification | partly done: loading, linking, §2.17.5 initialization, loader constraints and the static-constraint checks; type checking and inference to do |
+| 5 | Loaders, linking, initialization, verification | partly done: loading, linking, §2.17.5 initialization, loader constraints and the verifiers (static constraints, type checking, inference); Java class loaders to do |
 | 6 | Exceptions | implemented and tested by programs; see remaining work |
 | 7 | Natives | implemented and tested (registry, reentrancy, UnsatisfiedLinkError, Go errors) |
 | 8 | Threads and monitors | implemented and tested by programs; see remaining work |
@@ -363,7 +370,9 @@ and FileOutputStream on file descriptors 0-2, and the `registerNatives` /
   that `expected/` still matches it; later Javas print some exceptions and
   floating-point numbers differently).
 - Fuzz targets: class files, constant pools, MUTF-8, descriptors and
-  signatures, bytecode decoding; verification and JAR loading to come.
+  signatures, bytecode decoding, verification (`FuzzVerifyCode`: code the
+  verifier accepts must run, under limits, without an internal error); JAR
+  loading to come.
 - Platforms: `go test` (and `-race`) natively on darwin/arm64; js/wasm with
   `go_js_wasm_exec` (Node), all tests passing including threads and
   cancellation; the linux/amd64 test binary run in Docker (emulated);
@@ -374,17 +383,7 @@ and FileOutputStream on file descriptors 0-2, and the `registerNatives` /
 
 In order. Each item lists what "done" means.
 
-1. **Phase 5, verifier.** Type-checking verifier for version 50 classes
-   with a StackMapTable (JSR 202 §4.11.1), with HotSpot's fall back to
-   inference for version 50 when it fails; type-inference verifier with
-   the subroutine rules for versions below 50. Done when: every class in
-   `testdata/classes*` and `testdata/classes-rt` verifies; a table of
-   hand-built invalid methods (stack underflow/overflow past `max_stack`,
-   wrong operand types, uninitialized `this`, unbalanced subroutines,
-   returning the wrong type, protected access) fails with VerifyError
-   instead of the InternalError they can cause today; `FuzzVerify` runs
-   clean. Then the interpreter may rely on verified stack discipline.
-2. **Phase 5, loaders.** A `java.lang.ClassLoader` in the test library and
+1. **Phase 5, loaders.** A `java.lang.ClassLoader` in the test library and
    natives for `defineClass`/`findLoadedClass`/`findBootstrapClass`;
    tests for Java-defined loaders, `Class.forName` (re-add it to the test
    library), loader constraints violations (LinkageError), class
@@ -392,20 +391,20 @@ In order. Each item lists what "done" means.
    access-control failures of phase 4 (IllegalAccessError for private,
    package-private across runtime packages and protected members;
    IncompatibleClassChangeError for static/instance mismatches).
-3. **Phase 6.** Tests for exceptions thrown while making exceptions
+2. **Phase 6.** Tests for exceptions thrown while making exceptions
    (OOME and StackOverflowError inside constructors), catch types that fail
    to resolve, and monitors released by abrupt completion of synchronized
    methods.
-4. **Phase 8.** Stress tests under `-race` (many threads contending on
+3. **Phase 8.** Stress tests under `-race` (many threads contending on
    monitors, `wait` with timeouts, `join(millis)`, interrupting threads
    blocked on monitor entry), and on js/wasm.
-5. **Phase 9.** `OpenJAR` over `archive/zip` with entry-count and size
+4. **Phase 9.** `OpenJAR` over `archive/zip` with entry-count and size
    limits, manifest `Main-Class` and `Class-Path`, `FuzzJAR`, an example.
-6. **Phase 10.** Evaluate GNU Classpath and phoneME (licenses, natives
+5. **Phase 10.** Evaluate GNU Classpath and phoneME (licenses, natives
    needed, Java ME/BD-J fit, wasm): write up the findings and ask before
    vendoring either. Reflection natives, `java.lang.ref` with
    `weak.Pointer`, `System.initProperties` from `Options.Properties`,
    fdlibm-exact StrictMath (only `sqrt` is exact today).
-7. **Phase 11.** Conformance matrix review, benchmarks (interpreter loop,
+6. **Phase 11.** Conformance matrix review, benchmarks (interpreter loop,
    calls, allocation), Windows and Linux runs on the Parallels VMs, the
    wasm example, and the remaining documentation.

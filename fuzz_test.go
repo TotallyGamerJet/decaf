@@ -4,9 +4,12 @@
 package jvm
 
 import (
+	"context"
+	"errors"
 	"io"
 	"os"
 	"testing"
+	"time"
 )
 
 func addFixtureSeeds(f *testing.F) {
@@ -117,6 +120,49 @@ func FuzzDecodeInstructions(f *testing.F) {
 		}
 		if end != len(code) {
 			t.Fatalf("decoded to %d of %d", end, len(code))
+		}
+	})
+}
+
+// FuzzVerifyCode puts fuzzed bytecode in a method and links its class. The
+// verifier must not panic, and code it accepts must run without failing
+// inside the VM: the interpreter trusts verified code.
+func FuzzVerifyCode(f *testing.F) {
+	f.Add([]byte{byte(Iload0), byte(Iconst1), byte(Iadd), byte(Ireturn)}, uint8(2), uint8(1), false)
+	f.Add([]byte{byte(Iload0), byte(Ifeq), 0, 5, byte(Iconst1), byte(Ireturn), byte(Iconst2), byte(Ireturn)}, uint8(1), uint8(1), true)
+	f.Add([]byte{byte(Jsr), 0, 5, byte(Iload0), byte(Ireturn), byte(Astore1), byte(Iinc), 0, 10, byte(Ret), 1}, uint8(1), uint8(2), true)
+	f.Add([]byte{byte(Iconst2), byte(Newarray), 10, byte(Dup), byte(Iconst1), byte(Iload0), byte(Iastore), byte(Iconst1), byte(Iaload), byte(Ireturn)}, uint8(4), uint8(1), false)
+	f.Add([]byte{byte(Iload0), byte(Lookupswitch), 0, 0, 0, 0, 0, 19, 0, 0, 0, 1, 0, 0, 0, 5, 0, 0, 0, 21, byte(Iconst0), byte(Ireturn), byte(Iconst1), byte(Ireturn)}, uint8(1), uint8(1), false)
+	f.Fuzz(func(t *testing.T, code []byte, stack, locals uint8, old bool) {
+		if len(code) == 0 || len(code) > 512 {
+			return
+		}
+		m := method{desc: "(I)I", stack: uint16(stack), locals: max(uint16(locals), 1), code: func(b *classBuilder) []byte {
+			// Give the code constants of every kind to refer to.
+			b.integer(7)
+			b.float(1.5)
+			b.long(9)
+			b.double(2.5)
+			b.str("s")
+			b.fieldRef("T", "si", "I")
+			b.fieldRef("T", "fo", "Ljava/lang/Object;")
+			b.methodRef("java/lang/String", "length", "()I")
+			b.ref(TagInterfaceMethodref, "java/lang/CharSequence", "length", "()I")
+			b.class("[I")
+			return code
+		}}
+		m.major = 50
+		if old {
+			m.major = 49
+		}
+		m.opts.Limits = Limits{MaxInstructions: 20000, MaxStackDepth: 64, MaxAllocation: 1 << 22, MaxArrayLength: 1 << 16, MaxThreads: 4}
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		m.ctx = ctx
+		_, _, err := m.run(t)
+		var ie *InternalError
+		if errors.As(err, &ie) {
+			t.Fatalf("verified code failed inside the VM: %v\n%s", ie, ie.Stack)
 		}
 	})
 }

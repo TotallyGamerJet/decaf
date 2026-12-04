@@ -1200,7 +1200,9 @@ func TestSubroutines(t *testing.T) {
 		// 8 astore_1; 9 iinc 0 10; 12 ret 1
 		{"twice", bc(Jsr, w(8), Jsr, w(5), Iload0, Ireturn, Astore1, Iinc, 0, 5, Ret, 1)},
 	} {
-		for _, major := range []uint16{45, 49} {
+		// Version 50 forbids jsr and ret in type checking; as in HotSpot,
+		// type inference accepts them instead.
+		for _, major := range []uint16{45, 49, 50} {
 			v, _, err := method{major: major, desc: "(I)I", args: ints(1), code: code(c.code)}.run(t)
 			if err != nil {
 				t.Fatalf("%s %d: %v", c.name, major, err)

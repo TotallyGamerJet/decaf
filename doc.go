@@ -55,14 +55,17 @@
 // process: System.exit ends only the program that [VM.Run] is running, or
 // the call from Go that made it, with the threads they started, and is
 // reported as [*ExitError]. The VM does not panic on malformed class files
-// and recovers from internal failures as Go errors.
+// and recovers from internal failures as Go errors. Every class is
+// verified when it is linked, by type checking against its StackMapTable
+// (version 50, falling back to type inference as HotSpot does) or by type
+// inference (older versions), so invalid bytecode fails with a
+// java.lang.VerifyError before it runs.
 //
 // This is not a sandbox for hostile code. The limits on memory are counts of
 // what Java code allocates, not of what is live; a native that blocks
-// without watching [Thread.Done] cannot be stopped; the verifier does not
-// yet check the types of stack and local values (see PLAN.md), so invalid
-// bytecode can fail with an internal error instead of a VerifyError; and
-// there is no Java SecurityManager.
+// without watching [Thread.Done] cannot be stopped; there is no Java
+// SecurityManager; and the interpreter has not been audited against
+// hostile input beyond fuzzing.
 //
 // # Class files
 //
