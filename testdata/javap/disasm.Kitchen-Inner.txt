@@ -1,0 +1,20 @@
+Compiled from "Kitchen.java"
+class disasm.Kitchen$Inner {
+  final disasm.Kitchen this$0;
+
+  disasm.Kitchen$Inner(disasm.Kitchen);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #1                  // Field this$0:Ldisasm/Kitchen;
+       5: aload_0
+       6: invokespecial #2                  // Method java/lang/Object."<init>":()V
+       9: return
+
+  int get();
+    Code:
+       0: aload_0
+       1: getfield      #1                  // Field this$0:Ldisasm/Kitchen;
+       4: getfield      #3                  // Field disasm/Kitchen.counter:I
+       7: ireturn
+}

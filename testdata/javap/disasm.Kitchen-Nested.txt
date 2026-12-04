@@ -1,0 +1,21 @@
+Compiled from "Kitchen.java"
+class disasm.Kitchen$Nested implements java.lang.Comparable<disasm.Kitchen$Nested> {
+  disasm.Kitchen$Nested();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  public int compareTo(disasm.Kitchen$Nested);
+    Code:
+       0: iconst_0
+       1: ireturn
+
+  public int compareTo(java.lang.Object);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: checkcast     #2                  // class disasm/Kitchen$Nested
+       5: invokevirtual #3                  // Method compareTo:(Ldisasm/Kitchen$Nested;)I
+       8: ireturn
+}

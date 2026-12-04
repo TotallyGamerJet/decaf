@@ -1,0 +1,3 @@
+Compiled from "Misc.java"
+interface disasm.Misc$A {
+}

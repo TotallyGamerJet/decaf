@@ -1,0 +1,889 @@
+Compiled from "Kitchen.java"
+public abstract class disasm.Kitchen<T extends java.lang.Comparable<T>> implements java.io.Serializable, java.lang.Runnable {
+  private static final long serialVersionUID;
+
+  public static final int I;
+
+  public static final long L;
+
+  public static final float F;
+
+  public static final double D;
+
+  public static final java.lang.String S;
+
+  protected volatile int counter;
+
+  transient T value;
+
+  static int[][] grid;
+
+  char c;
+
+  short sh;
+
+  byte by;
+
+  boolean flag;
+
+  public disasm.Kitchen();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: aload_0
+       5: bipush        120
+       7: putfield      #2                  // Field c:C
+      10: aload_0
+      11: sipush        -300
+      14: putfield      #3                  // Field sh:S
+      17: aload_0
+      18: bipush        -5
+      20: putfield      #4                  // Field by:B
+      23: return
+
+  public abstract void run();
+
+  protected native int nativeMethod(long, double);
+
+  public synchronized int arithmetic(int, long, float, double);
+    Code:
+       0: iload_1
+       1: iconst_1
+       2: iadd
+       3: iconst_1
+       4: isub
+       5: istore        7
+       7: iload         7
+       9: iconst_2
+      10: ishl
+      11: istore        7
+      13: iload         7
+      15: iconst_1
+      16: ishr
+      17: istore        7
+      19: iload         7
+      21: iconst_3
+      22: iushr
+      23: istore        7
+      25: iload         7
+      27: sipush        255
+      30: iand
+      31: istore        7
+      33: iload         7
+      35: sipush        256
+      38: ior
+      39: istore        7
+      41: iload         7
+      43: bipush        7
+      45: ixor
+      46: istore        7
+      48: lload_2
+      49: ldc2_w        #5                  // long 1000000l
+      52: lmul
+      53: ldc2_w        #7                  // long 3l
+      56: ldiv
+      57: iload         7
+      59: i2l
+      60: ladd
+      61: lload_2
+      62: ldc2_w        #9                  // long 7l
+      65: lrem
+      66: lsub
+      67: lstore        8
+      69: lload         8
+      71: iload         7
+      73: lshl
+      74: lstore        8
+      76: lload         8
+      78: iconst_2
+      79: lshr
+      80: lstore        8
+      82: lload         8
+      84: iconst_1
+      85: lushr
+      86: lstore        8
+      88: lload         8
+      90: ldc2_w        #11                 // long 255l
+      93: land
+      94: ldc2_w        #13                 // long 16l
+      97: lload         8
+      99: ldc2_w        #15                 // long -1l
+     102: lxor
+     103: lxor
+     104: lor
+     105: lstore        8
+     107: fload         4
+     109: ldc           #17                 // float 2.5f
+     111: fmul
+     112: ldc           #18                 // float 0.5f
+     114: fdiv
+     115: fconst_1
+     116: fsub
+     117: fload         4
+     119: fneg
+     120: ldc           #19                 // float 3.0f
+     122: frem
+     123: fadd
+     124: fstore        10
+     126: dload         5
+     128: ldc2_w        #20                 // double 1.0E300d
+     131: dmul
+     132: ldc2_w        #22                 // double 2.0d
+     135: ddiv
+     136: dconst_0
+     137: dsub
+     138: dload         5
+     140: dneg
+     141: ldc2_w        #24                 // double 1.5d
+     144: drem
+     145: dadd
+     146: dstore        11
+     148: iload         7
+     150: lload         8
+     152: l2i
+     153: fload         10
+     155: f2i
+     156: iadd
+     157: dload         11
+     159: d2i
+     160: iadd
+     161: iadd
+     162: istore        7
+     164: lload         8
+     166: fload         10
+     168: f2l
+     169: dload         11
+     171: d2l
+     172: ladd
+     173: iload         7
+     175: i2l
+     176: ladd
+     177: ladd
+     178: lstore        8
+     180: fload         10
+     182: lload         8
+     184: l2f
+     185: dload         11
+     187: d2f
+     188: fadd
+     189: iload         7
+     191: i2f
+     192: fadd
+     193: fadd
+     194: fstore        10
+     196: dload         11
+     198: lload         8
+     200: l2d
+     201: fload         10
+     203: f2d
+     204: dadd
+     205: iload         7
+     207: i2d
+     208: dadd
+     209: dadd
+     210: dstore        11
+     212: iload         7
+     214: i2b
+     215: istore        13
+     217: iload         7
+     219: i2c
+     220: istore        14
+     222: iload         7
+     224: i2s
+     225: istore        15
+     227: iload         7
+     229: iload         13
+     231: iadd
+     232: iload         14
+     234: iadd
+     235: iload         15
+     237: iadd
+     238: lload         8
+     240: lconst_0
+     241: lcmp
+     242: ifle          249
+     245: iconst_1
+     246: goto          250
+     249: iconst_0
+     250: iadd
+     251: fload         10
+     253: fconst_1
+     254: fcmpg
+     255: ifge          262
+     258: iconst_1
+     259: goto          263
+     262: iconst_0
+     263: iadd
+     264: dload         11
+     266: ldc2_w        #22                 // double 2.0d
+     269: dcmpl
+     270: iflt          277
+     273: iconst_1
+     274: goto          278
+     277: iconst_0
+     278: iadd
+     279: fload         10
+     281: f2d
+     282: dload         11
+     284: dcmpl
+     285: ifle          292
+     288: iconst_3
+     289: goto          293
+     292: iconst_4
+     293: iadd
+     294: ireturn
+
+  public int switches(int, java.lang.String);
+    Code:
+       0: iconst_0
+       1: istore_3
+       2: iload_1
+       3: tableswitch   { // 1 to 4
+                     1: 32
+                     2: 38
+                     3: 44
+                     4: 50
+               default: 56
+          }
+      32: bipush        10
+      34: istore_3
+      35: goto          58
+      38: bipush        20
+      40: istore_3
+      41: goto          58
+      44: bipush        30
+      46: istore_3
+      47: goto          58
+      50: bipush        40
+      52: istore_3
+      53: goto          58
+      56: iconst_m1
+      57: istore_3
+      58: iload_1
+      59: lookupswitch  { // 3
+                 -1000: 92
+                     0: 98
+               1000000: 104
+               default: 107
+          }
+      92: iinc          3, 1
+      95: goto          107
+      98: iinc          3, 2
+     101: goto          107
+     104: iinc          3, 3
+     107: iconst_0
+     108: istore        4
+     110: iload         4
+     112: iload_1
+     113: if_icmpge     152
+     116: iload         4
+     118: iconst_3
+     119: if_icmpne     125
+     122: goto          146
+     125: aload_2
+     126: ifnull        152
+     129: aload_2
+     130: invokevirtual #26                 // Method java/lang/String.length:()I
+     133: iload         4
+     135: if_icmpge     141
+     138: goto          152
+     141: iload_3
+     142: iload         4
+     144: iadd
+     145: istore_3
+     146: iinc          4, 1
+     149: goto          110
+     152: iload_3
+     153: bipush        100
+     155: if_icmple     164
+     158: iinc          3, -7
+     161: goto          152
+     164: iinc          3, 1
+     167: iload_3
+     168: iflt          164
+     171: iload_3
+     172: ireturn
+
+  public java.lang.Object objects(java.lang.Object) throws java.lang.Exception;
+    Code:
+       0: aload_1
+       1: instanceof    #27                 // class java/lang/String
+       4: ifeq          15
+       7: aload_1
+       8: checkcast     #27                 // class java/lang/String
+      11: invokevirtual #28                 // Method java/lang/String.trim:()Ljava/lang/String;
+      14: areturn
+      15: iconst_2
+      16: anewarray     #29                 // class java/lang/Object
+      19: astore_2
+      20: aload_2
+      21: iconst_0
+      22: aload_1
+      23: aastore
+      24: iconst_2
+      25: iconst_3
+      26: multianewarray #30,  2            // class "[[Ljava/lang/String;"
+      30: astore_3
+      31: iconst_4
+      32: newarray       long
+      34: astore        4
+      36: aload         4
+      38: iconst_1
+      39: aload         4
+      41: iconst_0
+      42: laload
+      43: lconst_1
+      44: ladd
+      45: lastore
+      46: iconst_2
+      47: newarray       double
+      49: dup
+      50: iconst_0
+      51: dconst_1
+      52: dastore
+      53: dup
+      54: iconst_1
+      55: ldc2_w        #22                 // double 2.0d
+      58: dastore
+      59: astore        5
+      61: iconst_1
+      62: newarray       float
+      64: dup
+      65: iconst_0
+      66: fconst_1
+      67: fastore
+      68: astore        6
+      70: iconst_1
+      71: newarray       char
+      73: dup
+      74: iconst_0
+      75: bipush        97
+      77: castore
+      78: astore        7
+      80: iconst_1
+      81: newarray       short
+      83: dup
+      84: iconst_0
+      85: iconst_1
+      86: sastore
+      87: astore        8
+      89: iconst_1
+      90: newarray       byte
+      92: dup
+      93: iconst_0
+      94: iconst_1
+      95: bastore
+      96: astore        9
+      98: iconst_1
+      99: newarray       boolean
+     101: dup
+     102: iconst_0
+     103: iconst_1
+     104: bastore
+     105: astore        10
+     107: iconst_2
+     108: iconst_3
+     109: multianewarray #31,  2            // class "[[[I"
+     113: astore        11
+     115: aload_0
+     116: dup
+     117: astore        12
+     119: monitorenter
+     120: aload_0
+     121: dup
+     122: getfield      #32                 // Field counter:I
+     125: iconst_1
+     126: iadd
+     127: putfield      #32                 // Field counter:I
+     130: aload         12
+     132: monitorexit
+     133: goto          144
+     136: astore        13
+     138: aload         12
+     140: monitorexit
+     141: aload         13
+     143: athrow
+     144: aload_2
+     145: iconst_1
+     146: aload_3
+     147: iconst_1
+     148: aaload
+     149: iconst_2
+     150: aaload
+     151: aastore
+     152: aload_0
+     153: dup
+     154: getfield      #32                 // Field counter:I
+     157: iconst_1
+     158: isub
+     159: putfield      #32                 // Field counter:I
+     162: goto          211
+     165: astore        12
+     167: new           #34                 // class java/lang/IllegalStateException
+     170: dup
+     171: aload         12
+     173: invokespecial #35                 // Method java/lang/IllegalStateException."<init>":(Ljava/lang/Throwable;)V
+     176: athrow
+     177: astore        12
+     179: aload         12
+     181: astore        13
+     183: aload_0
+     184: dup
+     185: getfield      #32                 // Field counter:I
+     188: iconst_1
+     189: isub
+     190: putfield      #32                 // Field counter:I
+     193: aload         13
+     195: areturn
+     196: astore        14
+     198: aload_0
+     199: dup
+     200: getfield      #32                 // Field counter:I
+     203: iconst_1
+     204: isub
+     205: putfield      #32                 // Field counter:I
+     208: aload         14
+     210: athrow
+     211: ldc           #37                 // class "[Ljava/lang/String;"
+     213: astore        12
+     215: getstatic     #38                 // Field java/lang/Integer.TYPE:Ljava/lang/Class;
+     218: astore        13
+     220: new           #39                 // class java/lang/StringBuilder
+     223: dup
+     224: invokespecial #40                 // Method java/lang/StringBuilder."<init>":()V
+     227: aload_2
+     228: arraylength
+     229: aload         4
+     231: arraylength
+     232: iadd
+     233: aload         5
+     235: arraylength
+     236: iadd
+     237: aload         6
+     239: arraylength
+     240: iadd
+     241: aload         7
+     243: arraylength
+     244: iadd
+     245: aload         8
+     247: arraylength
+     248: iadd
+     249: aload         9
+     251: arraylength
+     252: iadd
+     253: aload         10
+     255: iconst_0
+     256: baload
+     257: ifeq          264
+     260: iconst_1
+     261: goto          265
+     264: iconst_0
+     265: iadd
+     266: aload         11
+     268: arraylength
+     269: iadd
+     270: invokevirtual #41                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+     273: aload         12
+     275: invokevirtual #42                 // Method java/lang/Class.getName:()Ljava/lang/String;
+     278: invokevirtual #43                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     281: aload         13
+     283: invokevirtual #44                 // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+     286: invokevirtual #45                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     289: areturn
+    Exception table:
+       from    to  target type
+         120   133   136   any
+         136   141   136   any
+         144   152   165   Class java/lang/ArrayIndexOutOfBoundsException
+         144   152   177   Class java/lang/RuntimeException
+         144   152   196   any
+         165   183   196   any
+         196   198   196   any
+
+  public static java.lang.String strings(java.lang.String, int);
+    Code:
+       0: new           #39                 // class java/lang/StringBuilder
+       3: dup
+       4: invokespecial #40                 // Method java/lang/StringBuilder."<init>":()V
+       7: aload_0
+       8: invokevirtual #43                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      11: iload_1
+      12: invokevirtual #41                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+      15: bipush        99
+      17: invokevirtual #46                 // Method java/lang/StringBuilder.append:(C)Ljava/lang/StringBuilder;
+      20: ldc2_w        #24                 // double 1.5d
+      23: invokevirtual #47                 // Method java/lang/StringBuilder.append:(D)Ljava/lang/StringBuilder;
+      26: ldc2_w        #48                 // long 2l
+      29: invokevirtual #50                 // Method java/lang/StringBuilder.append:(J)Ljava/lang/StringBuilder;
+      32: iconst_1
+      33: invokevirtual #51                 // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+      36: aconst_null
+      37: invokevirtual #44                 // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+      40: invokevirtual #45                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      43: astore_2
+      44: new           #39                 // class java/lang/StringBuilder
+      47: dup
+      48: invokespecial #40                 // Method java/lang/StringBuilder."<init>":()V
+      51: aload_2
+      52: invokevirtual #43                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      55: ldc           #53                 // String café   😀
+      57: invokevirtual #43                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      60: ldc           #54                 // int 123456
+      62: invokevirtual #41                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+      65: ldc2_w        #55                 // long 1234567890123l
+      68: invokevirtual #50                 // Method java/lang/StringBuilder.append:(J)Ljava/lang/StringBuilder;
+      71: ldc           #57                 // float 1.5f
+      73: invokevirtual #58                 // Method java/lang/StringBuilder.append:(F)Ljava/lang/StringBuilder;
+      76: ldc2_w        #59                 // double 2.25d
+      79: invokevirtual #47                 // Method java/lang/StringBuilder.append:(D)Ljava/lang/StringBuilder;
+      82: invokevirtual #45                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      85: areturn
+
+  public void wide();
+    Code:
+       0: lconst_0
+       1: lstore_1
+       2: lconst_0
+       3: lstore_3
+       4: lconst_0
+       5: lstore        5
+       7: lconst_0
+       8: lstore        7
+      10: lconst_0
+      11: lstore        9
+      13: lconst_0
+      14: lstore        11
+      16: lconst_0
+      17: lstore        13
+      19: lconst_0
+      20: lstore        15
+      22: lconst_0
+      23: lstore        17
+      25: lconst_0
+      26: lstore        19
+      28: lconst_0
+      29: lstore        21
+      31: lconst_0
+      32: lstore        23
+      34: lconst_0
+      35: lstore        25
+      37: lconst_0
+      38: lstore        27
+      40: lconst_0
+      41: lstore        29
+      43: lconst_0
+      44: lstore        31
+      46: lconst_0
+      47: lstore        33
+      49: lconst_0
+      50: lstore        35
+      52: lconst_0
+      53: lstore        37
+      55: lconst_0
+      56: lstore        39
+      58: lconst_0
+      59: lstore        41
+      61: lconst_0
+      62: lstore        43
+      64: lconst_0
+      65: lstore        45
+      67: lconst_0
+      68: lstore        47
+      70: lconst_0
+      71: lstore        49
+      73: lconst_0
+      74: lstore        51
+      76: lconst_0
+      77: lstore        53
+      79: lconst_0
+      80: lstore        55
+      82: lconst_0
+      83: lstore        57
+      85: lconst_0
+      86: lstore        59
+      88: lconst_0
+      89: lstore        61
+      91: lconst_0
+      92: lstore        63
+      94: lconst_0
+      95: lstore        65
+      97: lconst_0
+      98: lstore        67
+     100: lconst_0
+     101: lstore        69
+     103: lconst_0
+     104: lstore        71
+     106: lconst_0
+     107: lstore        73
+     109: lconst_0
+     110: lstore        75
+     112: lconst_0
+     113: lstore        77
+     115: lconst_0
+     116: lstore        79
+     118: lconst_0
+     119: lstore        81
+     121: lconst_0
+     122: lstore        83
+     124: lconst_0
+     125: lstore        85
+     127: lconst_0
+     128: lstore        87
+     130: lconst_0
+     131: lstore        89
+     133: lconst_0
+     134: lstore        91
+     136: lconst_0
+     137: lstore        93
+     139: lconst_0
+     140: lstore        95
+     142: lconst_0
+     143: lstore        97
+     145: lconst_0
+     146: lstore        99
+     148: lconst_0
+     149: lstore        101
+     151: lconst_0
+     152: lstore        103
+     154: lconst_0
+     155: lstore        105
+     157: lconst_0
+     158: lstore        107
+     160: lconst_0
+     161: lstore        109
+     163: lconst_0
+     164: lstore        111
+     166: lconst_0
+     167: lstore        113
+     169: lconst_0
+     170: lstore        115
+     172: lconst_0
+     173: lstore        117
+     175: lconst_0
+     176: lstore        119
+     178: lconst_0
+     179: lstore        121
+     181: lconst_0
+     182: lstore        123
+     184: lconst_0
+     185: lstore        125
+     187: lconst_0
+     188: lstore        127
+     190: lconst_0
+     191: lstore        129
+     193: lconst_0
+     194: lstore        131
+     196: lconst_0
+     197: lstore        133
+     199: lconst_0
+     200: lstore        135
+     202: lconst_0
+     203: lstore        137
+     205: lconst_0
+     206: lstore        139
+     208: lconst_0
+     209: lstore        141
+     211: lconst_0
+     212: lstore        143
+     214: lconst_0
+     215: lstore        145
+     217: lconst_0
+     218: lstore        147
+     220: lconst_0
+     221: lstore        149
+     223: lconst_0
+     224: lstore        151
+     226: lconst_0
+     227: lstore        153
+     229: lconst_0
+     230: lstore        155
+     232: lconst_0
+     233: lstore        157
+     235: lconst_0
+     236: lstore        159
+     238: lconst_0
+     239: lstore        161
+     241: lconst_0
+     242: lstore        163
+     244: lconst_0
+     245: lstore        165
+     247: lconst_0
+     248: lstore        167
+     250: lconst_0
+     251: lstore        169
+     253: lconst_0
+     254: lstore        171
+     256: lconst_0
+     257: lstore        173
+     259: lconst_0
+     260: lstore        175
+     262: lconst_0
+     263: lstore        177
+     265: lconst_0
+     266: lstore        179
+     268: lconst_0
+     269: lstore        181
+     271: lconst_0
+     272: lstore        183
+     274: lconst_0
+     275: lstore        185
+     277: lconst_0
+     278: lstore        187
+     280: lconst_0
+     281: lstore        189
+     283: lconst_0
+     284: lstore        191
+     286: lconst_0
+     287: lstore        193
+     289: lconst_0
+     290: lstore        195
+     292: lconst_0
+     293: lstore        197
+     295: lconst_0
+     296: lstore        199
+     298: lconst_0
+     299: lstore        201
+     301: lconst_0
+     302: lstore        203
+     304: lconst_0
+     305: lstore        205
+     307: lconst_0
+     308: lstore        207
+     310: lconst_0
+     311: lstore        209
+     313: lconst_0
+     314: lstore        211
+     316: lconst_0
+     317: lstore        213
+     319: lconst_0
+     320: lstore        215
+     322: lconst_0
+     323: lstore        217
+     325: lconst_0
+     326: lstore        219
+     328: lconst_0
+     329: lstore        221
+     331: lconst_0
+     332: lstore        223
+     334: lconst_0
+     335: lstore        225
+     337: lconst_0
+     338: lstore        227
+     340: lconst_0
+     341: lstore        229
+     343: lconst_0
+     344: lstore        231
+     346: lconst_0
+     347: lstore        233
+     349: lconst_0
+     350: lstore        235
+     352: lconst_0
+     353: lstore        237
+     355: lconst_0
+     356: lstore        239
+     358: lconst_0
+     359: lstore        241
+     361: lconst_0
+     362: lstore        243
+     364: lconst_0
+     365: lstore        245
+     367: lconst_0
+     368: lstore        247
+     370: lconst_0
+     371: lstore        249
+     373: lconst_0
+     374: lstore        251
+     376: lconst_0
+     377: lstore        253
+     379: lconst_0
+     380: lstore        255
+     382: lconst_0
+     383: lstore_w      257
+     387: lconst_0
+     388: lstore_w      259
+     392: iconst_1
+     393: istore_w      261
+     397: iinc_w        261, 1000
+     403: iload_w       261
+     407: i2d
+     408: dstore_w      262
+     412: aload_0
+     413: astore_w      264
+     417: iload_w       261
+     421: i2f
+     422: fstore_w      265
+     426: aload_0
+     427: iload_w       261
+     431: dload_w       262
+     435: d2i
+     436: iadd
+     437: fload_w       265
+     441: f2i
+     442: iadd
+     443: aload_w       264
+     447: ifnonnull     454
+     450: iconst_0
+     451: goto          455
+     454: iconst_1
+     455: iadd
+     456: lload_1
+     457: lload_w       259
+     461: ladd
+     462: l2i
+     463: iadd
+     464: putfield      #32                 // Field counter:I
+     467: return
+
+  java.lang.Runnable anonymous();
+    Code:
+       0: new           #61                 // class disasm/Kitchen$1
+       3: dup
+       4: aload_0
+       5: invokespecial #62                 // Method disasm/Kitchen$1."<init>":(Ldisasm/Kitchen;)V
+       8: areturn
+
+  void interfaces(java.lang.Runnable, java.lang.Comparable<java.lang.String>);
+    Code:
+       0: aload_1
+       1: invokeinterface #63,  1           // InterfaceMethod java/lang/Runnable.run:()V
+       6: aload_2
+       7: ldc           #64                 // String x
+       9: invokeinterface #65,  2           // InterfaceMethod java/lang/Comparable.compareTo:(Ljava/lang/Object;)I
+      14: pop
+      15: ldc           #66                 // String A
+      17: invokestatic  #67                 // Method disasm/Kitchen$Kind.valueOf:(Ljava/lang/String;)Ldisasm/Kitchen$Kind;
+      20: astore_3
+      21: aload_3
+      22: invokevirtual #68                 // Method disasm/Kitchen$Kind.ordinal:()I
+      25: ifne          39
+      28: new           #69                 // class disasm/Kitchen$Inner
+      31: dup
+      32: aload_0
+      33: invokespecial #70                 // Method disasm/Kitchen$Inner."<init>":(Ldisasm/Kitchen;)V
+      36: goto          46
+      39: new           #71                 // class disasm/Kitchen$Nested
+      42: dup
+      43: invokespecial #72                 // Method disasm/Kitchen$Nested."<init>":()V
+      46: astore        4
+      48: new           #71                 // class disasm/Kitchen$Nested
+      51: dup
+      52: invokespecial #72                 // Method disasm/Kitchen$Nested."<init>":()V
+      55: aconst_null
+      56: invokevirtual #73                 // Method disasm/Kitchen$Nested.compareTo:(Ldisasm/Kitchen$Nested;)I
+      59: pop
+      60: return
+
+  static {};
+    Code:
+       0: iconst_3
+       1: iconst_4
+       2: multianewarray #74,  2            // class "[[I"
+       6: putstatic     #75                 // Field grid:[[I
+       9: getstatic     #75                 // Field grid:[[I
+      12: iconst_1
+      13: aaload
+      14: iconst_2
+      15: iconst_3
+      16: iastore
+      17: return
+}

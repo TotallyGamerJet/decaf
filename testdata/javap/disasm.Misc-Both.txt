@@ -1,0 +1,3 @@
+Compiled from "Misc.java"
+public interface disasm.Misc$Both extends disasm.Misc$A,disasm.Misc$B {
+}

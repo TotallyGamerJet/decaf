@@ -1,0 +1,12 @@
+Compiled from "Kitchen.java"
+public interface disasm.Kitchen$Tag extends java.lang.annotation.Annotation {
+  public abstract java.lang.String name();
+
+  public abstract int[] values();
+
+  public abstract disasm.Kitchen$Kind kind();
+
+  public abstract java.lang.Class<?> type();
+
+  public abstract java.lang.Deprecated nested();
+}
