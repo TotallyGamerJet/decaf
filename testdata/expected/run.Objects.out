@@ -1,0 +1,31 @@
+run.Objects$Rect#1 area=6 rect run.Objects$Rect#1 run.Objects$Rect#1 base-secret
+true false true false
+run.Objects$Square#2 area=16 square/rect run.Objects$Square#2 run.Objects$Square#2 base-secret
+true true true false
+run.Objects$Rect#3 area=5 rect run.Objects$Rect#3 run.Objects$Rect#3 base-secret
+true false true false
+created 3
+(1,2) (3,4) true false true -5 0.5
+(1,2) (9,2) false 33
+counter 5
+3 1234567890124 ref constant
+false true -56 x 4464 -9 1099511627776 1.5 2.5 null s
+24
+3 4 6
+3 true
+3 0
+-9 5
+8 9 0
+aabcd
+ArrayStoreException java.lang.String
+true true false true true
+true true false
+[Lrun.Objects$Shape; [[I [B run.Objects$Shape int run.Objects
+run.Objects$Rect true true true
+Hello, World!427truenull 24 o 7 World
+-1 1 true 96354 0
+dcba false true true
+4 9223372036854775807 ffffffff 1010 -ff
+For input string: "12x"
+true true 1127
+abcdefghijklmnopqrstuvwxyz 26

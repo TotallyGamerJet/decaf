@@ -1,0 +1,4 @@
+Compiled from "Objects.java"
+interface run.Objects$Named {
+  public abstract java.lang.String name();
+}

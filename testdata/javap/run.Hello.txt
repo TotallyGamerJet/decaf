@@ -1,0 +1,54 @@
+Compiled from "Hello.java"
+public class run.Hello {
+  public run.Hello();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  public static void main(java.lang.String[]);
+    Code:
+       0: getstatic     #2                  // Field java/lang/System.out:Ljava/io/PrintStream;
+       3: ldc           #3                  // String Hello, world!
+       5: invokevirtual #4                  // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+       8: getstatic     #2                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      11: new           #5                  // class java/lang/StringBuilder
+      14: dup
+      15: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+      18: aload_0
+      19: arraylength
+      20: invokevirtual #7                  // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+      23: ldc           #8                  // String  args
+      25: invokevirtual #9                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      28: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      31: invokevirtual #4                  // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      34: iconst_0
+      35: istore_1
+      36: iload_1
+      37: aload_0
+      38: arraylength
+      39: if_icmpge     79
+      42: getstatic     #2                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      45: new           #5                  // class java/lang/StringBuilder
+      48: dup
+      49: invokespecial #6                  // Method java/lang/StringBuilder."<init>":()V
+      52: iload_1
+      53: invokevirtual #7                  // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+      56: ldc           #11                 // String :
+      58: invokevirtual #9                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      61: aload_0
+      62: iload_1
+      63: aaload
+      64: invokevirtual #9                  // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      67: invokevirtual #10                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      70: invokevirtual #4                  // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      73: iinc          1, 1
+      76: goto          36
+      79: getstatic     #2                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      82: ldc           #12                 // String héllo 世界 😀
+      84: invokevirtual #4                  // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      87: getstatic     #13                 // Field java/lang/System.err:Ljava/io/PrintStream;
+      90: ldc           #14                 // String to stderr
+      92: invokevirtual #4                  // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      95: return
+}

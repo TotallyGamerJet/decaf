@@ -1,0 +1,21 @@
+Compiled from "Objects.java"
+class run.Objects$Counter$1 implements java.lang.Runnable {
+  final run.Objects$Counter this$0;
+
+  run.Objects$Counter$1(run.Objects$Counter);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #1                  // Field this$0:Lrun/Objects$Counter;
+       5: aload_0
+       6: invokespecial #2                  // Method java/lang/Object."<init>":()V
+       9: return
+
+  public void run();
+    Code:
+       0: aload_0
+       1: getfield      #1                  // Field this$0:Lrun/Objects$Counter;
+       4: invokestatic  #3                  // Method run/Objects$Counter.access$008:(Lrun/Objects$Counter;)I
+       7: pop
+       8: return
+}

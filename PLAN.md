@@ -117,10 +117,16 @@ accepting newer files.
   edition) with data-flow over instructions and the subroutine rules for
   `jsr`/`ret` (§4.8.2, §4.10.2.4): each subroutine's locals are tracked so
   that `ret` merges only what the subroutine touched.
-- Structural constraints (§4.8.2) are checked in both: branch targets on
-  instruction boundaries, `wide` operands, `invokeinterface` count, constant
-  types for `ldc`, `new` not of arrays, `<init>` only via `invokespecial`,
-  protected access (§4.10.1.8 / §5.4.4).
+- Static constraints (§4.8.1) are checked for every version before either
+  verifier runs (`verify.go`, done): the code decodes, branch, switch and
+  handler targets are instruction boundaries, lookupswitch keys are sorted,
+  local indexes are below `max_locals`, constant-pool operands have the
+  right tags (`ldc` of a class only from version 49), `invokeinterface`
+  counts match, `<init>` only via `invokespecial`, no `<clinit>` calls,
+  `new` not of arrays, `newarray` types and `multianewarray` dimensions.
+- Structural constraints (§4.8.2), checked by the two verifiers: operand
+  types, stack depth within `max_stack`, uninitialized objects,
+  protected access (§4.10.1.8 / §5.4.4), returns matching the descriptor.
 - Classes loaded by the bootstrap loader are verified too; the option
   `Options.TrustBootClasses` may skip them for speed.
 
@@ -145,7 +151,7 @@ accepting newer files.
 - `VM.RegisterNative(class, name, descriptor, NativeFunc)`, scoped to one
   VM. `NativeFunc` is `func(t *Thread, args []Value) (Value, error)`; for
   instance methods `args[0]` is the receiver. Returning `*Exception` (made
-  with `Thread.NewThrowable` and friends) throws into Java; any other error
+  with `Thread.Throw`) throws into Java; any other error
   aborts the invocation.
 - `Thread` offers allocation, field access, string conversion, class
   loading and reentrant method calls back into Java.
@@ -168,12 +174,17 @@ accepting newer files.
   instruction budget, and calls `runtime.Gosched` so that busy Java threads
   share the single thread of `js/wasm`.
 - Volatile fields and `synchronized` give the happens-before edges of the
-  Java Memory Model by using `sync/atomic` loads/stores for volatile fields
-  and the monitor mutex for locks. Plain fields of shared objects are
-  ordinary memory; Java data races are possible and are reported by the
-  race detector only when Go code races, which the VM avoids by storing
-  plain field values through atomic operations where needed (decided in
-  phase 8 against benchmarks).
+  Java Memory Model: volatile fields are read and written under one of 64
+  striped mutexes chosen by the object's identity hash (a per-class mutex
+  for statics), which also makes volatile long and double accesses atomic;
+  locks use the monitor's mutex. Plain fields of shared objects are
+  ordinary Go memory, so a data race in a Java program is a data race in
+  Go and the race detector reports it. The test class library is written
+  to be race-free (String does not cache its hash code).
+- Each call into the VM (`Run`, `Do` and the calls built on it) gets a
+  thread group holding its thread and the threads Java code starts from
+  it. Cancelling the call or `System.exit` stops that group; `Close`
+  stops every group with live threads.
 
 ### JAR files (phase 9)
 
@@ -195,7 +206,7 @@ until that review is done.
 ### Public API
 
 ```go
-vm, err := jvm.New(jvm.Options{BootClassPath: ..., ClassPath: ..., Stdout: os.Stdout})
+vm, err := jvm.NewVM(jvm.Options{BootClassPath: ..., ClassPath: ..., Stdout: os.Stdout})
 defer vm.Close()
 err = vm.Run(ctx, "HelloWorld", args)               // main + wait for non-daemon threads
 c, err := vm.LoadClass(ctx, "pkg/Name")              // application loader
@@ -211,13 +222,13 @@ jar, err := jvm.OpenJAR(r, size, jvm.JARLimits{})
 | Phase | Content | Status |
 |---|---|---|
 | 1 | Class-file parser, constant pool, MUTF-8, descriptors, attributes, decoder, disassembler | done |
-| 2 | Values, frames, operand stack, locals, arithmetic, branches, switches, static calls, jsr/ret | pending |
-| 3 | Objects, arrays, fields, identity, type checks | pending |
-| 4 | Inheritance, interfaces, dispatch, resolution, access control | pending |
-| 5 | Loaders, linking, initialization, verification | pending |
-| 6 | Exceptions | pending |
-| 7 | Natives | pending |
-| 8 | Threads and monitors | pending |
+| 2 | Values, frames, operand stack, locals, arithmetic, branches, switches, static calls, jsr/ret | done |
+| 3 | Objects, arrays, fields, identity, type checks | done |
+| 4 | Inheritance, interfaces, dispatch, resolution, access control | done; access-error cases untested (see remaining work) |
+| 5 | Loaders, linking, initialization, verification | partly done: loading, linking, §2.17.5 initialization, loader constraints and the static-constraint checks; type checking and inference to do |
+| 6 | Exceptions | implemented and tested by programs; see remaining work |
+| 7 | Natives | implemented and tested (registry, reentrancy, UnsatisfiedLinkError, Go errors) |
+| 8 | Threads and monitors | implemented and tested by programs; see remaining work |
 | 9 | JAR loading | pending |
 | 10 | Class-library evaluation and VM natives | pending |
 | 11 | Conformance review, benchmarks, portability | pending |
@@ -277,47 +288,124 @@ and disassemble, with `wide`, `tableswitch` and `lookupswitch`. 0xba
 (`invokedynamic`, version 51), 0xca (`breakpoint`) and 0xfe/0xff
 (`impdep1/2`) are rejected. Execution status is tracked here by phase:
 
-| Group | Opcodes | Execute |
+Every opcode executes. `opcode_test.go` runs each one from hand-assembled
+classes, comparing arithmetic, conversions and comparisons with Go over
+edge-case operands (MinInt/-1, shifts past the width, NaN, infinities,
+signed zeros, saturation); the programs in `testdata/src/run` cover them
+again as javac compiles them, compared with JDK 8.
+
+| Group | Opcodes | Tests |
 |---|---|---|
-| Constants | nop, aconst_null, iconst_*, lconst_*, fconst_*, dconst_*, bipush, sipush, ldc, ldc_w, ldc2_w | phase 2 |
-| Loads/stores | ?load, ?load_n, ?store, ?store_n, wide | phase 2 |
-| Array loads/stores | ?aload, ?astore | phase 3 |
-| Stack | pop, pop2, dup*, swap | phase 2 |
-| Arithmetic | ?add ?sub ?mul ?div ?rem ?neg, shifts, and/or/xor, iinc | phase 2 |
-| Conversions | i2l ... i2s | phase 2 |
-| Comparisons | lcmp, fcmpl/g, dcmpl/g | phase 2 |
-| Branches | if*, if_icmp*, if_acmp*, ifnull, ifnonnull, goto, goto_w | phase 2 |
-| Subroutines | jsr, jsr_w, ret | phase 2 |
-| Switches | tableswitch, lookupswitch | phase 2 |
-| Returns | ?return, return | phase 2 |
-| Fields | getstatic, putstatic, getfield, putfield | phases 3-4 |
-| Invocation | invokestatic | phase 2 |
-| Invocation | invokevirtual, invokespecial, invokeinterface | phase 4 |
-| Objects | new, newarray, anewarray, multianewarray, arraylength, checkcast, instanceof | phase 3 |
-| Exceptions | athrow | phase 6 |
-| Monitors | monitorenter, monitorexit | phase 8 |
+| Constants | nop, aconst_null, iconst_*, lconst_*, fconst_*, dconst_*, bipush, sipush, ldc, ldc_w, ldc2_w (int, float, String, Class, long, double) | TestConstants |
+| Loads/stores | ?load, ?load_n, ?store, ?store_n, wide, iinc | TestLocals |
+| Array loads/stores | ?aload, ?astore (truncation, sign/zero extension, NPE, AIOOBE, ArrayStoreException) | TestArrays |
+| Stack | pop, pop2, dup, dup_x1, dup_x2, dup2, dup2_x1, dup2_x2 (all forms), swap | TestStackOps |
+| Arithmetic | ?add ?sub ?mul ?div ?rem ?neg, shifts, and/or/xor | TestIntOps, TestLongOps, TestFloatOps, TestDoubleOps |
+| Conversions | i2l ... i2s | TestUnaryAndConversions |
+| Comparisons | lcmp, fcmpl/g, dcmpl/g | TestCompare |
+| Branches | if*, if_icmp*, if_acmp*, ifnull, ifnonnull, goto, goto_w | TestBranches |
+| Subroutines | jsr, jsr_w, ret, wide ret (versions 45.3 and 49) | TestSubroutines, run.Finally-1.1 to 1.5 |
+| Switches | tableswitch, lookupswitch | TestSwitches |
+| Returns | ?return, return | all |
+| Fields | getstatic, putstatic, getfield, putfield | TestFieldsAndObjects |
+| Invocation | invokestatic, invokevirtual, invokespecial, invokeinterface | TestInvoke, run.Objects |
+| Objects | new, newarray, anewarray, multianewarray, arraylength, checkcast, instanceof | TestArrays, TestFieldsAndObjects |
+| Exceptions | athrow, handlers, VM-thrown exceptions | TestThrowAndCatch, run.Exceptions, run.Uncaught |
+| Monitors | monitorenter, monitorexit, structured locking | TestMonitors, run.Threads |
 
-### Verification rules, runtime semantics, natives, class library
+### Runtime semantics
 
-Filled in as phases 2-10 land.
+| Area | Status |
+|---|---|
+| Arithmetic (JVMS §2.11.3, §3.8) | exact; NaN payloads are whatever the hardware gives, as in HotSpot |
+| Strings, interning, `ldc` String | done |
+| Class objects, `ldc` Class, primitive classes | done |
+| Inheritance, overriding (§5.4.5 SE 8 rules), interface dispatch | done; run.Objects |
+| Class initialization (§2.17.5), EIIE then NoClassDefFoundError | done; run.Exceptions |
+| Exceptions, finally, stack traces, causes, uncaught output | done; byte-identical with JDK 8 |
+| StackOverflowError, OutOfMemoryError from limits | done; TestLimits |
+| Threads, monitors, wait/notify, interrupt, join, daemon | done; run.Threads |
+| System.exit, Runtime.halt | done; run.Exit, TestExitAndLeftoverThreads |
+| Cancellation, Close, instruction limits | done; TestCancel, TestClose, TestLimits |
+| Standard streams (FileInputStream/FileOutputStream natives, fds 0-2 only) | done |
+| Reflection, java.lang.ref, finalization | phase 10 |
+
+### Natives provided by the VM
+
+OpenJDK 6 names, registered through `RegisterNative` so an embedder can
+replace them: Object (getClass, hashCode, clone, notify, notifyAll, wait),
+System (arraycopy, identityHashCode, currentTimeMillis, nanoTime), Class
+(name, modifiers, isInstance, isAssignableFrom, isInterface, isArray,
+isPrimitive, superclass, component type, getPrimitiveClass, forName0,
+desiredAssertionStatus0, getClassLoader0), Throwable (fillInStackTrace,
+getStackTraceDepth, getStackTraceElement), String.intern, Float and Double
+bit conversions, StrictMath.sqrt, Thread (currentThread, start0, isAlive,
+sleep, yield, interrupt0, isInterrupted, holdsLock, setPriority0),
+Shutdown.halt0, Runtime (availableProcessors, gc, memory), FileInputStream
+and FileOutputStream on file descriptors 0-2, and the `registerNatives` /
+`initIDs` no-ops.
 
 ## Testing
 
-- `testdata/src`: Java sources of fixtures; `testdata/rt`: the minimal
-  class library (phase 2 on).
+- `testdata/src`: Java sources of fixtures (`disasm/` for the
+  disassembler, `run/` and `old/run/` programs for the interpreter);
+  `testdata/rt`: the minimal class library the tests run on, compiled
+  alone (empty boot class path) so that it is self-contained. Its
+  `Float.toString` and `Double.toString` are natives the tests register.
 - `testdata/gen.sh` regenerates every compiled fixture with JDK 8 (via
-  Docker if `JDK8` is not set): `classes/` (version 50), `classes-old/`
-  (45.3-49, with jsr/ret), `javap/` (disassembly oracle output).
+  Docker if `JDK8` is not set): `classes-rt/`, `classes/` (version 50),
+  `classes-old/` (45.3-49, with jsr/ret), `javap/` (disassembly oracle
+  output) and `expected/` (stdout, stderr and exit status of each program
+  run by JDK 8's java on the real JDK library). `TestPrograms` requires
+  the VM's output to be identical.
 - Optional oracles: `JAVAP` (a javap binary, compared with the
-  disassembler), `JAVA` (a java binary, compared with program output, from
-  phase 2).
+  disassembler), `JAVA` (a Java 8 java binary: `TestProgramsOracle` checks
+  that `expected/` still matches it; later Javas print some exceptions and
+  floating-point numbers differently).
 - Fuzz targets: class files, constant pools, MUTF-8, descriptors and
   signatures, bytecode decoding; verification and JAR loading to come.
-- Platforms: `go test` natively on darwin/arm64, cross-compiled and
-  executed with `go_js_wasm_exec` (Node) for js/wasm, cross-compiled for
-  linux/amd64, linux/arm64, windows/amd64 and darwin/amd64 (run under the
-  Parallels VMs or Docker where available).
+- Platforms: `go test` (and `-race`) natively on darwin/arm64; js/wasm with
+  `go_js_wasm_exec` (Node), all tests passing including threads and
+  cancellation; the linux/amd64 test binary run in Docker (emulated);
+  cross-compiled for linux/arm64, windows/amd64 and darwin/amd64. Windows
+  and Linux runs on the Parallels VMs are left for phase 11.
 
 ## Remaining work
 
-Phases 2-11 as listed above.
+In order. Each item lists what "done" means.
+
+1. **Phase 5, verifier.** Type-checking verifier for version 50 classes
+   with a StackMapTable (JSR 202 §4.11.1), with HotSpot's fall back to
+   inference for version 50 when it fails; type-inference verifier with
+   the subroutine rules for versions below 50. Done when: every class in
+   `testdata/classes*` and `testdata/classes-rt` verifies; a table of
+   hand-built invalid methods (stack underflow/overflow past `max_stack`,
+   wrong operand types, uninitialized `this`, unbalanced subroutines,
+   returning the wrong type, protected access) fails with VerifyError
+   instead of the InternalError they can cause today; `FuzzVerify` runs
+   clean. Then the interpreter may rely on verified stack discipline.
+2. **Phase 5, loaders.** A `java.lang.ClassLoader` in the test library and
+   natives for `defineClass`/`findLoadedClass`/`findBootstrapClass`;
+   tests for Java-defined loaders, `Class.forName` (re-add it to the test
+   library), loader constraints violations (LinkageError), class
+   circularity, duplicate definitions, `NewLoader` delegation, and the
+   access-control failures of phase 4 (IllegalAccessError for private,
+   package-private across runtime packages and protected members;
+   IncompatibleClassChangeError for static/instance mismatches).
+3. **Phase 6.** Tests for exceptions thrown while making exceptions
+   (OOME and StackOverflowError inside constructors), catch types that fail
+   to resolve, and monitors released by abrupt completion of synchronized
+   methods.
+4. **Phase 8.** Stress tests under `-race` (many threads contending on
+   monitors, `wait` with timeouts, `join(millis)`, interrupting threads
+   blocked on monitor entry), and on js/wasm.
+5. **Phase 9.** `OpenJAR` over `archive/zip` with entry-count and size
+   limits, manifest `Main-Class` and `Class-Path`, `FuzzJAR`, an example.
+6. **Phase 10.** Evaluate GNU Classpath and phoneME (licenses, natives
+   needed, Java ME/BD-J fit, wasm): write up the findings and ask before
+   vendoring either. Reflection natives, `java.lang.ref` with
+   `weak.Pointer`, `System.initProperties` from `Options.Properties`,
+   fdlibm-exact StrictMath (only `sqrt` is exact today).
+7. **Phase 11.** Conformance matrix review, benchmarks (interpreter loop,
+   calls, allocation), Windows and Linux runs on the Parallels VMs, the
+   wasm example, and the remaining documentation.

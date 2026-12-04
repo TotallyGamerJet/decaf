@@ -1,0 +1,74 @@
+Compiled from "Threads.java"
+final class run.Threads$3 extends java.lang.Thread {
+  final java.lang.Object val$gate;
+
+  final boolean[] val$state;
+
+  run.Threads$3(java.lang.Object, boolean[]);
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #1                  // Field val$gate:Ljava/lang/Object;
+       5: aload_0
+       6: aload_2
+       7: putfield      #2                  // Field val$state:[Z
+      10: aload_0
+      11: invokespecial #3                  // Method java/lang/Thread."<init>":()V
+      14: return
+
+  public void run();
+    Code:
+       0: aload_0
+       1: getfield      #1                  // Field val$gate:Ljava/lang/Object;
+       4: dup
+       5: astore_1
+       6: monitorenter
+       7: aload_0
+       8: getfield      #2                  // Field val$state:[Z
+      11: iconst_0
+      12: iconst_1
+      13: bastore
+      14: aload_0
+      15: getfield      #1                  // Field val$gate:Ljava/lang/Object;
+      18: invokevirtual #4                  // Method java/lang/Object.notifyAll:()V
+      21: aload_1
+      22: monitorexit
+      23: goto          31
+      26: astore_2
+      27: aload_1
+      28: monitorexit
+      29: aload_2
+      30: athrow
+      31: ldc2_w        #5                  // long 60000l
+      34: invokestatic  #7                  // Method java/lang/Thread.sleep:(J)V
+      37: getstatic     #8                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      40: ldc           #9                  // String sleep finished
+      42: invokevirtual #10                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      45: goto          91
+      48: astore_1
+      49: aload_0
+      50: getfield      #2                  // Field val$state:[Z
+      53: iconst_1
+      54: invokestatic  #12                 // Method java/lang/Thread.currentThread:()Ljava/lang/Thread;
+      57: invokevirtual #13                 // Method java/lang/Thread.isInterrupted:()Z
+      60: bastore
+      61: getstatic     #8                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      64: new           #14                 // class java/lang/StringBuilder
+      67: dup
+      68: invokespecial #15                 // Method java/lang/StringBuilder."<init>":()V
+      71: ldc           #16                 // String sleeper interrupted, flag
+      73: invokevirtual #17                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      76: aload_0
+      77: getfield      #2                  // Field val$state:[Z
+      80: iconst_1
+      81: baload
+      82: invokevirtual #18                 // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+      85: invokevirtual #19                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      88: invokevirtual #10                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      91: return
+    Exception table:
+       from    to  target type
+           7    23    26   any
+          26    29    26   any
+          31    45    48   Class java/lang/InterruptedException
+}

@@ -1,0 +1,35 @@
+Compiled from "Objects.java"
+class run.Objects$Counter {
+  private int n;
+
+  run.Objects$Counter();
+    Code:
+       0: aload_0
+       1: invokespecial #2                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  java.lang.Runnable incrementer();
+    Code:
+       0: new           #3                  // class run/Objects$Counter$1
+       3: dup
+       4: aload_0
+       5: invokespecial #4                  // Method run/Objects$Counter$1."<init>":(Lrun/Objects$Counter;)V
+       8: areturn
+
+  static int access$008(run.Objects$Counter);
+    Code:
+       0: aload_0
+       1: dup
+       2: getfield      #1                  // Field n:I
+       5: dup_x1
+       6: iconst_1
+       7: iadd
+       8: putfield      #1                  // Field n:I
+      11: ireturn
+
+  static int access$000(run.Objects$Counter);
+    Code:
+       0: aload_0
+       1: getfield      #1                  // Field n:I
+       4: ireturn
+}

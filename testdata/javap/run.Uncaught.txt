@@ -1,0 +1,43 @@
+Compiled from "Uncaught.java"
+public class run.Uncaught {
+  public run.Uncaught();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  static void fail(int);
+    Code:
+       0: iload_0
+       1: ifne          26
+       4: aconst_null
+       5: astore_1
+       6: aload_1
+       7: invokevirtual #2                  // Method java/lang/Object.toString:()Ljava/lang/String;
+      10: pop
+      11: goto          26
+      14: astore_1
+      15: new           #4                  // class java/lang/IllegalStateException
+      18: dup
+      19: ldc           #5                  // String failed
+      21: aload_1
+      22: invokespecial #6                  // Method java/lang/IllegalStateException."<init>":(Ljava/lang/String;Ljava/lang/Throwable;)V
+      25: athrow
+      26: iload_0
+      27: iconst_1
+      28: isub
+      29: invokestatic  #7                  // Method fail:(I)V
+      32: return
+    Exception table:
+       from    to  target type
+           4    11    14   Class java/lang/NullPointerException
+
+  public static void main(java.lang.String[]);
+    Code:
+       0: getstatic     #8                  // Field java/lang/System.out:Ljava/io/PrintStream;
+       3: ldc           #9                  // String before
+       5: invokevirtual #10                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+       8: iconst_2
+       9: invokestatic  #7                  // Method fail:(I)V
+      12: return
+}

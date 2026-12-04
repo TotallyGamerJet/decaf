@@ -1,0 +1,242 @@
+Compiled from "Threads.java"
+public class run.Threads {
+  static int counter;
+
+  static final java.lang.Object lock;
+
+  public run.Threads();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  public static void main(java.lang.String[]) throws java.lang.Exception;
+    Code:
+       0: iconst_4
+       1: anewarray     #2                  // class java/lang/Thread
+       4: astore_1
+       5: iconst_0
+       6: istore_2
+       7: iload_2
+       8: aload_1
+       9: arraylength
+      10: if_icmpge     42
+      13: aload_1
+      14: iload_2
+      15: new           #2                  // class java/lang/Thread
+      18: dup
+      19: new           #3                  // class run/Threads$1
+      22: dup
+      23: invokespecial #4                  // Method run/Threads$1."<init>":()V
+      26: invokespecial #5                  // Method java/lang/Thread."<init>":(Ljava/lang/Runnable;)V
+      29: aastore
+      30: aload_1
+      31: iload_2
+      32: aaload
+      33: invokevirtual #6                  // Method java/lang/Thread.start:()V
+      36: iinc          2, 1
+      39: goto          7
+      42: iconst_0
+      43: istore_2
+      44: iload_2
+      45: aload_1
+      46: arraylength
+      47: if_icmpge     62
+      50: aload_1
+      51: iload_2
+      52: aaload
+      53: invokevirtual #7                  // Method java/lang/Thread.join:()V
+      56: iinc          2, 1
+      59: goto          44
+      62: getstatic     #8                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      65: new           #9                  // class java/lang/StringBuilder
+      68: dup
+      69: invokespecial #10                 // Method java/lang/StringBuilder."<init>":()V
+      72: ldc           #11                 // String counter
+      74: invokevirtual #12                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      77: getstatic     #13                 // Field counter:I
+      80: invokevirtual #14                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+      83: invokevirtual #15                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      86: invokevirtual #16                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      89: new           #17                 // class run/Threads$Queue
+      92: dup
+      93: invokespecial #18                 // Method run/Threads$Queue."<init>":()V
+      96: astore_2
+      97: iconst_1
+      98: newarray       long
+     100: astore_3
+     101: new           #19                 // class run/Threads$2
+     104: dup
+     105: ldc           #20                 // String consumer
+     107: aload_3
+     108: aload_2
+     109: invokespecial #21                 // Method run/Threads$2."<init>":(Ljava/lang/String;[JLrun/Threads$Queue;)V
+     112: astore        4
+     114: aload         4
+     116: invokevirtual #6                  // Method java/lang/Thread.start:()V
+     119: iconst_1
+     120: istore        5
+     122: iload         5
+     124: bipush        100
+     126: if_icmpgt     141
+     129: aload_2
+     130: iload         5
+     132: invokevirtual #22                 // Method run/Threads$Queue.put:(I)V
+     135: iinc          5, 1
+     138: goto          122
+     141: aload         4
+     143: invokevirtual #7                  // Method java/lang/Thread.join:()V
+     146: getstatic     #8                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     149: new           #9                  // class java/lang/StringBuilder
+     152: dup
+     153: invokespecial #10                 // Method java/lang/StringBuilder."<init>":()V
+     156: ldc           #23                 // String total
+     158: invokevirtual #12                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     161: aload_3
+     162: iconst_0
+     163: laload
+     164: invokevirtual #24                 // Method java/lang/StringBuilder.append:(J)Ljava/lang/StringBuilder;
+     167: ldc           #25                 // String
+     169: invokevirtual #12                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     172: aload         4
+     174: invokevirtual #26                 // Method java/lang/Thread.getName:()Ljava/lang/String;
+     177: invokevirtual #12                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     180: ldc           #25                 // String
+     182: invokevirtual #12                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     185: aload         4
+     187: invokevirtual #27                 // Method java/lang/Thread.isAlive:()Z
+     190: invokevirtual #28                 // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+     193: invokevirtual #15                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     196: invokevirtual #16                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     199: new           #29                 // class java/lang/Object
+     202: dup
+     203: invokespecial #1                  // Method java/lang/Object."<init>":()V
+     206: astore        5
+     208: iconst_2
+     209: newarray       boolean
+     211: astore        6
+     213: new           #30                 // class run/Threads$3
+     216: dup
+     217: aload         5
+     219: aload         6
+     221: invokespecial #31                 // Method run/Threads$3."<init>":(Ljava/lang/Object;[Z)V
+     224: astore        7
+     226: aload         5
+     228: dup
+     229: astore        8
+     231: monitorenter
+     232: aload         7
+     234: invokevirtual #6                  // Method java/lang/Thread.start:()V
+     237: aload         6
+     239: iconst_0
+     240: baload
+     241: ifne          252
+     244: aload         5
+     246: invokevirtual #32                 // Method java/lang/Object.wait:()V
+     249: goto          237
+     252: aload         8
+     254: monitorexit
+     255: goto          266
+     258: astore        9
+     260: aload         8
+     262: monitorexit
+     263: aload         9
+     265: athrow
+     266: aload         7
+     268: invokevirtual #33                 // Method java/lang/Thread.interrupt:()V
+     271: aload         7
+     273: invokevirtual #7                  // Method java/lang/Thread.join:()V
+     276: invokestatic  #34                 // Method java/lang/Thread.currentThread:()Ljava/lang/Thread;
+     279: invokevirtual #33                 // Method java/lang/Thread.interrupt:()V
+     282: getstatic     #8                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     285: new           #9                  // class java/lang/StringBuilder
+     288: dup
+     289: invokespecial #10                 // Method java/lang/StringBuilder."<init>":()V
+     292: invokestatic  #35                 // Method java/lang/Thread.interrupted:()Z
+     295: invokevirtual #28                 // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+     298: ldc           #25                 // String
+     300: invokevirtual #12                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     303: invokestatic  #35                 // Method java/lang/Thread.interrupted:()Z
+     306: invokevirtual #28                 // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+     309: invokevirtual #15                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     312: invokevirtual #16                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     315: getstatic     #36                 // Field lock:Ljava/lang/Object;
+     318: dup
+     319: astore        8
+     321: monitorenter
+     322: getstatic     #8                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     325: new           #9                  // class java/lang/StringBuilder
+     328: dup
+     329: invokespecial #10                 // Method java/lang/StringBuilder."<init>":()V
+     332: getstatic     #36                 // Field lock:Ljava/lang/Object;
+     335: invokestatic  #37                 // Method java/lang/Thread.holdsLock:(Ljava/lang/Object;)Z
+     338: invokevirtual #28                 // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+     341: ldc           #25                 // String
+     343: invokevirtual #12                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     346: aload         5
+     348: invokestatic  #37                 // Method java/lang/Thread.holdsLock:(Ljava/lang/Object;)Z
+     351: invokevirtual #28                 // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+     354: invokevirtual #15                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     357: invokevirtual #16                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     360: aload         8
+     362: monitorexit
+     363: goto          374
+     366: astore        10
+     368: aload         8
+     370: monitorexit
+     371: aload         10
+     373: athrow
+     374: getstatic     #36                 // Field lock:Ljava/lang/Object;
+     377: invokevirtual #38                 // Method java/lang/Object.notify:()V
+     380: goto          393
+     383: astore        8
+     385: getstatic     #8                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     388: ldc           #40                 // String IllegalMonitorStateException
+     390: invokevirtual #16                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     393: aload         7
+     395: invokevirtual #6                  // Method java/lang/Thread.start:()V
+     398: goto          411
+     401: astore        8
+     403: getstatic     #8                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     406: ldc           #42                 // String IllegalThreadStateException
+     408: invokevirtual #16                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     411: getstatic     #8                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     414: invokestatic  #34                 // Method java/lang/Thread.currentThread:()Ljava/lang/Thread;
+     417: invokevirtual #26                 // Method java/lang/Thread.getName:()Ljava/lang/String;
+     420: invokevirtual #16                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     423: new           #43                 // class run/Threads$4
+     426: dup
+     427: invokespecial #44                 // Method run/Threads$4."<init>":()V
+     430: astore        8
+     432: aload         8
+     434: iconst_1
+     435: invokevirtual #45                 // Method java/lang/Thread.setDaemon:(Z)V
+     438: aload         8
+     440: invokevirtual #6                  // Method java/lang/Thread.start:()V
+     443: new           #46                 // class run/Threads$5
+     446: dup
+     447: invokespecial #47                 // Method run/Threads$5."<init>":()V
+     450: astore        9
+     452: getstatic     #8                  // Field java/lang/System.out:Ljava/io/PrintStream;
+     455: ldc           #48                 // String main done
+     457: invokevirtual #16                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     460: aload         9
+     462: invokevirtual #6                  // Method java/lang/Thread.start:()V
+     465: return
+    Exception table:
+       from    to  target type
+         232   255   258   any
+         258   263   258   any
+         322   363   366   any
+         366   371   366   any
+         374   380   383   Class java/lang/IllegalMonitorStateException
+         393   398   401   Class java/lang/IllegalThreadStateException
+
+  static {};
+    Code:
+       0: new           #29                 // class java/lang/Object
+       3: dup
+       4: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       7: putstatic     #36                 // Field lock:Ljava/lang/Object;
+      10: return
+}

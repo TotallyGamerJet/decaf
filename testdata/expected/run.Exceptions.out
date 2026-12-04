@@ -1,0 +1,25 @@
+0 adf42i
+1 acdg:wrapped:uncheckedi
+2 adh:java.lang.Error: errori
+3 abdei
+2
+10 try finally 
+0 java.lang.NullPointerException at run.Exceptions.npe(Exceptions.java:103)
+1 java.lang.ArrayIndexOutOfBoundsException: 2 at run.Exceptions.main(Exceptions.java:123)
+2 java.lang.ClassCastException: java.lang.String cannot be cast to java.lang.Integer at run.Exceptions.main(Exceptions.java:127)
+3 java.lang.NegativeArraySizeException at run.Exceptions.main(Exceptions.java:130)
+4 java.lang.ArithmeticException: / by zero at run.Exceptions.main(Exceptions.java:134)
+5 java.lang.ArrayStoreException: java.lang.Object at run.Exceptions.main(Exceptions.java:138)
+6 java.lang.NullPointerException at run.Exceptions.main(Exceptions.java:142)
+7 java.lang.NullPointerException at run.Exceptions.main(Exceptions.java:146)
+StackOverflowError true
+java.lang.ExceptionInInitializerError cause=java.lang.IllegalStateException: init failed
+java.lang.NoClassDefFoundError cause=null
+java.lang.Error: error in init
+java.lang.NoClassDefFoundError: Could not initialize class run.Exceptions$BadInitError
+  run.Exceptions.thrower:47 Exceptions.java
+  run.Exceptions.main:179 Exceptions.java
+java.lang.Throwable: outer / java.lang.Exception: inner / null
+Can't overwrite cause with a null
+java.lang.AssertionError: assert 1
+done

@@ -1,0 +1,38 @@
+Compiled from "Objects.java"
+class run.Objects$Rect extends run.Objects$Base {
+  final int w;
+
+  final int h;
+
+  run.Objects$Rect(int, int);
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method run/Objects$Base."<init>":()V
+       4: aload_0
+       5: iload_1
+       6: putfield      #2                  // Field w:I
+       9: aload_0
+      10: iload_2
+      11: putfield      #3                  // Field h:I
+      14: return
+
+  public double area();
+    Code:
+       0: aload_0
+       1: getfield      #2                  // Field w:I
+       4: aload_0
+       5: getfield      #3                  // Field h:I
+       8: imul
+       9: i2d
+      10: dreturn
+
+  java.lang.String kind();
+    Code:
+       0: ldc           #4                  // String rect
+       2: areturn
+
+  private java.lang.String secret();
+    Code:
+       0: ldc           #5                  // String rect-secret
+       2: areturn
+}

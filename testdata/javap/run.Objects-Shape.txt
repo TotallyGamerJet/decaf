@@ -1,0 +1,6 @@
+Compiled from "Objects.java"
+interface run.Objects$Shape {
+  public abstract double area();
+
+  public abstract java.lang.String name();
+}

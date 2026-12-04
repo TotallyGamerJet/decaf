@@ -1,0 +1,10 @@
+counter 4000
+total 5050 consumer false
+sleeper interrupted, flag false
+true false
+true false
+IllegalMonitorStateException
+IllegalThreadStateException
+main
+main done
+last thread ran

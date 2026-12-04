@@ -1,0 +1,49 @@
+Compiled from "Threads.java"
+final class run.Threads$2 extends java.lang.Thread {
+  final long[] val$total;
+
+  final run.Threads$Queue val$q;
+
+  run.Threads$2(java.lang.String, long[], run.Threads$Queue);
+    Code:
+       0: aload_0
+       1: aload_2
+       2: putfield      #1                  // Field val$total:[J
+       5: aload_0
+       6: aload_3
+       7: putfield      #2                  // Field val$q:Lrun/Threads$Queue;
+      10: aload_0
+      11: aload_1
+      12: invokespecial #3                  // Method java/lang/Thread."<init>":(Ljava/lang/String;)V
+      15: return
+
+  public void run();
+    Code:
+       0: iconst_0
+       1: istore_1
+       2: iload_1
+       3: bipush        100
+       5: if_icmpge     31
+       8: aload_0
+       9: getfield      #1                  // Field val$total:[J
+      12: iconst_0
+      13: dup2
+      14: laload
+      15: aload_0
+      16: getfield      #2                  // Field val$q:Lrun/Threads$Queue;
+      19: invokevirtual #4                  // Method run/Threads$Queue.take:()I
+      22: i2l
+      23: ladd
+      24: lastore
+      25: iinc          1, 1
+      28: goto          2
+      31: goto          43
+      34: astore_1
+      35: getstatic     #6                  // Field java/lang/System.out:Ljava/io/PrintStream;
+      38: ldc           #7                  // String consumer interrupted
+      40: invokevirtual #8                  // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      43: return
+    Exception table:
+       from    to  target type
+           0    31    34   Class java/lang/InterruptedException
+}

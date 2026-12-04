@@ -181,6 +181,14 @@ func TestDecodeSwitches(t *testing.T) {
 	if _, err := DecodeInstruction(code, 0, 50); err == nil {
 		t.Error("negative lookupswitch decoded")
 	}
+	// A lookupswitch with no pairs needs only its default and count.
+	code = []byte{byte(Lookupswitch), 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0}
+	if ins, err := DecodeInstruction(code, 0, 50); err != nil || ins.Len != 12 || ins.Target != 8 {
+		t.Errorf("empty lookupswitch at the end: %+v %v", ins, err)
+	}
+	if _, err := DecodeInstruction(code[:11], 0, 50); err == nil {
+		t.Error("truncated empty lookupswitch decoded")
+	}
 	code = []byte{byte(Tableswitch), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0}
 	if _, err := DecodeInstruction(code, 0, 50); err == nil {
 		t.Error("tableswitch with low > high decoded")

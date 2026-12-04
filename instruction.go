@@ -129,7 +129,7 @@ func DecodeInstruction(code []byte, pc int, major uint16) (Instruction, error) {
 		// the code.
 		base := (pc + 4) &^ 3
 		off := base - pc
-		if !need(off + 12) {
+		if !need(off+8) || op == Tableswitch && !need(off+12) {
 			return ins, short
 		}
 		ins.Target = pc + int(s4(off))

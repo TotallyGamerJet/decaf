@@ -1,0 +1,533 @@
+Compiled from "Exceptions.java"
+public class run.Exceptions {
+  static int depth;
+
+  public run.Exceptions();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  static void recurse();
+    Code:
+       0: getstatic     #2                  // Field depth:I
+       3: iconst_1
+       4: iadd
+       5: putstatic     #2                  // Field depth:I
+       8: invokestatic  #3                  // Method recurse:()V
+      11: return
+
+  static void thrower(int) throws run.Exceptions$MyException;
+    Code:
+       0: iload_0
+       1: tableswitch   { // 0 to 2
+                     0: 28
+                     1: 40
+                     2: 50
+               default: 60
+          }
+      28: new           #4                  // class run/Exceptions$MyException
+      31: dup
+      32: ldc           #5                  // String checked
+      34: bipush        42
+      36: invokespecial #6                  // Method run/Exceptions$MyException."<init>":(Ljava/lang/String;I)V
+      39: athrow
+      40: new           #7                  // class java/lang/IllegalArgumentException
+      43: dup
+      44: ldc           #8                  // String unchecked
+      46: invokespecial #9                  // Method java/lang/IllegalArgumentException."<init>":(Ljava/lang/String;)V
+      49: athrow
+      50: new           #10                 // class java/lang/Error
+      53: dup
+      54: ldc           #11                 // String error
+      56: invokespecial #12                 // Method java/lang/Error."<init>":(Ljava/lang/String;)V
+      59: athrow
+      60: return
+
+  static int finallyOverride();
+    Code:
+       0: iconst_1
+       1: istore_0
+       2: iconst_2
+       3: ireturn
+       4: astore_1
+       5: iconst_2
+       6: ireturn
+    Exception table:
+       from    to  target type
+           0     2     4   any
+
+  static int finallyOrder(java.lang.StringBuilder);
+    Code:
+       0: bipush        10
+       2: istore_1
+       3: aload_0
+       4: ldc           #13                 // String try
+       6: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+       9: pop
+      10: iload_1
+      11: istore_2
+      12: bipush        20
+      14: istore_1
+      15: aload_0
+      16: ldc           #15                 // String finally
+      18: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      21: pop
+      22: iload_2
+      23: ireturn
+      24: astore_3
+      25: bipush        20
+      27: istore_1
+      28: aload_0
+      29: ldc           #15                 // String finally
+      31: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      34: pop
+      35: aload_3
+      36: athrow
+    Exception table:
+       from    to  target type
+           3    12    24   any
+
+  static java.lang.String nested(int);
+    Code:
+       0: new           #16                 // class java/lang/StringBuilder
+       3: dup
+       4: invokespecial #17                 // Method java/lang/StringBuilder."<init>":()V
+       7: astore_1
+       8: aload_1
+       9: ldc           #18                 // String a
+      11: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      14: pop
+      15: iload_0
+      16: invokestatic  #19                 // Method thrower:(I)V
+      19: aload_1
+      20: ldc           #20                 // String b
+      22: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      25: pop
+      26: aload_1
+      27: ldc           #21                 // String d
+      29: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      32: pop
+      33: goto          65
+      36: astore_2
+      37: aload_1
+      38: ldc           #22                 // String c
+      40: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      43: pop
+      44: new           #23                 // class java/lang/RuntimeException
+      47: dup
+      48: ldc           #24                 // String wrapped
+      50: aload_2
+      51: invokespecial #25                 // Method java/lang/RuntimeException."<init>":(Ljava/lang/String;Ljava/lang/Throwable;)V
+      54: athrow
+      55: astore_3
+      56: aload_1
+      57: ldc           #21                 // String d
+      59: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      62: pop
+      63: aload_3
+      64: athrow
+      65: aload_1
+      66: ldc           #26                 // String e
+      68: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      71: pop
+      72: aload_1
+      73: ldc           #27                 // String i
+      75: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      78: pop
+      79: goto          181
+      82: astore_2
+      83: aload_1
+      84: ldc           #28                 // String f
+      86: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      89: aload_2
+      90: getfield      #29                 // Field run/Exceptions$MyException.code:I
+      93: invokevirtual #30                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+      96: pop
+      97: aload_1
+      98: ldc           #27                 // String i
+     100: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     103: pop
+     104: goto          181
+     107: astore_2
+     108: aload_1
+     109: ldc           #31                 // String g:
+     111: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     114: aload_2
+     115: invokevirtual #32                 // Method java/lang/RuntimeException.getMessage:()Ljava/lang/String;
+     118: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     121: ldc           #33                 // String :
+     123: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     126: aload_2
+     127: invokevirtual #34                 // Method java/lang/RuntimeException.getCause:()Ljava/lang/Throwable;
+     130: invokevirtual #35                 // Method java/lang/Throwable.getMessage:()Ljava/lang/String;
+     133: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     136: pop
+     137: aload_1
+     138: ldc           #27                 // String i
+     140: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     143: pop
+     144: goto          181
+     147: astore_2
+     148: aload_1
+     149: ldc           #37                 // String h:
+     151: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     154: aload_2
+     155: invokevirtual #38                 // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+     158: pop
+     159: aload_1
+     160: ldc           #27                 // String i
+     162: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     165: pop
+     166: goto          181
+     169: astore        4
+     171: aload_1
+     172: ldc           #27                 // String i
+     174: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     177: pop
+     178: aload         4
+     180: athrow
+     181: aload_1
+     182: invokevirtual #39                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     185: areturn
+    Exception table:
+       from    to  target type
+           8    26    36   Class java/lang/IllegalArgumentException
+           8    26    55   any
+          36    56    55   any
+           8    72    82   Class run/Exceptions$MyException
+           8    72   107   Class java/lang/RuntimeException
+           8    72   147   Class java/lang/Throwable
+           8    72   169   any
+          82    97   169   any
+         107   137   169   any
+         147   159   169   any
+         169   171   169   any
+
+  static void npe(java.lang.Object);
+    Code:
+       0: aload_0
+       1: invokevirtual #40                 // Method java/lang/Object.hashCode:()I
+       4: pop
+       5: return
+
+  public static void main(java.lang.String[]);
+    Code:
+       0: iconst_0
+       1: istore_1
+       2: iload_1
+       3: iconst_4
+       4: if_icmpge     45
+       7: getstatic     #41                 // Field java/lang/System.out:Ljava/io/PrintStream;
+      10: new           #16                 // class java/lang/StringBuilder
+      13: dup
+      14: invokespecial #17                 // Method java/lang/StringBuilder."<init>":()V
+      17: iload_1
+      18: invokevirtual #30                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+      21: ldc           #42                 // String
+      23: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      26: iload_1
+      27: invokestatic  #43                 // Method nested:(I)Ljava/lang/String;
+      30: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      33: invokevirtual #39                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      36: invokevirtual #44                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      39: iinc          1, 1
+      42: goto          2
+      45: getstatic     #41                 // Field java/lang/System.out:Ljava/io/PrintStream;
+      48: invokestatic  #45                 // Method finallyOverride:()I
+      51: invokevirtual #46                 // Method java/io/PrintStream.println:(I)V
+      54: new           #16                 // class java/lang/StringBuilder
+      57: dup
+      58: invokespecial #17                 // Method java/lang/StringBuilder."<init>":()V
+      61: astore_1
+      62: getstatic     #41                 // Field java/lang/System.out:Ljava/io/PrintStream;
+      65: new           #16                 // class java/lang/StringBuilder
+      68: dup
+      69: invokespecial #17                 // Method java/lang/StringBuilder."<init>":()V
+      72: aload_1
+      73: invokestatic  #47                 // Method finallyOrder:(Ljava/lang/StringBuilder;)I
+      76: invokevirtual #30                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+      79: ldc           #42                 // String
+      81: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+      84: aload_1
+      85: invokevirtual #38                 // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+      88: invokevirtual #39                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+      91: invokevirtual #44                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+      94: bipush        8
+      96: anewarray     #48                 // class java/lang/Object
+      99: astore_2
+     100: iconst_0
+     101: istore_3
+     102: iload_3
+     103: bipush        8
+     105: if_icmpge     340
+     108: iload_3
+     109: tableswitch   { // 0 to 7
+                     0: 156
+                     1: 163
+                     2: 176
+                     3: 190
+                     4: 198
+                     5: 214
+                     6: 234
+                     7: 249
+               default: 280
+          }
+     156: aconst_null
+     157: invokestatic  #49                 // Method npe:(Ljava/lang/Object;)V
+     160: goto          280
+     163: iconst_2
+     164: newarray       int
+     166: astore        4
+     168: aload         4
+     170: iconst_2
+     171: iconst_1
+     172: iastore
+     173: goto          280
+     176: ldc           #50                 // String str
+     178: astore        5
+     180: aload         5
+     182: checkcast     #51                 // class java/lang/Integer
+     185: astore        6
+     187: goto          280
+     190: iconst_m1
+     191: newarray       int
+     193: astore        7
+     195: goto          280
+     198: iconst_0
+     199: istore        8
+     201: getstatic     #41                 // Field java/lang/System.out:Ljava/io/PrintStream;
+     204: iconst_5
+     205: iload         8
+     207: idiv
+     208: invokevirtual #46                 // Method java/io/PrintStream.println:(I)V
+     211: goto          280
+     214: iconst_1
+     215: anewarray     #52                 // class java/lang/String
+     218: astore        9
+     220: aload         9
+     222: iconst_0
+     223: new           #48                 // class java/lang/Object
+     226: dup
+     227: invokespecial #1                  // Method java/lang/Object."<init>":()V
+     230: aastore
+     231: goto          280
+     234: aconst_null
+     235: astore        10
+     237: getstatic     #41                 // Field java/lang/System.out:Ljava/io/PrintStream;
+     240: aload         10
+     242: arraylength
+     243: invokevirtual #46                 // Method java/io/PrintStream.println:(I)V
+     246: goto          280
+     249: aconst_null
+     250: astore        11
+     252: aload         11
+     254: dup
+     255: astore        12
+     257: monitorenter
+     258: getstatic     #41                 // Field java/lang/System.out:Ljava/io/PrintStream;
+     261: ldc           #53                 // String unreachable
+     263: invokevirtual #44                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     266: aload         12
+     268: monitorexit
+     269: goto          280
+     272: astore        13
+     274: aload         12
+     276: monitorexit
+     277: aload         13
+     279: athrow
+     280: goto          334
+     283: astore        4
+     285: aload         4
+     287: invokevirtual #54                 // Method java/lang/RuntimeException.getStackTrace:()[Ljava/lang/StackTraceElement;
+     290: astore        5
+     292: getstatic     #41                 // Field java/lang/System.out:Ljava/io/PrintStream;
+     295: new           #16                 // class java/lang/StringBuilder
+     298: dup
+     299: invokespecial #17                 // Method java/lang/StringBuilder."<init>":()V
+     302: iload_3
+     303: invokevirtual #30                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+     306: ldc           #42                 // String
+     308: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     311: aload         4
+     313: invokevirtual #38                 // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+     316: ldc           #55                 // String  at
+     318: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     321: aload         5
+     323: iconst_0
+     324: aaload
+     325: invokevirtual #38                 // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+     328: invokevirtual #39                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     331: invokevirtual #44                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     334: iinc          3, 1
+     337: goto          102
+     340: invokestatic  #3                  // Method recurse:()V
+     343: goto          385
+     346: astore_3
+     347: getstatic     #41                 // Field java/lang/System.out:Ljava/io/PrintStream;
+     350: new           #16                 // class java/lang/StringBuilder
+     353: dup
+     354: invokespecial #17                 // Method java/lang/StringBuilder."<init>":()V
+     357: ldc           #57                 // String StackOverflowError
+     359: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     362: getstatic     #2                  // Field depth:I
+     365: sipush        500
+     368: if_icmple     375
+     371: iconst_1
+     372: goto          376
+     375: iconst_0
+     376: invokevirtual #58                 // Method java/lang/StringBuilder.append:(Z)Ljava/lang/StringBuilder;
+     379: invokevirtual #39                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     382: invokevirtual #44                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     385: iconst_0
+     386: istore_3
+     387: iload_3
+     388: iconst_2
+     389: if_icmpge     452
+     392: getstatic     #41                 // Field java/lang/System.out:Ljava/io/PrintStream;
+     395: getstatic     #59                 // Field run/Exceptions$BadInit.value:I
+     398: invokevirtual #46                 // Method java/io/PrintStream.println:(I)V
+     401: goto          446
+     404: astore        4
+     406: getstatic     #41                 // Field java/lang/System.out:Ljava/io/PrintStream;
+     409: new           #16                 // class java/lang/StringBuilder
+     412: dup
+     413: invokespecial #17                 // Method java/lang/StringBuilder."<init>":()V
+     416: aload         4
+     418: invokevirtual #60                 // Method java/lang/Object.getClass:()Ljava/lang/Class;
+     421: invokevirtual #61                 // Method java/lang/Class.getName:()Ljava/lang/String;
+     424: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     427: ldc           #62                 // String  cause=
+     429: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     432: aload         4
+     434: invokevirtual #63                 // Method java/lang/Throwable.getCause:()Ljava/lang/Throwable;
+     437: invokevirtual #38                 // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+     440: invokevirtual #39                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     443: invokevirtual #44                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     446: iinc          3, 1
+     449: goto          387
+     452: iconst_0
+     453: istore_3
+     454: iload_3
+     455: iconst_2
+     456: if_icmpge     481
+     459: invokestatic  #64                 // Method run/Exceptions$BadInitError.touch:()V
+     462: goto          475
+     465: astore        4
+     467: getstatic     #41                 // Field java/lang/System.out:Ljava/io/PrintStream;
+     470: aload         4
+     472: invokevirtual #65                 // Method java/io/PrintStream.println:(Ljava/lang/Object;)V
+     475: iinc          3, 1
+     478: goto          454
+     481: iconst_0
+     482: invokestatic  #19                 // Method thrower:(I)V
+     485: goto          592
+     488: astore_3
+     489: aload_3
+     490: invokevirtual #66                 // Method run/Exceptions$MyException.getStackTrace:()[Ljava/lang/StackTraceElement;
+     493: astore        4
+     495: iconst_0
+     496: istore        5
+     498: iload         5
+     500: aload         4
+     502: arraylength
+     503: if_icmpge     592
+     506: getstatic     #41                 // Field java/lang/System.out:Ljava/io/PrintStream;
+     509: new           #16                 // class java/lang/StringBuilder
+     512: dup
+     513: invokespecial #17                 // Method java/lang/StringBuilder."<init>":()V
+     516: ldc           #67                 // String
+     518: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     521: aload         4
+     523: iload         5
+     525: aaload
+     526: invokevirtual #68                 // Method java/lang/StackTraceElement.getClassName:()Ljava/lang/String;
+     529: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     532: ldc           #69                 // String .
+     534: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     537: aload         4
+     539: iload         5
+     541: aaload
+     542: invokevirtual #70                 // Method java/lang/StackTraceElement.getMethodName:()Ljava/lang/String;
+     545: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     548: ldc           #33                 // String :
+     550: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     553: aload         4
+     555: iload         5
+     557: aaload
+     558: invokevirtual #71                 // Method java/lang/StackTraceElement.getLineNumber:()I
+     561: invokevirtual #30                 // Method java/lang/StringBuilder.append:(I)Ljava/lang/StringBuilder;
+     564: ldc           #42                 // String
+     566: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     569: aload         4
+     571: iload         5
+     573: aaload
+     574: invokevirtual #72                 // Method java/lang/StackTraceElement.getFileName:()Ljava/lang/String;
+     577: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     580: invokevirtual #39                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     583: invokevirtual #44                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     586: iinc          5, 1
+     589: goto          498
+     592: new           #36                 // class java/lang/Throwable
+     595: dup
+     596: ldc           #73                 // String outer
+     598: new           #74                 // class java/lang/Exception
+     601: dup
+     602: ldc           #75                 // String inner
+     604: invokespecial #76                 // Method java/lang/Exception."<init>":(Ljava/lang/String;)V
+     607: invokespecial #77                 // Method java/lang/Throwable."<init>":(Ljava/lang/String;Ljava/lang/Throwable;)V
+     610: astore_3
+     611: getstatic     #41                 // Field java/lang/System.out:Ljava/io/PrintStream;
+     614: new           #16                 // class java/lang/StringBuilder
+     617: dup
+     618: invokespecial #17                 // Method java/lang/StringBuilder."<init>":()V
+     621: aload_3
+     622: invokevirtual #38                 // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+     625: ldc           #78                 // String  /
+     627: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     630: aload_3
+     631: invokevirtual #63                 // Method java/lang/Throwable.getCause:()Ljava/lang/Throwable;
+     634: invokevirtual #38                 // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+     637: ldc           #78                 // String  /
+     639: invokevirtual #14                 // Method java/lang/StringBuilder.append:(Ljava/lang/String;)Ljava/lang/StringBuilder;
+     642: aload_3
+     643: invokevirtual #63                 // Method java/lang/Throwable.getCause:()Ljava/lang/Throwable;
+     646: invokevirtual #63                 // Method java/lang/Throwable.getCause:()Ljava/lang/Throwable;
+     649: invokevirtual #38                 // Method java/lang/StringBuilder.append:(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+     652: invokevirtual #39                 // Method java/lang/StringBuilder.toString:()Ljava/lang/String;
+     655: invokevirtual #44                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     658: aload_3
+     659: aconst_null
+     660: invokevirtual #79                 // Method java/lang/Throwable.initCause:(Ljava/lang/Throwable;)Ljava/lang/Throwable;
+     663: pop
+     664: goto          680
+     667: astore        4
+     669: getstatic     #41                 // Field java/lang/System.out:Ljava/io/PrintStream;
+     672: aload         4
+     674: invokevirtual #81                 // Method java/lang/IllegalStateException.getMessage:()Ljava/lang/String;
+     677: invokevirtual #44                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     680: new           #82                 // class java/lang/AssertionError
+     683: dup
+     684: ldc           #83                 // String assert 1
+     686: invokespecial #84                 // Method java/lang/AssertionError."<init>":(Ljava/lang/Object;)V
+     689: athrow
+     690: astore        4
+     692: getstatic     #41                 // Field java/lang/System.out:Ljava/io/PrintStream;
+     695: aload         4
+     697: invokevirtual #65                 // Method java/io/PrintStream.println:(Ljava/lang/Object;)V
+     700: getstatic     #41                 // Field java/lang/System.out:Ljava/io/PrintStream;
+     703: ldc           #85                 // String done
+     705: invokevirtual #44                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+     708: return
+    Exception table:
+       from    to  target type
+         258   269   272   any
+         272   277   272   any
+         108   280   283   Class java/lang/RuntimeException
+         340   343   346   Class java/lang/StackOverflowError
+         392   401   404   Class java/lang/Throwable
+         459   462   465   Class java/lang/Throwable
+         481   485   488   Class run/Exceptions$MyException
+         658   664   667   Class java/lang/IllegalStateException
+         680   690   690   Class java/lang/AssertionError
+}

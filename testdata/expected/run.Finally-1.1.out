@@ -1,0 +1,11 @@
+plain 50
+returnInTry 7
+overrideReturn 2
+nested0 10105
+nested1 11101
+loop 818
+wide 45
+sync 42
+calls 2
+through finally
+calls 12

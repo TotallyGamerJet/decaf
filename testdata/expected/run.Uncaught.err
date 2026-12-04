@@ -1,0 +1,8 @@
+Exception in thread "main" java.lang.IllegalStateException: failed
+	at run.Uncaught.fail(Uncaught.java:14)
+	at run.Uncaught.fail(Uncaught.java:17)
+	at run.Uncaught.fail(Uncaught.java:17)
+	at run.Uncaught.main(Uncaught.java:22)
+Caused by: java.lang.NullPointerException
+	at run.Uncaught.fail(Uncaught.java:12)
+	... 3 more

@@ -1,0 +1,116 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 The Media Authors
+
+package jvm_test
+
+import (
+	"context"
+	"fmt"
+	"io/fs"
+	"log"
+	"os"
+
+	"codeberg.org/totallygamerjet/media/jvm"
+)
+
+// The examples run on the minimal class library the tests use. A real
+// program would put a Java class library on the boot class path instead.
+func classLibrary() []fs.FS { return []fs.FS{os.DirFS("testdata/classes-rt")} }
+
+func closeVM(vm *jvm.VM) {
+	if err := vm.Close(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+// Run a Java program's main method, with its output going to the
+// program's standard output.
+func ExampleVM_Run() {
+	vm, err := jvm.NewVM(jvm.Options{
+		BootClassPath: classLibrary(),
+		ClassPath:     []fs.FS{os.DirFS("testdata/classes")},
+		Stdout:        os.Stdout,
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer closeVM(vm)
+	if err := vm.Run(context.Background(), "run.Hello", []string{"from", "Go"}); err != nil {
+		log.Fatal(err)
+	}
+	// Output:
+	// Hello, world!
+	// 2 args
+	// 0: from
+	// 1: Go
+	// héllo 世界 😀
+}
+
+// Make a Java object and call its methods from Go.
+func ExampleVM_CallVirtual() {
+	vm, err := jvm.NewVM(jvm.Options{BootClassPath: classLibrary()})
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer closeVM(vm)
+	ctx := context.Background()
+	sbClass, err := vm.LoadClass(ctx, "java.lang.StringBuilder")
+	if err != nil {
+		log.Fatal(err)
+	}
+	sb, err := vm.NewObject(ctx, sbClass, "()V")
+	if err != nil {
+		log.Fatal(err)
+	}
+	s, err := vm.NewString(ctx, "answer: ")
+	if err != nil {
+		log.Fatal(err)
+	}
+	if _, err := vm.CallVirtual(ctx, sb, "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;", jvm.Ref(s)); err != nil {
+		log.Fatal(err)
+	}
+	if _, err := vm.CallVirtual(ctx, sb, "append", "(I)Ljava/lang/StringBuilder;", jvm.Int(42)); err != nil {
+		log.Fatal(err)
+	}
+	v, err := vm.CallVirtual(ctx, sb, "toString", "()Ljava/lang/String;")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(vm.GoString(v.Ref()))
+
+	// Java exceptions come back as *jvm.Exception.
+	_, err = vm.CallVirtual(ctx, sb, "charAt", "(I)C", jvm.Int(100))
+	fmt.Println(err)
+	// Output:
+	// answer: 42
+	// java.lang.StringIndexOutOfBoundsException: String index out of range: 100
+}
+
+// Implement a Java native method in Go. The test class library declares
+// Double.toString native and leaves it to the embedder.
+func ExampleVM_RegisterNative() {
+	vm, err := jvm.NewVM(jvm.Options{BootClassPath: classLibrary()})
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer closeVM(vm)
+	err = vm.RegisterNative("java/lang/Double", "toString", "(D)Ljava/lang/String;",
+		func(t *jvm.Thread, args []jvm.Value) (jvm.Value, error) {
+			s, err := t.NewString(fmt.Sprintf("%.2f", args[0].Double()))
+			return jvm.Ref(s), err
+		})
+	if err != nil {
+		log.Fatal(err)
+	}
+	ctx := context.Background()
+	c, err := vm.LoadClass(ctx, "java.lang.String")
+	if err != nil {
+		log.Fatal(err)
+	}
+	v, err := vm.CallStatic(ctx, c, "valueOf", "(D)Ljava/lang/String;", jvm.Double(3.14159))
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(vm.GoString(v.Ref()))
+	// Output: 3.14
+}
