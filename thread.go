@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
-package jvm
+package decaf
 
 import (
 	"context"
@@ -52,7 +52,7 @@ type Thread struct {
 	parkCh      chan struct{}
 	interrupted atomic.Bool
 	alive       atomic.Bool
-	state       atomic.Int32 // what the thread is blocked in, for Thread.getState0
+	state       atomic.Int32  // what the thread is blocked in, for Thread.getState0
 	done        chan struct{} // closed when a started thread ends
 	group       *threadGroup
 }
@@ -129,11 +129,11 @@ func (g *threadGroup) stopAll(err error) {
 }
 
 // ErrClosed is returned by calls into a VM that has been closed.
-var ErrClosed = errors.New("jvm: VM is closed")
+var ErrClosed = errors.New("decaf: VM is closed")
 
 // ErrInstructionLimit is returned when a call runs more instructions than
 // Limits.MaxInstructions allows.
-var ErrInstructionLimit = errors.New("jvm: instruction limit exceeded")
+var ErrInstructionLimit = errors.New("decaf: instruction limit exceeded")
 
 // errInterrupted reports a park ended by Thread.interrupt.
 var errInterrupted = errors.New("interrupted")
@@ -180,7 +180,7 @@ func (vm *VM) withThread(ctx context.Context, fn func(t *Thread) error) error {
 		vm.dropGroup(g)
 		var le *linkError
 		if errors.As(err, &le) {
-			return fmt.Errorf("jvm: %s", le.msg)
+			return fmt.Errorf("decaf: %s", le.msg)
 		}
 		return err
 	}
@@ -208,7 +208,7 @@ type InternalError struct {
 	Stack []byte
 }
 
-func (e *InternalError) Error() string { return fmt.Sprintf("jvm: internal error: %v", e.Value) }
+func (e *InternalError) Error() string { return fmt.Sprintf("decaf: internal error: %v", e.Value) }
 
 // protect runs fn, turning a Go panic into an InternalError so that a bug
 // in the VM cannot crash the program embedding it.

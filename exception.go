@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
-package jvm
+package decaf
 
 import (
 	"errors"
@@ -230,9 +230,9 @@ type CoreClassError struct {
 
 func (e *CoreClassError) Error() string {
 	if e.Err != nil {
-		return fmt.Sprintf("jvm: the class library has no usable %s: %v", e.Name, e.Err)
+		return fmt.Sprintf("decaf: the class library has no usable %s: %v", e.Name, e.Err)
 	}
-	return fmt.Sprintf("jvm: the class library has no usable %s", e.Name)
+	return fmt.Sprintf("decaf: the class library has no usable %s", e.Name)
 }
 
 func (e *CoreClassError) Unwrap() error { return e.Err }

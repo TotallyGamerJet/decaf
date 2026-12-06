@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
 package java.lang;
 
@@ -67,8 +67,8 @@ public final class System {
     private static Properties initProperties() {
         Properties p = new Properties();
         p.put("java.version", "1.6.0");
-        p.put("java.vendor", "The Media Authors");
-        p.put("java.vendor.url", "https://codeberg.org/totallygamerjet/media");
+        p.put("java.vendor", "The Decaf Authors");
+        p.put("java.vendor.url", "https://github.com/TotallyGamerJet/decaf");
         p.put("java.class.version", "50.0");
         p.put("java.specification.version", "1.6");
         p.put("java.specification.vendor", "Sun Microsystems Inc.");
@@ -76,7 +76,7 @@ public final class System {
         p.put("java.vm.specification.version", "1.0");
         p.put("java.vm.specification.vendor", "Sun Microsystems Inc.");
         p.put("java.vm.specification.name", "Java Virtual Machine Specification");
-        p.put("java.runtime.name", "Apache Harmony class library on the media jvm package");
+        p.put("java.runtime.name", "Apache Harmony class library on decaf");
         p.put("java.runtime.version", "1.6.0");
         p.put("java.home", "/");
         p.put("java.class.path", "");

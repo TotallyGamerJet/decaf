@@ -7,7 +7,7 @@ index 7029771..26f0171 100644
   * limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: the ICU4J format has the offsets of
++ * Modified for decaf: the ICU4J format has the offsets of
 + * the calendar's zone itself (an ICUTimeZone), not ICU4J's zone of the
 + * same ID, and is given it again whenever the calendar's zone changes.
 + */

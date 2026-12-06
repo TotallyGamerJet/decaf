@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
 package harmony
 
 import (
 	"math"
 
-	"codeberg.org/totallygamerjet/media/jvm"
+	"github.com/TotallyGamerJet/decaf"
 )
 
 // registerMath installs the natives of java.lang.Math and StrictMath.
 // Both use the fdlibm port, so results are the same on every platform
 // and match a JDK's StrictMath bit for bit; Math may be less exact than
 // that, but nothing requires it to be.
-func (l *library) registerMath(reg func(class, name, desc string, fn jvm.NativeFunc)) {
+func (l *library) registerMath(reg func(class, name, desc string, fn decaf.NativeFunc)) {
 	unary := map[string]func(float64) float64{
 		"sin": fdSin, "cos": fdCos, "tan": fdTan,
 		"asin": fdAsin, "acos": fdAcos, "atan": fdAtan,
@@ -32,21 +32,21 @@ func (l *library) registerMath(reg func(class, name, desc string, fn jvm.NativeF
 	}
 	for _, class := range []string{"java/lang/Math", "java/lang/StrictMath"} {
 		for name, f := range unary {
-			reg(class, name, "(D)D", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
-				return jvm.Double(f(a[0].Double())), nil
+			reg(class, name, "(D)D", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
+				return decaf.Double(f(a[0].Double())), nil
 			})
 		}
 		for name, f := range binary {
-			reg(class, name, "(DD)D", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
-				return jvm.Double(f(a[0].Double(), a[1].Double())), nil
+			reg(class, name, "(DD)D", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
+				return decaf.Double(f(a[0].Double(), a[1].Double())), nil
 			})
 		}
-		reg(class, "nextafterf", "(FF)F", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+		reg(class, "nextafterf", "(FF)F", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 			x, y := a[0].Float(), a[1].Float()
 			if x == y {
-				return jvm.Float(y), nil
+				return decaf.Float(y), nil
 			}
-			return jvm.Float(math.Nextafter32(x, y)), nil
+			return decaf.Float(math.Nextafter32(x, y)), nil
 		})
 	}
 }

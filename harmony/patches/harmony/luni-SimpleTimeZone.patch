@@ -7,7 +7,7 @@ index 521ea15..b434d95 100644
   *  limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: the offsets come from the rules of
++ * Modified for decaf: the offsets come from the rules of
 + * the zone, in place of ICU4J's zone of the same ID; the time modes of the
 + * rules are kept apart from their kinds, and serialized; setStartYear does
 + * not turn on daylight time.

@@ -6,7 +6,7 @@
  */
 +
 +/*
-+ * Modified for the media jvm package: setPara(AttributedCharacterIterator)
++ * Modified for decaf: setPara(AttributedCharacterIterator)
 + * finds the java.awt.font attributes by reflection, so that the class does
 + * not need AWT.
 + */

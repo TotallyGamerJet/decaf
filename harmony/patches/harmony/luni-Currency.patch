@@ -7,7 +7,7 @@ index 8de70d9..31f6478 100644
   *  limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: currency data come from natives
++ * Modified for decaf: currency data come from natives
 + * with ICU4J 4.8.2's data, in place of ICU4J; unknown codes are rejected,
 + * and a currency's symbol is its code except in locales of countries that
 + * use it, as in the JDK.

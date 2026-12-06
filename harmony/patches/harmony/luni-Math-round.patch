@@ -7,7 +7,7 @@ index 31513ed..23efee5 100644
   *  limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: round rounds exactly, as in later Java
++ * Modified for decaf: round rounds exactly, as in later Java
 + * versions.
 + */
  
@@ -54,7 +54,7 @@ index 1e63f7c..0d3e0d7 100644
   *  limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: round rounds exactly, as in later Java
++ * Modified for decaf: round rounds exactly, as in later Java
 + * versions.
 + */
  

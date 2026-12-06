@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
 package harmony
 
@@ -14,7 +14,7 @@ import (
 	"runtime"
 	"sync"
 
-	"codeberg.org/totallygamerjet/media/jvm"
+	"github.com/TotallyGamerJet/decaf"
 )
 
 // java.util.zip's natives, on compress/flate. The zlib framing (RFC 1950)
@@ -384,114 +384,114 @@ func (d *deflateStream) flush(mode int32) error {
 	return nil
 }
 
-func (l *library) registerZip(reg func(class, name, desc string, fn jvm.NativeFunc)) {
-	nothing := func(*jvm.Thread, []jvm.Value) (jvm.Value, error) { return jvm.Value{}, nil }
-	setField := func(o *jvm.Object, name, desc string, v jvm.Value) {
+func (l *library) registerZip(reg func(class, name, desc string, fn decaf.NativeFunc)) {
+	nothing := func(*decaf.Thread, []decaf.Value) (decaf.Value, error) { return decaf.Value{}, nil }
+	setField := func(o *decaf.Object, name, desc string, v decaf.Value) {
 		if f := o.Class().DeclaredField(name, desc); f != nil {
 			o.Set(f, v)
 		}
 	}
 
-	reg("java/util/zip/CRC32", "updateImpl", "([BIIJ)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg("java/util/zip/CRC32", "updateImpl", "([BIIJ)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		b, err := byteRange(t, a[1].Ref(), a[2].Int(), a[3].Int())
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
-		return jvm.Long(int64(crc32.Update(uint32(a[4].Long()), crc32.IEEETable, goBytes(b)))), nil
+		return decaf.Long(int64(crc32.Update(uint32(a[4].Long()), crc32.IEEETable, goBytes(b)))), nil
 	})
-	reg("java/util/zip/CRC32", "updateByteImpl", "(BJ)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
-		return jvm.Long(int64(crc32.Update(uint32(a[2].Long()), crc32.IEEETable, []byte{byte(a[1].Int())}))), nil
+	reg("java/util/zip/CRC32", "updateByteImpl", "(BJ)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
+		return decaf.Long(int64(crc32.Update(uint32(a[2].Long()), crc32.IEEETable, []byte{byte(a[1].Int())}))), nil
 	})
-	reg("java/util/zip/Adler32", "updateImpl", "([BIIJ)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg("java/util/zip/Adler32", "updateImpl", "([BIIJ)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		b, err := byteRange(t, a[1].Ref(), a[2].Int(), a[3].Int())
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
-		return jvm.Long(int64(adler32Update(uint32(a[4].Long()), goBytes(b)))), nil
+		return decaf.Long(int64(adler32Update(uint32(a[4].Long()), goBytes(b)))), nil
 	})
-	reg("java/util/zip/Adler32", "updateByteImpl", "(IJ)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
-		return jvm.Long(int64(adler32Update(uint32(a[2].Long()), []byte{byte(a[1].Int())}))), nil
+	reg("java/util/zip/Adler32", "updateByteImpl", "(IJ)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
+		return decaf.Long(int64(adler32Update(uint32(a[2].Long()), []byte{byte(a[1].Int())}))), nil
 	})
 
 	const inf = "java/util/zip/Inflater"
 	reg(inf, "oneTimeInitialization", "()V", nothing)
-	reg(inf, "createStream", "(Z)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(inf, "createStream", "(Z)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		s := newInflateStream(a[1].Bool())
 		h := l.zip.add(s, nil)
 		// The VM runs no finalizers: end the stream when its Inflater is
 		// collected, if Java code did not.
 		runtime.AddCleanup(a[0].Ref(), l.zip.end, h)
-		return jvm.Long(h), nil
+		return decaf.Long(h), nil
 	})
-	infl := func(t *jvm.Thread, h jvm.Value) (*inflateStream, error) {
+	infl := func(t *decaf.Thread, h decaf.Value) (*inflateStream, error) {
 		s := l.zip.inflater(h.Long())
 		if s == nil {
 			return nil, t.Throw("java/lang/IllegalStateException", "")
 		}
 		return s, nil
 	}
-	reg(inf, "endImpl", "(J)V", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(inf, "endImpl", "(J)V", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		l.zip.end(a[1].Long())
-		return jvm.Value{}, nil
+		return decaf.Value{}, nil
 	})
-	reg(inf, "resetImpl", "(J)V", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(inf, "resetImpl", "(J)V", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		old, err := infl(t, a[1])
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		old.close()
 		l.zip.mu.Lock()
 		l.zip.inflates[a[1].Long()] = newInflateStream(old.noHeader)
 		l.zip.mu.Unlock()
-		return jvm.Value{}, nil
+		return decaf.Value{}, nil
 	})
-	reg(inf, "setInputImpl", "([BIIJ)V", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(inf, "setInputImpl", "([BIIJ)V", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		s, err := infl(t, a[4])
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		b, err := byteRange(t, a[1].Ref(), a[2].Int(), a[3].Int())
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		s.mu.Lock()
 		s.in = goBytes(b)
 		s.cond.Broadcast()
 		s.mu.Unlock()
-		return jvm.Value{}, nil
+		return decaf.Value{}, nil
 	})
-	reg(inf, "setDictionaryImpl", "([BIIJ)V", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(inf, "setDictionaryImpl", "([BIIJ)V", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		s, err := infl(t, a[4])
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		b, err := byteRange(t, a[1].Ref(), a[2].Int(), a[3].Int())
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		dict := goBytes(b)
 		s.mu.Lock()
 		defer s.mu.Unlock()
 		if !s.needDict || adler32.Checksum(dict) != s.dictID {
-			return jvm.Value{}, t.Throw("java/lang/IllegalArgumentException", "")
+			return decaf.Value{}, t.Throw("java/lang/IllegalArgumentException", "")
 		}
 		s.dict = dict
 		s.cond.Broadcast()
-		return jvm.Value{}, nil
+		return decaf.Value{}, nil
 	})
-	reg(inf, "inflateImpl", "([BIIJ)I", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(inf, "inflateImpl", "([BIIJ)I", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		self := a[0].Ref()
 		s, err := infl(t, a[4])
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		dst, err := byteRange(t, a[1].Ref(), a[2].Int(), a[3].Int())
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		b, err := s.inflate(len(dst))
 		if err != nil {
-			return jvm.Value{}, t.Throw("java/util/zip/DataFormatException", err.Error())
+			return decaf.Value{}, t.Throw("java/util/zip/DataFormatException", err.Error())
 		}
 		putBytes(dst, b)
 		s.mu.Lock()
@@ -499,133 +499,133 @@ func (l *library) registerZip(reg func(class, name, desc string, fn jvm.NativeFu
 		needDict := s.needDict
 		left := len(s.in)
 		s.mu.Unlock()
-		setField(self, "finished", "Z", jvm.Bool(finished))
-		setField(self, "needsDictionary", "Z", jvm.Bool(needDict))
+		setField(self, "finished", "Z", decaf.Bool(finished))
+		setField(self, "needsDictionary", "Z", decaf.Bool(needDict))
 		if f := self.Class().DeclaredField("inLength", "I"); f != nil {
-			setField(self, "inRead", "I", jvm.Int(self.Get(f).Int()-int32(left)))
+			setField(self, "inRead", "I", decaf.Int(self.Get(f).Int()-int32(left)))
 		}
-		return jvm.Int(int32(len(b))), nil
+		return decaf.Int(int32(len(b))), nil
 	})
-	reg(inf, "getAdlerImpl", "(J)I", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(inf, "getAdlerImpl", "(J)I", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		s, err := infl(t, a[1])
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		s.mu.Lock()
 		defer s.mu.Unlock()
 		switch {
 		case s.needDict:
-			return jvm.Int(int32(s.dictID)), nil
+			return decaf.Int(int32(s.dictID)), nil
 		case s.noHeader:
-			return jvm.Int(1), nil
+			return decaf.Int(1), nil
 		}
-		return jvm.Int(int32(s.adler.Sum32())), nil
+		return decaf.Int(int32(s.adler.Sum32())), nil
 	})
-	reg(inf, "getTotalInImpl", "(J)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(inf, "getTotalInImpl", "(J)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		s, err := infl(t, a[1])
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		s.mu.Lock()
 		defer s.mu.Unlock()
-		return jvm.Long(s.totalIn), nil
+		return decaf.Long(s.totalIn), nil
 	})
-	reg(inf, "getTotalOutImpl", "(J)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(inf, "getTotalOutImpl", "(J)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		s, err := infl(t, a[1])
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		s.mu.Lock()
 		defer s.mu.Unlock()
-		return jvm.Long(s.totalOut - int64(len(s.out))), nil
+		return decaf.Long(s.totalOut - int64(len(s.out))), nil
 	})
 
 	const def = "java/util/zip/Deflater"
 	reg(def, "oneTimeInitialization", "()V", nothing)
-	reg(def, "createStream", "(IIZ)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(def, "createStream", "(IIZ)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		d := &deflateStream{level: int(a[1].Int()), strategy: int(a[2].Int()), noHeader: a[3].Bool()}
 		d.reset()
-		return jvm.Long(l.zip.add(nil, d)), nil
+		return decaf.Long(l.zip.add(nil, d)), nil
 	})
-	defl := func(t *jvm.Thread, h jvm.Value) (*deflateStream, error) {
+	defl := func(t *decaf.Thread, h decaf.Value) (*deflateStream, error) {
 		d := l.zip.deflater(h.Long())
 		if d == nil {
 			return nil, t.Throw("java/lang/IllegalStateException", "")
 		}
 		return d, nil
 	}
-	reg(def, "endImpl", "(J)V", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(def, "endImpl", "(J)V", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		l.zip.end(a[1].Long())
-		return jvm.Value{}, nil
+		return decaf.Value{}, nil
 	})
-	reg(def, "resetImpl", "(J)V", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(def, "resetImpl", "(J)V", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		d, err := defl(t, a[1])
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		d.reset()
 		d.dict = nil
-		return jvm.Value{}, nil
+		return decaf.Value{}, nil
 	})
-	reg(def, "setLevelsImpl", "(IIJ)V", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(def, "setLevelsImpl", "(IIJ)V", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		d, err := defl(t, a[3])
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		if !d.started {
 			d.level, d.strategy = int(a[1].Int()), int(a[2].Int())
 		}
-		return jvm.Value{}, nil
+		return decaf.Value{}, nil
 	})
-	reg(def, "setDictionaryImpl", "([BIIJ)V", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(def, "setDictionaryImpl", "([BIIJ)V", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		d, err := defl(t, a[4])
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		b, err := byteRange(t, a[1].Ref(), a[2].Int(), a[3].Int())
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		if d.started {
-			return jvm.Value{}, t.Throw("java/lang/IllegalStateException", "")
+			return decaf.Value{}, t.Throw("java/lang/IllegalStateException", "")
 		}
 		d.dict = goBytes(b)
 		if !d.noHeader {
 			d.adler = adler32.New()
 		}
-		return jvm.Value{}, nil
+		return decaf.Value{}, nil
 	})
-	reg(def, "setInputImpl", "([BIIJ)V", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(def, "setInputImpl", "([BIIJ)V", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		d, err := defl(t, a[4])
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		b, err := byteRange(t, a[1].Ref(), a[2].Int(), a[3].Int())
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		if d.finished {
-			return jvm.Value{}, nil
+			return decaf.Value{}, nil
 		}
 		// The input is compressed at once: the output waits in the buffer.
 		if err := d.write(goBytes(b)); err != nil {
-			return jvm.Value{}, t.Throw("java/lang/IllegalArgumentException", err.Error())
+			return decaf.Value{}, t.Throw("java/lang/IllegalArgumentException", err.Error())
 		}
-		return jvm.Value{}, nil
+		return decaf.Value{}, nil
 	})
-	reg(def, "deflateImpl", "([BIIJI)I", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(def, "deflateImpl", "([BIIJI)I", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		self := a[0].Ref()
 		d, err := defl(t, a[4])
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		dst, err := byteRange(t, a[1].Ref(), a[2].Int(), a[3].Int())
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		if mode := a[5].Int(); mode != zNoFlush {
 			if err := d.flush(mode); err != nil {
-				return jvm.Value{}, t.Throw("java/lang/IllegalArgumentException", err.Error())
+				return decaf.Value{}, t.Throw("java/lang/IllegalArgumentException", err.Error())
 			}
 		}
 		b := d.out.Next(len(dst))
@@ -634,32 +634,32 @@ func (l *library) registerZip(reg func(class, name, desc string, fn jvm.NativeFu
 		if f := self.Class().DeclaredField("inLength", "I"); f != nil {
 			setField(self, "inRead", "I", self.Get(f))
 		}
-		setField(self, "finished", "Z", jvm.Bool(d.finished && d.out.Len() == 0))
-		return jvm.Int(int32(len(b))), nil
+		setField(self, "finished", "Z", decaf.Bool(d.finished && d.out.Len() == 0))
+		return decaf.Int(int32(len(b))), nil
 	})
-	reg(def, "getAdlerImpl", "(J)I", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(def, "getAdlerImpl", "(J)I", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		d, err := defl(t, a[1])
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		if d.noHeader {
-			return jvm.Int(1), nil
+			return decaf.Int(1), nil
 		}
-		return jvm.Int(int32(d.adler.Sum32())), nil
+		return decaf.Int(int32(d.adler.Sum32())), nil
 	})
-	reg(def, "getTotalInImpl", "(J)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(def, "getTotalInImpl", "(J)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		d, err := defl(t, a[1])
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
-		return jvm.Long(d.totalIn), nil
+		return decaf.Long(d.totalIn), nil
 	})
-	reg(def, "getTotalOutImpl", "(J)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(def, "getTotalOutImpl", "(J)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		d, err := defl(t, a[1])
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
-		return jvm.Long(d.totalOut), nil
+		return decaf.Long(d.totalOut), nil
 	})
 }
 

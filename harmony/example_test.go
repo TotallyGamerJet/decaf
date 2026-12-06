@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
 package harmony_test
 
@@ -9,8 +9,8 @@ import (
 	"log"
 	"os"
 
-	"codeberg.org/totallygamerjet/media/jvm"
-	"codeberg.org/totallygamerjet/media/jvm/harmony"
+	"github.com/TotallyGamerJet/decaf"
+	"github.com/TotallyGamerJet/decaf/harmony"
 )
 
 // Run a program on the class library, with a directory it may change as
@@ -20,7 +20,7 @@ func ExampleInstall() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	vm, err := jvm.NewVM(jvm.Options{
+	vm, err := decaf.NewVM(decaf.Options{
 		BootClassPath: boot,
 		ClassPath:     []fs.FS{os.DirFS("../testdata/classes")},
 		Stdout:        os.Stdout,

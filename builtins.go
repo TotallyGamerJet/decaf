@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
-package jvm
+package decaf
 
 import (
 	"errors"
@@ -22,7 +22,7 @@ type ExitError struct {
 	Code int
 }
 
-func (e *ExitError) Error() string { return fmt.Sprintf("jvm: exit status %d", e.Code) }
+func (e *ExitError) Error() string { return fmt.Sprintf("decaf: exit status %d", e.Code) }
 
 func (vm *VM) registerBuiltins() {
 	reg := func(class, name, desc string, fn NativeFunc) {
@@ -563,7 +563,7 @@ func (vm *VM) printStackTrace(ex *Exception) {
 
 // reportInternal writes a VM failure on a Java thread to standard error.
 func (vm *VM) reportInternal(t *Thread, err error) {
-	fmt.Fprintf(vm.stderr, "jvm: thread %q: %v\n", t.name, err) //nolint:errcheck // best effort
+	fmt.Fprintf(vm.stderr, "decaf: thread %q: %v\n", t.name, err) //nolint:errcheck // best effort
 }
 
 // sleep is Thread.sleep.

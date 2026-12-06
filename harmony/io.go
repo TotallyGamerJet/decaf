@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
 package harmony
 
@@ -12,7 +12,7 @@ import (
 	"strings"
 	"sync"
 
-	"codeberg.org/totallygamerjet/media/jvm"
+	"github.com/TotallyGamerJet/decaf"
 )
 
 // File descriptors: 0, 1 and 2 are the VM's standard streams; others are
@@ -109,7 +109,7 @@ func (l *library) open(name string, mode int32) (*openFile, error) {
 
 // readStdin reads standard input, returning early if the thread is asked
 // to stop.
-func readStdin(t *jvm.Thread, r io.Reader, n int) ([]byte, error) {
+func readStdin(t *decaf.Thread, r io.Reader, n int) ([]byte, error) {
 	type result struct {
 		b   []byte
 		err error
@@ -128,36 +128,36 @@ func readStdin(t *jvm.Thread, r io.Reader, n int) ([]byte, error) {
 	}
 }
 
-func (l *library) registerIO(reg func(class, name, desc string, fn jvm.NativeFunc)) {
-	nothing := func(*jvm.Thread, []jvm.Value) (jvm.Value, error) { return jvm.Value{}, nil }
+func (l *library) registerIO(reg func(class, name, desc string, fn decaf.NativeFunc)) {
+	nothing := func(*decaf.Thread, []decaf.Value) (decaf.Value, error) { return decaf.Value{}, nil }
 	const fd = "java/io/FileDescriptor"
 	reg(fd, "oneTimeInitialization", "()V", nothing)
-	reg(fd, "getStdInDescriptor", "()J", func(*jvm.Thread, []jvm.Value) (jvm.Value, error) { return jvm.Long(0), nil })
-	reg(fd, "getStdOutDescriptor", "()J", func(*jvm.Thread, []jvm.Value) (jvm.Value, error) { return jvm.Long(1), nil })
-	reg(fd, "getStdErrDescriptor", "()J", func(*jvm.Thread, []jvm.Value) (jvm.Value, error) { return jvm.Long(2), nil })
+	reg(fd, "getStdInDescriptor", "()J", func(*decaf.Thread, []decaf.Value) (decaf.Value, error) { return decaf.Long(0), nil })
+	reg(fd, "getStdOutDescriptor", "()J", func(*decaf.Thread, []decaf.Value) (decaf.Value, error) { return decaf.Long(1), nil })
+	reg(fd, "getStdErrDescriptor", "()J", func(*decaf.Thread, []decaf.Value) (decaf.Value, error) { return decaf.Long(2), nil })
 	reg(fd, "syncImpl", "()V", nothing)
 
 	const osfs = "org/apache/harmony/luni/platform/OSFileSystem"
 	reg(osfs, "oneTimeInitializationImpl", "()V", nothing)
-	reg(osfs, "getAllocGranularity", "()I", func(*jvm.Thread, []jvm.Value) (jvm.Value, error) {
-		return jvm.Int(4096), nil
+	reg(osfs, "getAllocGranularity", "()I", func(*decaf.Thread, []decaf.Value) (decaf.Value, error) {
+		return decaf.Int(4096), nil
 	})
-	reg(osfs, "openImpl", "([BI)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osfs, "openImpl", "([BI)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		if a[1].IsNull() {
-			return jvm.Value{}, t.Throw("java/lang/NullPointerException", "")
+			return decaf.Value{}, t.Throw("java/lang/NullPointerException", "")
 		}
 		f, err := l.open(fsName(goBytes(a[1].Ref().Bytes())), a[2].Int())
 		if err != nil {
-			return jvm.Long(-1), nil
+			return decaf.Long(-1), nil
 		}
 		l.mu.Lock()
 		defer l.mu.Unlock()
 		id := l.next
 		l.next++
 		l.files[id] = f
-		return jvm.Long(id), nil
+		return decaf.Long(id), nil
 	})
-	reg(osfs, "closeImpl", "(J)I", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osfs, "closeImpl", "(J)I", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		l.mu.Lock()
 		f := l.files[a[1].Long()]
 		if f != nil && !f.stdio {
@@ -165,44 +165,44 @@ func (l *library) registerIO(reg func(class, name, desc string, fn jvm.NativeFun
 		}
 		l.mu.Unlock()
 		if f == nil {
-			return jvm.Int(-1), nil
+			return decaf.Int(-1), nil
 		}
 		f.mu.Lock()
 		defer f.mu.Unlock()
 		f.closed = true
 		if f.file != nil {
 			if err := f.file.Close(); err != nil {
-				return jvm.Int(-1), nil
+				return decaf.Int(-1), nil
 			}
 		}
-		return jvm.Int(0), nil
+		return decaf.Int(0), nil
 	})
-	reg(osfs, "readImpl", "(J[BII)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osfs, "readImpl", "(J[BII)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		dst, err := byteRange(t, a[2].Ref(), a[3].Int(), a[4].Int())
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		return l.read(t, a[1].Long(), dst)
 	})
-	reg(osfs, "ttyReadImpl", "([BII)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osfs, "ttyReadImpl", "([BII)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		dst, err := byteRange(t, a[1].Ref(), a[2].Int(), a[3].Int())
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		return l.read(t, stdinFD, dst)
 	})
-	reg(osfs, "writeImpl", "(J[BII)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osfs, "writeImpl", "(J[BII)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		src, err := byteRange(t, a[2].Ref(), a[3].Int(), a[4].Int())
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		n, err := l.write(a[1].Long(), goBytes(src))
 		if err != nil {
-			return jvm.Long(-1), nil
+			return decaf.Long(-1), nil
 		}
-		return jvm.Long(int64(n)), nil
+		return decaf.Long(int64(n)), nil
 	})
-	reg(osfs, "readDirectImpl", "(JJII)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osfs, "readDirectImpl", "(JJII)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		n := int(a[4].Int())
 		buf := make([]int8, n)
 		v, err := l.read(t, a[1].Long(), buf)
@@ -210,25 +210,25 @@ func (l *library) registerIO(reg func(class, name, desc string, fn jvm.NativeFun
 			return v, err
 		}
 		if err := l.mem.write(a[2].Long()+int64(a[3].Int()), goBytes(buf[:v.Long()])); err != nil {
-			return jvm.Long(-2), nil
+			return decaf.Long(-2), nil
 		}
 		return v, nil
 	})
-	reg(osfs, "writeDirectImpl", "(JJII)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osfs, "writeDirectImpl", "(JJII)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		b, err := l.mem.read(a[2].Long()+int64(a[3].Int()), int64(a[4].Int()))
 		if err != nil {
-			return jvm.Long(-1), nil
+			return decaf.Long(-1), nil
 		}
 		n, err := l.write(a[1].Long(), b)
 		if err != nil {
-			return jvm.Long(-1), nil
+			return decaf.Long(-1), nil
 		}
-		return jvm.Long(int64(n)), nil
+		return decaf.Long(int64(n)), nil
 	})
-	reg(osfs, "readvImpl", "(J[J[I[II)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osfs, "readvImpl", "(J[J[I[II)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		addrs, offs, lens := a[2].Ref(), a[3].Ref(), a[4].Ref()
 		if addrs == nil || offs == nil || lens == nil {
-			return jvm.Value{}, t.Throw("java/lang/NullPointerException", "")
+			return decaf.Value{}, t.Throw("java/lang/NullPointerException", "")
 		}
 		total := int64(0)
 		for i := 0; i < int(a[5].Int()) && i < len(addrs.Longs()); i++ {
@@ -236,7 +236,7 @@ func (l *library) registerIO(reg func(class, name, desc string, fn jvm.NativeFun
 			buf := make([]int8, n)
 			v, err := l.read(t, a[1].Long(), buf)
 			if err != nil {
-				return jvm.Value{}, err
+				return decaf.Value{}, err
 			}
 			if v.Long() < 0 {
 				if total == 0 {
@@ -245,42 +245,42 @@ func (l *library) registerIO(reg func(class, name, desc string, fn jvm.NativeFun
 				break
 			}
 			if err := l.mem.write(addrs.Longs()[i]+int64(offs.Ints()[i]), goBytes(buf[:v.Long()])); err != nil {
-				return jvm.Long(-2), nil
+				return decaf.Long(-2), nil
 			}
 			total += v.Long()
 			if int(v.Long()) < n {
 				break
 			}
 		}
-		return jvm.Long(total), nil
+		return decaf.Long(total), nil
 	})
-	reg(osfs, "writev", "(J[Ljava/lang/Object;[I[II)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osfs, "writev", "(J[Ljava/lang/Object;[I[II)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		bufs, offs, lens := a[2].Ref(), a[3].Ref(), a[4].Ref()
 		if bufs == nil || offs == nil || lens == nil {
-			return jvm.Value{}, t.Throw("java/lang/NullPointerException", "")
+			return decaf.Value{}, t.Throw("java/lang/NullPointerException", "")
 		}
 		total := int64(0)
 		for i := 0; i < int(a[5].Int()) && i < len(bufs.Refs()); i++ {
 			b, err := l.bufferBytes(t, bufs.Refs()[i], offs.Ints()[i], lens.Ints()[i])
 			if err != nil {
-				return jvm.Value{}, err
+				return decaf.Value{}, err
 			}
 			n, err := l.write(a[1].Long(), b)
 			total += int64(n)
 			if err != nil {
-				return jvm.Value{}, t.Throw("java/io/IOException", err.Error())
+				return decaf.Value{}, t.Throw("java/io/IOException", err.Error())
 			}
 		}
-		return jvm.Long(total), nil
+		return decaf.Long(total), nil
 	})
-	reg(osfs, "seekImpl", "(JJI)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osfs, "seekImpl", "(JJI)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		f := l.file(a[1].Long())
 		if f == nil {
-			return jvm.Long(-1), nil
+			return decaf.Long(-1), nil
 		}
 		s, ok := f.file.(io.Seeker)
 		if !ok {
-			return jvm.Long(-1), nil
+			return decaf.Long(-1), nil
 		}
 		whence := io.SeekStart
 		switch a[3].Int() {
@@ -293,91 +293,91 @@ func (l *library) registerIO(reg func(class, name, desc string, fn jvm.NativeFun
 		defer f.mu.Unlock()
 		pos, err := s.Seek(a[2].Long(), whence)
 		if err != nil {
-			return jvm.Long(-1), nil
+			return decaf.Long(-1), nil
 		}
-		return jvm.Long(pos), nil
+		return decaf.Long(pos), nil
 	})
-	reg(osfs, "truncateImpl", "(JJ)I", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osfs, "truncateImpl", "(JJ)I", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		f := l.file(a[1].Long())
 		if f == nil || f.wfile == nil {
-			return jvm.Int(-1), nil
+			return decaf.Int(-1), nil
 		}
 		f.mu.Lock()
 		defer f.mu.Unlock()
 		if err := f.wfile.Truncate(a[2].Long()); err != nil {
-			return jvm.Int(-1), nil
+			return decaf.Int(-1), nil
 		}
-		return jvm.Int(0), nil
+		return decaf.Int(0), nil
 	})
-	reg(osfs, "sizeImpl", "(J)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osfs, "sizeImpl", "(J)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		f := l.file(a[1].Long())
 		if f == nil || f.file == nil {
-			return jvm.Long(-1), nil
+			return decaf.Long(-1), nil
 		}
 		fi, err := f.file.Stat()
 		if err != nil {
-			return jvm.Long(-1), nil
+			return decaf.Long(-1), nil
 		}
-		return jvm.Long(fi.Size()), nil
+		return decaf.Long(fi.Size()), nil
 	})
-	reg(osfs, "availableImpl", "(J)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osfs, "availableImpl", "(J)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		f := l.file(a[1].Long())
 		if f == nil {
-			return jvm.Long(-1), nil
+			return decaf.Long(-1), nil
 		}
 		if f.file == nil {
-			return jvm.Long(0), nil
+			return decaf.Long(0), nil
 		}
 		s, ok := f.file.(io.Seeker)
 		fi, err := f.file.Stat()
 		if !ok || err != nil {
-			return jvm.Long(0), nil
+			return decaf.Long(0), nil
 		}
 		f.mu.Lock()
 		pos, err := s.Seek(0, io.SeekCurrent)
 		f.mu.Unlock()
 		if err != nil {
-			return jvm.Long(0), nil
+			return decaf.Long(0), nil
 		}
-		return jvm.Long(max(0, fi.Size()-pos)), nil
+		return decaf.Long(max(0, fi.Size()-pos)), nil
 	})
-	reg(osfs, "ttyAvailableImpl", "()J", func(*jvm.Thread, []jvm.Value) (jvm.Value, error) {
-		return jvm.Long(0), nil
+	reg(osfs, "ttyAvailableImpl", "()J", func(*decaf.Thread, []decaf.Value) (decaf.Value, error) {
+		return decaf.Long(0), nil
 	})
-	reg(osfs, "fflushImpl", "(JZ)I", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osfs, "fflushImpl", "(JZ)I", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		if l.file(a[1].Long()) == nil {
-			return jvm.Int(-1), nil
+			return decaf.Int(-1), nil
 		}
-		return jvm.Int(0), nil
+		return decaf.Int(0), nil
 	})
 	// File locks only matter between processes; FileChannel tracks the
 	// locks of this VM itself.
-	reg(osfs, "lockImpl", "(JJJIZ)I", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osfs, "lockImpl", "(JJJIZ)I", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		if l.file(a[1].Long()) == nil {
-			return jvm.Int(-1), nil
+			return decaf.Int(-1), nil
 		}
-		return jvm.Int(0), nil
+		return decaf.Int(0), nil
 	})
-	reg(osfs, "unlockImpl", "(JJJ)I", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osfs, "unlockImpl", "(JJJ)I", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		if l.file(a[1].Long()) == nil {
-			return jvm.Int(-1), nil
+			return decaf.Int(-1), nil
 		}
-		return jvm.Int(0), nil
+		return decaf.Int(0), nil
 	})
-	reg(osfs, "transferImpl", "(JLjava/io/FileDescriptor;JJ)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
-		return jvm.Long(-1), nil // sockets are not supported
+	reg(osfs, "transferImpl", "(JLjava/io/FileDescriptor;JJ)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
+		return decaf.Long(-1), nil // sockets are not supported
 	})
 
 	const console = "java/io/Console"
-	reg(console, "hasStdInImpl", "()Z", func(*jvm.Thread, []jvm.Value) (jvm.Value, error) { return jvm.Bool(false), nil })
-	reg(console, "hasStdOutImpl", "()Z", func(*jvm.Thread, []jvm.Value) (jvm.Value, error) { return jvm.Bool(false), nil })
+	reg(console, "hasStdInImpl", "()Z", func(*decaf.Thread, []decaf.Value) (decaf.Value, error) { return decaf.Bool(false), nil })
+	reg(console, "hasStdOutImpl", "()Z", func(*decaf.Thread, []decaf.Value) (decaf.Value, error) { return decaf.Bool(false), nil })
 	reg(console, "setEchoOffImpl", "()V", nothing)
 	reg(console, "setEchoOnImpl", "()V", nothing)
 }
 
 // bufferBytes returns the bytes of one buffer of a writev: a byte array,
 // or a direct buffer's address as a java.lang.Long.
-func (l *library) bufferBytes(t *jvm.Thread, buf *jvm.Object, off, n int32) ([]byte, error) {
+func (l *library) bufferBytes(t *decaf.Thread, buf *decaf.Object, off, n int32) ([]byte, error) {
 	if buf == nil {
 		return nil, t.Throw("java/lang/NullPointerException", "")
 	}
@@ -401,20 +401,20 @@ func (l *library) bufferBytes(t *jvm.Thread, buf *jvm.Object, off, n int32) ([]b
 
 // read reads into dst from a descriptor, returning the count, -1 at the
 // end of the file, or -2 for an error (OSFileSystem's convention).
-func (l *library) read(t *jvm.Thread, fd int64, dst []int8) (jvm.Value, error) {
+func (l *library) read(t *decaf.Thread, fd int64, dst []int8) (decaf.Value, error) {
 	f := l.file(fd)
 	if f == nil || f.r == nil {
-		return jvm.Long(-2), nil
+		return decaf.Long(-2), nil
 	}
 	if len(dst) == 0 {
-		return jvm.Long(0), nil
+		return decaf.Long(0), nil
 	}
 	var b []byte
 	var err error
 	if f.stdio {
 		b, err = readStdin(t, f.r, len(dst))
 		if err != nil && t.Err() != nil {
-			return jvm.Value{}, t.Err()
+			return decaf.Value{}, t.Err()
 		}
 	} else {
 		f.mu.Lock()
@@ -426,15 +426,15 @@ func (l *library) read(t *jvm.Thread, fd int64, dst []int8) (jvm.Value, error) {
 	}
 	putBytes(dst, b)
 	if len(b) > 0 {
-		return jvm.Long(int64(len(b))), nil
+		return decaf.Long(int64(len(b))), nil
 	}
 	if err == nil || errors.Is(err, io.EOF) {
 		if err == nil {
-			return jvm.Long(0), nil
+			return decaf.Long(0), nil
 		}
-		return jvm.Long(-1), nil
+		return decaf.Long(-1), nil
 	}
-	return jvm.Long(-2), nil
+	return decaf.Long(-2), nil
 }
 
 // write writes b to a descriptor.
@@ -454,35 +454,35 @@ func (l *library) write(fd int64, b []byte) (int, error) {
 }
 
 // registerFiles provides java.io.File's natives over Options.FS.
-func (l *library) registerFiles(reg func(class, name, desc string, fn jvm.NativeFunc)) {
+func (l *library) registerFiles(reg func(class, name, desc string, fn decaf.NativeFunc)) {
 	const file = "java/io/File"
-	stat := func(a []jvm.Value) (fs.FileInfo, bool) {
+	stat := func(a []decaf.Value) (fs.FileInfo, bool) {
 		if l.opts.FS == nil || a[1].IsNull() {
 			return nil, false
 		}
 		fi, err := fs.Stat(l.opts.FS, fsName(goBytes(a[1].Ref().Bytes())))
 		return fi, err == nil
 	}
-	pred := func(fn func(fi fs.FileInfo) bool) jvm.NativeFunc {
-		return func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	pred := func(fn func(fi fs.FileInfo) bool) decaf.NativeFunc {
+		return func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 			fi, ok := stat(a)
-			return jvm.Bool(ok && fn(fi)), nil
+			return decaf.Bool(ok && fn(fi)), nil
 		}
 	}
 	writable := func() WritableFS {
 		w, _ := l.opts.FS.(WritableFS)
 		return w
 	}
-	nameOf := func(a []jvm.Value, i int) string { return fsName(goBytes(a[i].Ref().Bytes())) }
-	reg(file, "oneTimeInitialization", "()V", func(*jvm.Thread, []jvm.Value) (jvm.Value, error) { return jvm.Value{}, nil })
-	reg(file, "isCaseSensitiveImpl", "()Z", func(*jvm.Thread, []jvm.Value) (jvm.Value, error) { return jvm.Bool(true), nil })
-	reg(file, "rootsImpl", "()[[B", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	nameOf := func(a []decaf.Value, i int) string { return fsName(goBytes(a[i].Ref().Bytes())) }
+	reg(file, "oneTimeInitialization", "()V", func(*decaf.Thread, []decaf.Value) (decaf.Value, error) { return decaf.Value{}, nil })
+	reg(file, "isCaseSensitiveImpl", "()Z", func(*decaf.Thread, []decaf.Value) (decaf.Value, error) { return decaf.Bool(true), nil })
+	reg(file, "rootsImpl", "()[[B", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		root, err := newBytes(t, []byte("/"))
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
-		arr, err := newArrayOf(t, "[[B", []*jvm.Object{root})
-		return jvm.Ref(arr), err
+		arr, err := newArrayOf(t, "[[B", []*decaf.Object{root})
+		return decaf.Ref(arr), err
 	})
 	reg(file, "existsImpl", "([B)Z", pred(func(fs.FileInfo) bool { return true }))
 	reg(file, "isDirectoryImpl", "([B)Z", pred(func(fi fs.FileInfo) bool { return fi.IsDir() }))
@@ -491,97 +491,97 @@ func (l *library) registerFiles(reg func(class, name, desc string, fn jvm.Native
 	reg(file, "isExecutableImpl", "([B)Z", pred(func(fi fs.FileInfo) bool { return fi.Mode()&0o111 != 0 }))
 	reg(file, "isReadOnlyImpl", "([B)Z", pred(func(fi fs.FileInfo) bool { return writable() == nil || fi.Mode()&0o222 == 0 }))
 	reg(file, "isWriteOnlyImpl", "([B)Z", pred(func(fi fs.FileInfo) bool { return fi.Mode()&0o444 == 0 }))
-	reg(file, "lengthImpl", "([B)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(file, "lengthImpl", "([B)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		fi, ok := stat(a)
 		if !ok {
-			return jvm.Long(0), nil
+			return decaf.Long(0), nil
 		}
-		return jvm.Long(fi.Size()), nil
+		return decaf.Long(fi.Size()), nil
 	})
-	reg(file, "lastModifiedImpl", "([B)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(file, "lastModifiedImpl", "([B)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		fi, ok := stat(a)
 		if !ok {
-			return jvm.Long(0), nil
+			return decaf.Long(0), nil
 		}
-		return jvm.Long(fi.ModTime().UnixMilli()), nil
+		return decaf.Long(fi.ModTime().UnixMilli()), nil
 	})
-	reg(file, "listImpl", "([B)[[B", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(file, "listImpl", "([B)[[B", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		if l.opts.FS == nil || a[0].IsNull() {
-			return jvm.Value{}, nil
+			return decaf.Value{}, nil
 		}
 		ents, err := fs.ReadDir(l.opts.FS, fsName(goBytes(a[0].Ref().Bytes())))
 		if err != nil {
-			return jvm.Value{}, nil
+			return decaf.Value{}, nil
 		}
-		names := make([]*jvm.Object, len(ents))
+		names := make([]*decaf.Object, len(ents))
 		for i, e := range ents {
 			if names[i], err = newBytes(t, []byte(e.Name())); err != nil {
-				return jvm.Value{}, err
+				return decaf.Value{}, err
 			}
 		}
 		arr, err := newArrayOf(t, "[[B", names)
-		return jvm.Ref(arr), err
+		return decaf.Ref(arr), err
 	})
-	reg(file, "getCanonImpl", "([B)[B", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(file, "getCanonImpl", "([B)[B", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		if a[1].IsNull() {
-			return jvm.Value{}, t.Throw("java/lang/NullPointerException", "")
+			return decaf.Value{}, t.Throw("java/lang/NullPointerException", "")
 		}
 		name := nameOf(a, 1)
 		if name == "." {
 			name = ""
 		}
 		o, err := newBytes(t, []byte("/"+name))
-		return jvm.Ref(o), err
+		return decaf.Ref(o), err
 	})
-	reg(file, "getLinkImpl", "([B)[B", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(file, "getLinkImpl", "([B)[B", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		return a[1], nil // Options.FS has no symbolic links Java code sees
 	})
-	change := func(fn func(w WritableFS, a []jvm.Value) error) jvm.NativeFunc {
-		return func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	change := func(fn func(w WritableFS, a []decaf.Value) error) decaf.NativeFunc {
+		return func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 			w := writable()
 			if w == nil {
-				return jvm.Bool(false), nil
+				return decaf.Bool(false), nil
 			}
 			for _, v := range a[1:] {
 				if v.IsNull() {
-					return jvm.Value{}, t.Throw("java/lang/NullPointerException", "")
+					return decaf.Value{}, t.Throw("java/lang/NullPointerException", "")
 				}
 			}
-			return jvm.Bool(fn(w, a) == nil), nil
+			return decaf.Bool(fn(w, a) == nil), nil
 		}
 	}
-	remove := change(func(w WritableFS, a []jvm.Value) error { return w.Remove(nameOf(a, 1)) })
+	remove := change(func(w WritableFS, a []decaf.Value) error { return w.Remove(nameOf(a, 1)) })
 	reg(file, "deleteFileImpl", "([B)Z", remove)
 	reg(file, "deleteDirImpl", "([B)Z", remove)
-	reg(file, "mkdirImpl", "([B)Z", change(func(w WritableFS, a []jvm.Value) error { return w.Mkdir(nameOf(a, 1), 0o777) }))
-	reg(file, "renameToImpl", "([B[B)Z", change(func(w WritableFS, a []jvm.Value) error {
+	reg(file, "mkdirImpl", "([B)Z", change(func(w WritableFS, a []decaf.Value) error { return w.Mkdir(nameOf(a, 1), 0o777) }))
+	reg(file, "renameToImpl", "([B[B)Z", change(func(w WritableFS, a []decaf.Value) error {
 		return w.Rename(nameOf(a, 1), nameOf(a, 2))
 	}))
-	reg(file, "newFileImpl", "([B)I", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(file, "newFileImpl", "([B)I", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		if a[1].IsNull() {
-			return jvm.Value{}, t.Throw("java/lang/NullPointerException", "")
+			return decaf.Value{}, t.Throw("java/lang/NullPointerException", "")
 		}
 		w := writable()
 		if w == nil {
-			return jvm.Int(-1), nil
+			return decaf.Int(-1), nil
 		}
 		f, err := w.OpenFile(nameOf(a, 1), os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o666)
 		if errors.Is(err, fs.ErrExist) {
-			return jvm.Int(1), nil
+			return decaf.Int(1), nil
 		}
 		if err != nil {
-			return jvm.Int(-1), nil
+			return decaf.Int(-1), nil
 		}
 		f.Close() //nolint:errcheck // nothing was written
-		return jvm.Int(0), nil
+		return decaf.Int(0), nil
 	})
-	unsupported := func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) { return jvm.Bool(false), nil }
+	unsupported := func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) { return decaf.Bool(false), nil }
 	reg(file, "setLastModifiedImpl", "([BJ)Z", unsupported)
 	reg(file, "setReadOnlyImpl", "([B)Z", unsupported)
 	reg(file, "setReadableImpl", "([BZZ)Z", unsupported)
 	reg(file, "setWritableImpl", "([BZZ)Z", unsupported)
 	reg(file, "setExecutableImpl", "([BZZ)Z", unsupported)
-	space := func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) { return jvm.Long(0), nil }
+	space := func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) { return decaf.Long(0), nil }
 	reg(file, "getTotalSpaceImpl", "([B)J", space)
 	reg(file, "getFreeSpaceImpl", "([B)J", space)
 	reg(file, "getUsableSpaceImpl", "([B)J", space)

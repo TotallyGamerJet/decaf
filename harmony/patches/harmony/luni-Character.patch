@@ -7,7 +7,7 @@ index 6a2ffc6..ddb00ea 100644
   *  limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: the Unicode properties and case
++ * Modified for decaf: the Unicode properties and case
 + * mappings come from natives with ICU4J 4.8.2's data, for every method,
 + * in place of ICU4J for code points and older tables for chars.
 + */

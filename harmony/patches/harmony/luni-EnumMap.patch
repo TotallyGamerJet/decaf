@@ -5,7 +5,7 @@
   * limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: a raw MapEntry made generic, with casts,, as javac 7 and later require.
++ * Modified for decaf: a raw MapEntry made generic, with casts,, as javac 7 and later require.
 + */
  
  package java.util;

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
 package harmony
 
 import (
 	"unicode/utf16"
 
-	"codeberg.org/totallygamerjet/media/jvm"
+	"github.com/TotallyGamerJet/decaf"
 )
 
 // A charRecord holds the properties of a code point, from ICU4J's data
@@ -62,19 +62,19 @@ func charProps(cp int32) *charRecord {
 
 // registerUnicode provides the natives of java.lang.Character and of
 // String's case mapping.
-func (l *library) registerUnicode(reg func(class, name, desc string, fn jvm.NativeFunc)) {
+func (l *library) registerUnicode(reg func(class, name, desc string, fn decaf.NativeFunc)) {
 	const char = "java/lang/Character"
 	// The Java side reads the property bits: see Character.props.
-	reg(char, "props", "(I)I", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
-		return jvm.Int(int32(charProps(a[0].Int()).props)), nil
+	reg(char, "props", "(I)I", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
+		return decaf.Int(int32(charProps(a[0].Int()).props)), nil
 	})
-	reg(char, "numeric", "(I)I", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
-		return jvm.Int(charProps(a[0].Int()).numeric), nil
+	reg(char, "numeric", "(I)I", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
+		return decaf.Int(charProps(a[0].Int()).numeric), nil
 	})
-	mapping := func(f func(*charRecord) int32) jvm.NativeFunc {
-		return func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	mapping := func(f func(*charRecord) int32) decaf.NativeFunc {
+		return func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 			cp := a[0].Int()
-			return jvm.Int(cp + f(charProps(cp))), nil
+			return decaf.Int(cp + f(charProps(cp))), nil
 		}
 	}
 	reg(char, "lower", "(I)I", mapping(func(r *charRecord) int32 { return r.low }))
@@ -83,30 +83,30 @@ func (l *library) registerUnicode(reg func(class, name, desc string, fn jvm.Nati
 
 	// String.caseMap(char[] value, int offset, int count, String language,
 	// boolean upper) returns the mapped chars, or null if none change.
-	reg("java/lang/String", "caseMap", "([CIILjava/lang/String;Z)[C", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg("java/lang/String", "caseMap", "([CIILjava/lang/String;Z)[C", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		arr := a[0].Ref()
 		if arr == nil {
-			return jvm.Value{}, t.Throw("java/lang/NullPointerException", "")
+			return decaf.Value{}, t.Throw("java/lang/NullPointerException", "")
 		}
 		chars := arr.Chars()
 		off, n := int(a[1].Int()), int(a[2].Int())
 		if off < 0 || n < 0 || off > len(chars) || n > len(chars)-off {
-			return jvm.Value{}, t.Throw("java/lang/StringIndexOutOfBoundsException", "")
+			return decaf.Value{}, t.Throw("java/lang/StringIndexOutOfBoundsException", "")
 		}
 		out := caseMap(chars[off:off+n], t.VM().GoString(a[3].Ref()), a[4].Bool())
 		if out == nil {
-			return jvm.Value{}, nil
+			return decaf.Value{}, nil
 		}
 		c, err := t.LoadClass("[C")
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		res, err := t.NewArray(c.Elem(), len(out))
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		copy(res.Chars(), out)
-		return jvm.Ref(res), nil
+		return decaf.Ref(res), nil
 	})
 }
 

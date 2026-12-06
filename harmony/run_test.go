@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
 package harmony_test
 
@@ -15,14 +15,14 @@ import (
 	"testing"
 	"time"
 
-	"codeberg.org/totallygamerjet/media/jvm"
-	"codeberg.org/totallygamerjet/media/jvm/harmony"
+	"github.com/TotallyGamerJet/decaf"
+	"github.com/TotallyGamerJet/decaf/harmony"
 )
 
 // newVM makes a VM on the Harmony class library with the natives
 // installed, the given class path and, as its file system, a new empty
 // directory.
-func newVM(t testing.TB, opts jvm.Options, classPath ...fs.FS) *jvm.VM {
+func newVM(t testing.TB, opts decaf.Options, classPath ...fs.FS) *decaf.VM {
 	t.Helper()
 	boot, err := harmony.BootClassPath()
 	if err != nil {
@@ -32,11 +32,11 @@ func newVM(t testing.TB, opts jvm.Options, classPath ...fs.FS) *jvm.VM {
 }
 
 // newVMOn is newVM with the given boot class path.
-func newVMOn(t testing.TB, boot []fs.FS, opts jvm.Options, classPath ...fs.FS) *jvm.VM {
+func newVMOn(t testing.TB, boot []fs.FS, opts decaf.Options, classPath ...fs.FS) *decaf.VM {
 	t.Helper()
 	opts.BootClassPath = boot
 	opts.ClassPath = append(opts.ClassPath, classPath...)
-	vm, err := jvm.NewVM(opts)
+	vm, err := decaf.NewVM(opts)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -61,8 +61,8 @@ func newVMOn(t testing.TB, boot []fs.FS, opts jvm.Options, classPath ...fs.FS) *
 }
 
 func exitCode(err error) (int, error) {
-	var exit *jvm.ExitError
-	var ex *jvm.Exception
+	var exit *decaf.ExitError
+	var ex *decaf.Exception
 	switch {
 	case err == nil:
 		return 0, nil
@@ -75,7 +75,7 @@ func exitCode(err error) (int, error) {
 }
 
 // TestPrograms runs the programs in testdata/src/lib, which exercise the
-// class library, and the jvm package's own test programs (../testdata) on
+// class library, and the decaf package's own test programs (../testdata) on
 // the Harmony class library, and compares their output and exit status
 // with what JDK 8 gave.
 func TestPrograms(t *testing.T) {
@@ -114,7 +114,7 @@ func TestWithoutICU(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	harmonyOnly := func(t testing.TB, opts jvm.Options, classPath ...fs.FS) *jvm.VM {
+	harmonyOnly := func(t testing.TB, opts decaf.Options, classPath ...fs.FS) *decaf.VM {
 		return newVMOn(t, boot[:1], opts, classPath...)
 	}
 	runProgram(t, harmonyOnly, "testdata/expected/lib.Intl", "testdata", "classes", "lib.Intl", nil)
@@ -122,7 +122,7 @@ func TestWithoutICU(t *testing.T) {
 
 // runProgram runs class from root/dir on a VM from newVM and compares its
 // output and exit status with base.out, base.err and base.exit.
-func runProgram(t *testing.T, newVM func(testing.TB, jvm.Options, ...fs.FS) *jvm.VM, base, root, dir, class string, args []string) {
+func runProgram(t *testing.T, newVM func(testing.TB, decaf.Options, ...fs.FS) *decaf.VM, base, root, dir, class string, args []string) {
 	read := func(ext string) string {
 		b, err := os.ReadFile(base + ext)
 		if err != nil {
@@ -135,7 +135,7 @@ func runProgram(t *testing.T, newVM func(testing.TB, jvm.Options, ...fs.FS) *jvm
 		t.Fatal(err)
 	}
 	var stdout, stderr bytes.Buffer
-	vm := newVM(t, jvm.Options{Stdout: &stdout, Stderr: &stderr}, os.DirFS(filepath.Join(root, dir)))
+	vm := newVM(t, decaf.Options{Stdout: &stdout, Stderr: &stderr}, os.DirFS(filepath.Join(root, dir)))
 	timeout := 2 * time.Minute
 	if d, err := time.ParseDuration(os.Getenv("JVM_PROGRAM_TIMEOUT")); err == nil {
 		timeout = d
@@ -189,9 +189,9 @@ func TestDefaults(t *testing.T) {
 		{map[string]string{"user.timezone": "America/New_York", "user.language": "fr", "user.country": "CA"}, "America/New_York", "fr_CA", -5 * 3600 * 1000},
 		{map[string]string{"user.timezone": "GMT+05:30"}, "GMT+05:30", "en_US", 5*3600*1000 + 1800*1000},
 	} {
-		vm := newVM(t, jvm.Options{Properties: tc.props})
+		vm := newVM(t, decaf.Options{Properties: tc.props})
 		ctx := context.Background()
-		call := func(class, name, desc string, args ...jvm.Value) jvm.Value {
+		call := func(class, name, desc string, args ...decaf.Value) decaf.Value {
 			t.Helper()
 			c, err := vm.LoadClass(ctx, class)
 			if err != nil {
@@ -203,7 +203,7 @@ func TestDefaults(t *testing.T) {
 			}
 			return v
 		}
-		virtual := func(o *jvm.Object, name, desc string, args ...jvm.Value) jvm.Value {
+		virtual := func(o *decaf.Object, name, desc string, args ...decaf.Value) decaf.Value {
 			t.Helper()
 			v, err := vm.CallVirtual(ctx, o, name, desc, args...)
 			if err != nil {
@@ -216,7 +216,7 @@ func TestDefaults(t *testing.T) {
 			t.Errorf("%v: zone %q, want %q", tc.props, got, tc.zone)
 		}
 		// 2026-01-15T12:00:00Z
-		if got := virtual(tz, "getOffset", "(J)I", jvm.Long(1768478400000)).Int(); got != tc.offsetInJanuary {
+		if got := virtual(tz, "getOffset", "(J)I", decaf.Long(1768478400000)).Int(); got != tc.offsetInJanuary {
 			t.Errorf("%v: offset %d, want %d", tc.props, got, tc.offsetInJanuary)
 		}
 		loc := call("java.util.Locale", "getDefault", "()Ljava/util/Locale;").Ref()

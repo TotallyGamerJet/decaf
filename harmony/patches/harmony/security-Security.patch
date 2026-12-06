@@ -7,7 +7,7 @@ index 454d036..216229e 100644
   *  limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: the default providers are those the
++ * Modified for decaf: the default providers are those the
 + * library has, with the Go message digests in place of BouncyCastle.
 + */
  

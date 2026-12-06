@@ -1,10 +1,12 @@
-# jvm implementation plan
+# decaf implementation plan
 
 A general-purpose, embeddable Java Virtual Machine in pure Go, following the
 Java SE 6 edition of the Java Virtual Machine Specification (JVMS) and
 reading class files of versions 45.3 through 50.0. The package imports only
 the Go standard library, uses no cgo or `unsafe`, and has no knowledge of
-Blu-ray, DVD or any media package. A future `bdj` package will build on it.
+Blu-ray, DVD or any media format. It began as package `decaf` of
+codeberg.org/totallygamerjet/media, and a future BD-J (`bdj`) package
+there will build on it.
 
 This file is the working plan: the design, the phases and their status, and
 the coverage matrix. Keep it current when a phase lands.
@@ -15,16 +17,16 @@ the coverage matrix. Keep it current when a phase lands.
   changes: StackMapTable and the type-checking verifier). Where later
   editions clarified behavior without changing it (method selection and
   overriding, §5.4.5/§5.4.6 of SE 8), the clarified rule is used and noted.
-- The VM is package `jvm`, with no imports from this repository. The one
-  subpackage, `jvm/harmony`, is the class library (phase 10); it uses only
-  `jvm`'s exported API, and `jvm` does not import it. Both use only the
+- The VM is package `decaf`, the module's root. The one subpackage,
+  `harmony`, is the class library (phase 10); it uses only `decaf`'s
+  exported API, and `decaf` does not import it. Both use only the
   standard library.
 - Apache-2.0, SPDX headers as in the rest of the repository
-  (`SPDX-FileCopyrightText: 2026 The Media Authors`).
+  (`SPDX-FileCopyrightText: 2026 The Decaf Authors`).
 - Errors are values. Java exceptions travel as Java objects inside the
   interpreter and reach Go as `*Exception`; Go panics are never the Java
   exception mechanism. Malformed input never panics.
-- `go test ./jvm/...` needs no JDK, network, discs or external programs.
+- `go test ./...` needs no JDK, network, discs or external programs.
   OpenJDK and javap are optional oracles enabled by environment variables.
 
 ## Design
@@ -93,7 +95,7 @@ accepting newer files.
   Java, and `defineClass` natives define classes in them. `fs.FS` is the
   extension point for class bytes; no separate interface is needed.
 - Java code sees a Go loader (application or `NewLoader`) as an instance
-  of `jvm.GoClassLoader`, a final subclass of `java.lang.ClassLoader` that
+  of `decaf.GoClassLoader`, a final subclass of `java.lang.ClassLoader` that
   the VM writes as a class file and defines with the bootstrap loader the
   first time Java asks (`Class.getClassLoader`,
   `ClassLoader.getSystemClassLoader`). Its `loadClass(String, boolean)` is
@@ -251,7 +253,7 @@ tests use a minimal library under `testdata/rt` (Object, String, Class,
 System, Throwable and the exceptions the VM throws, Thread, a PrintStream
 backed by a native). The evaluation of the candidates is in `CLASSLIB.md`;
 the maintainer chose Apache Harmony's classlib (java6 branch, commit
-724deb0), with ICU4J 4.8.2, as package `jvm/harmony`:
+724deb0), with ICU4J 4.8.2, as package `harmony`:
 
 - `harmony/gen.sh` fetches the pinned sources, applies `patches/`, adds
   the kernel classes of `harmony/java` (Object, Class, Thread,
@@ -265,13 +267,13 @@ the maintainer chose Apache Harmony's classlib (java6 branch, commit
   `Unsafe`-style field access and CAS, `java.lang.ref` over `weak.Pointer`
   and `runtime.AddCleanup`, thread states and parking, Proxy, resources
   through jvm: URLs, system properties, `String.hashCode`) are in package
-  `jvm` (kernel.go, reflect.go, atomics.go, annotations.go), registered
+  `decaf` (kernel.go, reflect.go, atomics.go, annotations.go), registered
   under Harmony's names. Shutdown hooks run through Harmony's
   `java.lang.Shutdown` after the non-daemon threads end.
 - The library's natives (file system over `Options.FS`, simulated native
   memory, zip, fdlibm Math/StrictMath, number conversion, ObjectAccessor
   for serialization, digests, no-network and no-process stubs) are in
-  `jvm/harmony`.
+  `harmony`.
 - java.lang and java.util do not use ICU4J (the maintainer's choice: Go
   natives there, ICU only behind java.text). Character's properties and
   String's case mapping (SpecialCasing included: final sigma, Turkish,
@@ -294,16 +296,16 @@ the maintainer chose Apache Harmony's classlib (java6 branch, commit
 ### Public API
 
 ```go
-vm, err := jvm.NewVM(jvm.Options{BootClassPath: ..., ClassPath: ..., Stdout: os.Stdout})
+vm, err := decaf.NewVM(decaf.Options{BootClassPath: ..., ClassPath: ..., Stdout: os.Stdout})
 defer vm.Close()
 err = vm.Run(ctx, "HelloWorld", args)               // main + wait for non-daemon threads
 c, err := vm.LoadClass(ctx, "pkg/Name")              // application loader
-v, err := vm.CallStatic(ctx, c, "name", "(I)I", jvm.Int(1))
+v, err := vm.CallStatic(ctx, c, "name", "(I)I", decaf.Int(1))
 obj, err := vm.NewObject(ctx, c, "()V")
 v, err = vm.CallVirtual(ctx, obj, "m", "()V")
 vm.RegisterNative("pkg/Name", "m", "(I)I", fn)
-jar, err := jvm.OpenJAR(r, size, jvm.JARLimits{})
-classPath, jar, err := jvm.JARClassPath(fsys, "app.jar", jvm.JARLimits{})
+jar, err := decaf.OpenJAR(r, size, decaf.JARLimits{})
+classPath, jar, err := decaf.JARClassPath(fsys, "app.jar", decaf.JARLimits{})
 ```
 
 ## Phases and status
@@ -319,7 +321,7 @@ classPath, jar, err := jvm.JARClassPath(fsys, "app.jar", jvm.JARLimits{})
 | 7 | Natives | implemented and tested (registry, reentrancy, UnsatisfiedLinkError, Go errors) |
 | 8 | Threads and monitors | done |
 | 9 | JAR loading | done |
-| 10 | Class library: Apache Harmony subset with Go natives (`jvm/harmony`) | done: runs the test programs identically to JDK 8; ICU4J only behind java.text |
+| 10 | Class library: Apache Harmony subset with Go natives (`harmony`) | done: runs the test programs identically to JDK 8; ICU4J only behind java.text |
 | 11 | Conformance review, benchmarks, portability | pending |
 
 ## Coverage matrix

@@ -7,7 +7,7 @@ index 0035b3a..9c20e0e 100644
   *  limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: park called parkFor for a deadline
++ * Modified for decaf: park called parkFor for a deadline
 + * and parkUntil for a relative time, the wrong way round.
 + */
  

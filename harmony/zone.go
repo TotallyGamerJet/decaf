@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
 package harmony
 
@@ -8,7 +8,7 @@ import (
 	"time"
 	_ "time/tzdata" // zone rules where the host has none (js/wasm, Windows)
 
-	"codeberg.org/totallygamerjet/media/jvm"
+	"github.com/TotallyGamerJet/decaf"
 )
 
 // zones caches the time zones Java code has looked up in one VM.
@@ -169,73 +169,73 @@ func sameRules(x, y *time.Location) bool {
 // registerZones provides the natives of ZoneInfo, the TimeZone of zones
 // from the tz database. Each takes the zone's ID; times are milliseconds
 // since the epoch and offsets milliseconds.
-func (l *library) registerZones(reg func(class, name, desc string, fn jvm.NativeFunc)) {
+func (l *library) registerZones(reg func(class, name, desc string, fn decaf.NativeFunc)) {
 	const zi = "org/apache/harmony/luni/internal/util/ZoneInfo"
-	at := func(t *jvm.Thread, a []jvm.Value) (time.Time, bool) {
+	at := func(t *decaf.Thread, a []decaf.Value) (time.Time, bool) {
 		loc := l.zones.location(t.VM().GoString(a[0].Ref()))
 		if loc == nil {
 			return time.Time{}, false
 		}
 		return time.UnixMilli(a[1].Long()).In(loc), true
 	}
-	reg(zi, "ids", "()[Ljava/lang/String;", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(zi, "ids", "()[Ljava/lang/String;", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		return newStrings(t, zoneIDs[:])
 	})
-	reg(zi, "known", "(Ljava/lang/String;)Z", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
-		return jvm.Bool(l.zones.location(t.VM().GoString(a[0].Ref())) != nil), nil
+	reg(zi, "known", "(Ljava/lang/String;)Z", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
+		return decaf.Bool(l.zones.location(t.VM().GoString(a[0].Ref())) != nil), nil
 	})
-	reg(zi, "offset", "(Ljava/lang/String;J)I", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(zi, "offset", "(Ljava/lang/String;J)I", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		u, ok := at(t, a)
 		if !ok {
-			return jvm.Int(0), nil
+			return decaf.Int(0), nil
 		}
 		_, off := u.Zone()
-		return jvm.Int(int32(off * 1000)), nil
+		return decaf.Int(int32(off * 1000)), nil
 	})
-	reg(zi, "rawOffset", "(Ljava/lang/String;J)I", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(zi, "rawOffset", "(Ljava/lang/String;J)I", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		u, ok := at(t, a)
 		if !ok {
-			return jvm.Int(0), nil
+			return decaf.Int(0), nil
 		}
-		return jvm.Int(int32(standardOffset(u) * 1000)), nil
+		return decaf.Int(int32(standardOffset(u) * 1000)), nil
 	})
-	reg(zi, "daylight", "(Ljava/lang/String;J)Z", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(zi, "daylight", "(Ljava/lang/String;J)Z", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		u, ok := at(t, a)
-		return jvm.Bool(ok && u.IsDST()), nil
+		return decaf.Bool(ok && u.IsDST()), nil
 	})
-	reg(zi, "savings", "(Ljava/lang/String;J)I", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(zi, "savings", "(Ljava/lang/String;J)I", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		u, ok := at(t, a)
 		if !ok {
-			return jvm.Int(0), nil
+			return decaf.Int(0), nil
 		}
-		return jvm.Int(int32(dstSavings(u) * 1000)), nil
+		return decaf.Int(int32(dstSavings(u) * 1000)), nil
 	})
 	// sameRules(a, b): whether two zones have had the same offsets.
-	reg(zi, "sameRules", "(Ljava/lang/String;Ljava/lang/String;)Z", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(zi, "sameRules", "(Ljava/lang/String;Ljava/lang/String;)Z", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		vm := t.VM()
 		x := l.zones.location(vm.GoString(a[0].Ref()))
 		y := l.zones.location(vm.GoString(a[1].Ref()))
-		return jvm.Bool(x != nil && y != nil && sameRules(x, y)), nil
+		return decaf.Bool(x != nil && y != nil && sameRules(x, y)), nil
 	})
 	// names(id): the English short and long names of standard and
 	// daylight time, null for those there are none of; null if none.
-	reg(zi, "names", "(Ljava/lang/String;)[Ljava/lang/String;", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(zi, "names", "(Ljava/lang/String;)[Ljava/lang/String;", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		names, ok := zoneNames[t.VM().GoString(a[0].Ref())]
 		if !ok {
-			return jvm.Value{}, nil
+			return decaf.Value{}, nil
 		}
-		objs := make([]*jvm.Object, len(names))
+		objs := make([]*decaf.Object, len(names))
 		for i, n := range names {
 			if n == "" {
 				continue
 			}
 			o, err := t.NewString(n)
 			if err != nil {
-				return jvm.Value{}, err
+				return decaf.Value{}, err
 			}
 			objs[i] = o
 		}
 		arr, err := newArrayOf(t, "[Ljava/lang/String;", objs)
-		return jvm.Ref(arr), err
+		return decaf.Ref(arr), err
 	})
 }

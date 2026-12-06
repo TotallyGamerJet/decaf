@@ -7,7 +7,7 @@ index e18db71..b745ca4 100644
   *  limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: hashCode is a native method with no
++ * Modified for decaf: hashCode is a native method with no
 + * cache, which threads would race to write; case mapping is native, with
 + * ICU4J 4.8.2's data, in place of ICU4J.
 + */

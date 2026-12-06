@@ -5,7 +5,7 @@
   *  limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: remove waits until a reference is
++ * Modified for decaf: remove waits until a reference is
 + * enqueued or the timeout passes, rather than returning null after any
 + * wake-up.
 + */

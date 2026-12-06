@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
-# SPDX-FileCopyrightText: 2026 The Media Authors
+# SPDX-FileCopyrightText: 2026 The Decaf Authors
 
 # Regenerates harmony.jar and icu4j.jar, the class library this package
 # embeds, and tables.go, the data of the natives that stand in for ICU4J

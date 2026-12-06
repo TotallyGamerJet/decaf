@@ -7,7 +7,7 @@ index ef1e800..74bfe12 100644
   *  limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: NumberFormatException messages as in
++ * Modified for decaf: NumberFormatException messages as in
 + * later Java versions.
 + */
  
@@ -119,7 +119,7 @@ index 2746424..1588746 100644
   *  limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: NumberFormatException messages as in
++ * Modified for decaf: NumberFormatException messages as in
 + * later Java versions.
 + */
  

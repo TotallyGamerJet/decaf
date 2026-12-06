@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
-package jvm
+package decaf
 
 import (
 	"archive/zip"
@@ -73,22 +73,22 @@ type JAR struct {
 func OpenJAR(r io.ReaderAt, size int64, limits JARLimits) (*JAR, error) {
 	limits = limits.withDefaults()
 	if size > limits.MaxArchiveSize {
-		return nil, fmt.Errorf("jvm: JAR of %d bytes is larger than %d", size, limits.MaxArchiveSize)
+		return nil, fmt.Errorf("decaf: JAR of %d bytes is larger than %d", size, limits.MaxArchiveSize)
 	}
 	zr, err := zip.NewReader(r, size)
 	if err != nil && !errors.Is(err, zip.ErrInsecurePath) {
 		// An insecure name, such as one with "..", cannot be opened
 		// through fs.FS, so the rest of the archive is still usable.
-		return nil, fmt.Errorf("jvm: JAR: %w", err)
+		return nil, fmt.Errorf("decaf: JAR: %w", err)
 	}
 	if len(zr.File) > limits.MaxEntries {
-		return nil, fmt.Errorf("jvm: JAR has %d entries, more than %d", len(zr.File), limits.MaxEntries)
+		return nil, fmt.Errorf("decaf: JAR has %d entries, more than %d", len(zr.File), limits.MaxEntries)
 	}
 	var total uint64
 	for _, f := range zr.File {
 		total += f.UncompressedSize64
 		if total > uint64(limits.MaxTotalSize) {
-			return nil, fmt.Errorf("jvm: JAR entries total more than %d bytes", limits.MaxTotalSize)
+			return nil, fmt.Errorf("decaf: JAR entries total more than %d bytes", limits.MaxTotalSize)
 		}
 	}
 	j := &JAR{zr: zr, limits: limits, manifest: &Manifest{}}
@@ -96,7 +96,7 @@ func OpenJAR(r io.ReaderAt, size int64, limits JARLimits) (*JAR, error) {
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 	case err != nil:
-		return nil, fmt.Errorf("jvm: JAR manifest: %w", err)
+		return nil, fmt.Errorf("decaf: JAR manifest: %w", err)
 	default:
 		if j.manifest, err = ParseManifest(data); err != nil {
 			return nil, err
@@ -118,7 +118,7 @@ func ReadJAR(fsys fs.FS, name string, limits JARLimits) (*JAR, error) {
 		return nil, err
 	}
 	if int64(len(data)) > limits.MaxArchiveSize {
-		return nil, fmt.Errorf("jvm: JAR %s is larger than %d bytes", name, limits.MaxArchiveSize)
+		return nil, fmt.Errorf("decaf: JAR %s is larger than %d bytes", name, limits.MaxArchiveSize)
 	}
 	j, err := OpenJAR(bytes.NewReader(data), int64(len(data)), limits)
 	if err != nil {
@@ -142,7 +142,7 @@ func (j *JAR) Open(name string) (fs.File, error) {
 	if !info.IsDir() && info.Size() > j.limits.MaxEntrySize {
 		f.Close() //nolint:errcheck // read only
 		return nil, &fs.PathError{Op: "open", Path: name,
-			Err: fmt.Errorf("jvm: JAR entry of %d bytes is larger than %d", info.Size(), j.limits.MaxEntrySize)}
+			Err: fmt.Errorf("decaf: JAR entry of %d bytes is larger than %d", info.Size(), j.limits.MaxEntrySize)}
 	}
 	return f, nil
 }
@@ -199,7 +199,7 @@ func JARClassPath(fsys fs.FS, name string, limits JARLimits) ([]fs.FS, *JAR, err
 				continue
 			}
 			if archives++; archives > limits.MaxArchives {
-				return fmt.Errorf("jvm: Class-Path names more than %d archives", limits.MaxArchives)
+				return fmt.Errorf("decaf: Class-Path names more than %d archives", limits.MaxArchives)
 			}
 			next, err := ReadJAR(fsys, target, limits)
 			if err != nil {
@@ -275,7 +275,7 @@ func ParseManifest(data []byte) (*Manifest, error) {
 		if !main {
 			entry := section.Get("Name")
 			if entry == "" {
-				return errors.New("jvm: manifest section without a Name attribute")
+				return errors.New("decaf: manifest section without a Name attribute")
 			}
 			if m.Sections == nil {
 				m.Sections = map[string]Attributes{}
@@ -298,13 +298,13 @@ func ParseManifest(data []byte) (*Manifest, error) {
 			}
 		case line[0] == ' ':
 			if name == "" {
-				return nil, fmt.Errorf("jvm: manifest line %d: continuation without an attribute", n)
+				return nil, fmt.Errorf("decaf: manifest line %d: continuation without an attribute", n)
 			}
 			section[name] += line[1:]
 		default:
 			k, v, ok := strings.Cut(line, ": ")
 			if !ok || !validAttributeName(k) {
-				return nil, fmt.Errorf("jvm: manifest line %d: invalid header %q", n, line)
+				return nil, fmt.Errorf("decaf: manifest line %d: invalid header %q", n, line)
 			}
 			// A repeated attribute, in any case, keeps the last value.
 			for old := range section {

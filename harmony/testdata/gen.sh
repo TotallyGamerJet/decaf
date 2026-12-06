@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
-# SPDX-FileCopyrightText: 2026 The Media Authors
+# SPDX-FileCopyrightText: 2026 The Decaf Authors
 
 # gen.sh rebuilds the fixtures in this directory with JDK 8, in the
 # eclipse-temurin image pinned below, or with the JDK named by JDK8:

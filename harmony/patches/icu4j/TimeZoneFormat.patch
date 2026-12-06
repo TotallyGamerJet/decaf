@@ -7,7 +7,7 @@
 + */
 +
 +/*
-+ * Modified for the media jvm package: formatOffsetRFC822 leaves out the
++ * Modified for decaf: formatOffsetRFC822 leaves out the
 + * seconds of an offset, as java.text.SimpleDateFormat's Z does.
   */
  package com.ibm.icu.text;

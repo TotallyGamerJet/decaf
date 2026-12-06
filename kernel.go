@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
-package jvm
+package decaf
 
 import (
 	"fmt"
@@ -16,7 +16,7 @@ import (
 
 // The natives of the kernel classes: the classes a class library leaves
 // to the VM (Object, Class, Thread, ClassLoader, reflection, references),
-// in the form the jvm/harmony package's kernel gives them, plus the
+// in the form the harmony package's kernel gives them, plus the
 // natives of org.apache.harmony.kernel.vm, its interface to the VM. They
 // need the VM's internals (the Java stack, class layouts, loaders), which
 // is why they are here rather than in the library's package.
@@ -673,8 +673,8 @@ func (vm *VM) propertyList() []string {
 		arch = runtime.GOARCH
 	}
 	props := map[string]string{
-		"java.vm.name":    "media jvm",
-		"java.vm.vendor":  "The Media Authors",
+		"java.vm.name":    "decaf",
+		"java.vm.vendor":  "The Decaf Authors",
 		"java.vm.version": "1.0",
 		"java.vm.info":    "interpreted mode",
 		"os.name":         osName,

@@ -7,7 +7,7 @@ index d7fab16..1143a7e 100644
   *  limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: with a ZoneInfo, whose offsets
++ * Modified for decaf: with a ZoneInfo, whose offsets
 + * change over time, fields are computed from the offsets at the time,
 + * without the cache, and times from the zone's local times.
 + */

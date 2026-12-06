@@ -7,7 +7,7 @@ index d579f8e..9aa0ea9 100644
   *  limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: codes are normalized as the JDK does,
++ * Modified for decaf: codes are normalized as the JDK does,
 + * and the display names (in English), ISO codes and available locales come
 + * from natives with ICU4J 4.8.2's data, in place of ICU4J.
 + */

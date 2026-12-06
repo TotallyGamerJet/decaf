@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
-package jvm_test
+package decaf_test
 
 import (
 	"context"
@@ -10,14 +10,14 @@ import (
 	"log"
 	"os"
 
-	"codeberg.org/totallygamerjet/media/jvm"
+	"github.com/TotallyGamerJet/decaf"
 )
 
 // The examples run on the minimal class library the tests use. A real
 // program would put a Java class library on the boot class path instead.
 func classLibrary() []fs.FS { return []fs.FS{os.DirFS("testdata/classes-rt")} }
 
-func closeVM(vm *jvm.VM) {
+func closeVM(vm *decaf.VM) {
 	if err := vm.Close(); err != nil {
 		log.Fatal(err)
 	}
@@ -26,7 +26,7 @@ func closeVM(vm *jvm.VM) {
 // Run a Java program's main method, with its output going to the
 // program's standard output.
 func ExampleVM_Run() {
-	vm, err := jvm.NewVM(jvm.Options{
+	vm, err := decaf.NewVM(decaf.Options{
 		BootClassPath: classLibrary(),
 		ClassPath:     []fs.FS{os.DirFS("testdata/classes")},
 		Stdout:        os.Stdout,
@@ -48,7 +48,7 @@ func ExampleVM_Run() {
 
 // Make a Java object and call its methods from Go.
 func ExampleVM_CallVirtual() {
-	vm, err := jvm.NewVM(jvm.Options{BootClassPath: classLibrary()})
+	vm, err := decaf.NewVM(decaf.Options{BootClassPath: classLibrary()})
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -66,10 +66,10 @@ func ExampleVM_CallVirtual() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	if _, err := vm.CallVirtual(ctx, sb, "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;", jvm.Ref(s)); err != nil {
+	if _, err := vm.CallVirtual(ctx, sb, "append", "(Ljava/lang/String;)Ljava/lang/StringBuilder;", decaf.Ref(s)); err != nil {
 		log.Fatal(err)
 	}
-	if _, err := vm.CallVirtual(ctx, sb, "append", "(I)Ljava/lang/StringBuilder;", jvm.Int(42)); err != nil {
+	if _, err := vm.CallVirtual(ctx, sb, "append", "(I)Ljava/lang/StringBuilder;", decaf.Int(42)); err != nil {
 		log.Fatal(err)
 	}
 	v, err := vm.CallVirtual(ctx, sb, "toString", "()Ljava/lang/String;")
@@ -78,8 +78,8 @@ func ExampleVM_CallVirtual() {
 	}
 	fmt.Println(vm.GoString(v.Ref()))
 
-	// Java exceptions come back as *jvm.Exception.
-	_, err = vm.CallVirtual(ctx, sb, "charAt", "(I)C", jvm.Int(100))
+	// Java exceptions come back as *decaf.Exception.
+	_, err = vm.CallVirtual(ctx, sb, "charAt", "(I)C", decaf.Int(100))
 	fmt.Println(err)
 	// Output:
 	// answer: 42
@@ -89,15 +89,15 @@ func ExampleVM_CallVirtual() {
 // Implement a Java native method in Go. The test class library declares
 // Double.toString native and leaves it to the embedder.
 func ExampleVM_RegisterNative() {
-	vm, err := jvm.NewVM(jvm.Options{BootClassPath: classLibrary()})
+	vm, err := decaf.NewVM(decaf.Options{BootClassPath: classLibrary()})
 	if err != nil {
 		log.Fatal(err)
 	}
 	defer closeVM(vm)
 	err = vm.RegisterNative("java/lang/Double", "toString", "(D)Ljava/lang/String;",
-		func(t *jvm.Thread, args []jvm.Value) (jvm.Value, error) {
+		func(t *decaf.Thread, args []decaf.Value) (decaf.Value, error) {
 			s, err := t.NewString(fmt.Sprintf("%.2f", args[0].Double()))
-			return jvm.Ref(s), err
+			return decaf.Ref(s), err
 		})
 	if err != nil {
 		log.Fatal(err)
@@ -107,7 +107,7 @@ func ExampleVM_RegisterNative() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	v, err := vm.CallStatic(ctx, c, "valueOf", "(D)Ljava/lang/String;", jvm.Double(3.14159))
+	v, err := vm.CallStatic(ctx, c, "valueOf", "(D)Ljava/lang/String;", decaf.Double(3.14159))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -119,11 +119,11 @@ func ExampleVM_RegisterNative() {
 // is the JAR and what its manifest's Class-Path names, and the manifest
 // names the main class.
 func ExampleJARClassPath() {
-	classPath, jar, err := jvm.JARClassPath(os.DirFS("testdata/jars"), "app.jar", jvm.JARLimits{})
+	classPath, jar, err := decaf.JARClassPath(os.DirFS("testdata/jars"), "app.jar", decaf.JARLimits{})
 	if err != nil {
 		log.Fatal(err)
 	}
-	vm, err := jvm.NewVM(jvm.Options{
+	vm, err := decaf.NewVM(decaf.Options{
 		BootClassPath: classLibrary(),
 		ClassPath:     classPath,
 		Stdout:        os.Stdout,

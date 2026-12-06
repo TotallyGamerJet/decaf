@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
-// Package harmony is a Java SE 6 class library for the jvm package: a
+// Package harmony is a Java SE 6 class library for the decaf package: a
 // subset of the Apache Harmony class library (the java6 branch) with ICU4J
 // 4.8.2, compiled to Java 6 class files and embedded, and the natives its
 // classes need, written in Go.
@@ -11,7 +11,7 @@
 //
 //	boot, err := harmony.BootClassPath()
 //	...
-//	vm, err := jvm.NewVM(jvm.Options{BootClassPath: boot, ClassPath: app, Stdout: os.Stdout})
+//	vm, err := decaf.NewVM(decaf.Options{BootClassPath: boot, ClassPath: app, Stdout: os.Stdout})
 //	...
 //	err = harmony.Install(vm, harmony.Options{FS: harmony.RootFS(root)})
 //	...
@@ -32,7 +32,7 @@
 //   - Processes cannot be started, and the environment is empty.
 //   - The default time zone is GMT and the default locale en_US, unless
 //     the user.timezone, user.language and user.country properties of
-//     jvm.Options.Properties say otherwise.
+//     decaf.Options.Properties say otherwise.
 //   - Direct buffers and memory-mapped files live in a simulated native
 //     memory of at most [Options.MaxNativeMemory] bytes; a mapping is a
 //     copy of the file, written back when it is forced or unmapped.

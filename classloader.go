@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
-package jvm
+package decaf
 
 import (
 	"encoding/binary"
@@ -17,11 +17,11 @@ import (
 // The bootstrap loader is null to Java code, as in the JDK.
 
 // goLoaderName is the class of the objects of loaders made in Go.
-const goLoaderName = "jvm/GoClassLoader"
+const goLoaderName = "decaf/GoClassLoader"
 
 // goLoaderClassFile returns the class file of goLoaderName:
 //
-//	public final class jvm.GoClassLoader extends java.lang.ClassLoader {
+//	public final class decaf.GoClassLoader extends java.lang.ClassLoader {
 //		protected native Class loadClass(String name, boolean resolve);
 //		protected native URL findResource(String name);
 //		protected native Enumeration findResources(String name);
@@ -53,12 +53,12 @@ func goLoaderClassFile() []byte {
 	native := uint16(AccProtected | AccNative)
 	for _, v := range []uint16{
 		uint16(AccPublic | AccFinal | AccSuper), 2, 4,
-		0,                   // interfaces
-		0,                   // fields
-		3,                   // methods
-		native, 5, 6, 0,     // loadClass
-		native, 7, 8, 0,     // findResource
-		native, 9, 10, 0,    // findResources
+		0,               // interfaces
+		0,               // fields
+		3,               // methods
+		native, 5, 6, 0, // loadClass
+		native, 7, 8, 0, // findResource
+		native, 9, 10, 0, // findResources
 		0, // attributes
 	} {
 		b = binary.BigEndian.AppendUint16(b, v)

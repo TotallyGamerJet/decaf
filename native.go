@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
-package jvm
+package decaf
 
 import (
 	"errors"
@@ -32,13 +32,13 @@ func nativeKey(class, name, desc string) string { return class + "." + name + de
 // keep it, so register natives before running code that calls them.
 func (vm *VM) RegisterNative(class, name, desc string, fn NativeFunc) error {
 	if _, err := ParseMethodDescriptor(desc); err != nil {
-		return fmt.Errorf("jvm: RegisterNative %s.%s: %w", class, name, err)
+		return fmt.Errorf("decaf: RegisterNative %s.%s: %w", class, name, err)
 	}
 	if !validBinaryName(class) || !validMethodName(name) {
-		return fmt.Errorf("jvm: RegisterNative: invalid name %s.%s", class, name)
+		return fmt.Errorf("decaf: RegisterNative: invalid name %s.%s", class, name)
 	}
 	if fn == nil {
-		return errors.New("jvm: RegisterNative: nil function")
+		return errors.New("decaf: RegisterNative: nil function")
 	}
 	vm.nativeMu.Lock()
 	defer vm.nativeMu.Unlock()

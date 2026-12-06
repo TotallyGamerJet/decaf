@@ -5,7 +5,7 @@
   *  limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: loadFromXML and storeToXML removed,
++ * Modified for decaf: loadFromXML and storeToXML removed,
 + * so that the class does not depend on an XML parser (as in CDC).
 + */
  

@@ -5,7 +5,7 @@
   * limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: getLoggingMXBean throws
++ * Modified for decaf: getLoggingMXBean throws
 + * UnsupportedOperationException, as its documentation says, instead of
 + * looking the bean up through JMX, which the library does not include.
 + */

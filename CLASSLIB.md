@@ -2,7 +2,7 @@
 
 The VM runs whatever bootstrap classes the embedder supplies; the tests use
 the minimal `testdata/rt`. A usable library, and later the BD-J stack
-(`bdj` → `jvm`), needs a real one. This note compares the candidates. The choice,
+(`bdj` → `decaf`), needs a real one. This note compares the candidates. The choice,
 which had licensing consequences for this Apache-2.0 repository, was the
 maintainer's; it is recorded under Decision.
 
@@ -50,7 +50,7 @@ org.bluray) written separately; those are not in any of the four.
 
 The maintainer chose the Apache Harmony subset (December 2026), with
 ICU4J 4.8.2 (ICU license) for java.text, and Go natives instead of ICU in
-java.lang and java.util. It is package `jvm/harmony`; see PLAN.md, Class
+java.lang and java.util. It is package `harmony`; see PLAN.md, Class
 library, for what is done and what is left.
 
 ## Recommendation (before the decision)

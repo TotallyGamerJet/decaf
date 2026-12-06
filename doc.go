@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
-// Package jvm is a Java Virtual Machine written in Go.
+// Package decaf is a Java Virtual Machine written in Go.
 //
 // It follows the Java SE 6 edition of The Java Virtual Machine Specification
 // and reads class files of versions 45.3 (Java 1.1) through 50.0 (Java 6).
@@ -13,7 +13,7 @@
 // A [VM] is made with [NewVM] from [Options]: the boot class path, which
 // must hold a Java class library (java/lang/Object and the classes the VM
 // needs), the application class path, the standard streams and [Limits].
-// Package [codeberg.org/totallygamerjet/media/jvm/harmony] is such a
+// Package [github.com/TotallyGamerJet/decaf/harmony] is such a
 // library, with its natives.
 // Class paths are [io/fs.FS] values, so classes can come from a directory,
 // an embedded file system or memory. VMs are independent of each other: each
@@ -103,4 +103,4 @@
 // testdata/expected, which the tests compare the VM's output with. The JARs
 // in testdata/jars are built from those class files by the tests themselves
 // ("go test -run TestJARFixtures -update").
-package jvm
+package decaf

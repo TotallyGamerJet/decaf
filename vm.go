@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
-package jvm
+package decaf
 
 import (
 	"context"
@@ -153,16 +153,16 @@ type VM struct {
 // implements from the boot class path, and fails if they are missing.
 func NewVM(opts Options) (*VM, error) {
 	vm := &VM{
-		limits:   opts.Limits.withDefaults(),
-		props:    opts.Properties,
-		stdin:    opts.Stdin,
-		stdout:   opts.Stdout,
-		stderr:   opts.Stderr,
-		start:    time.Now(),
-		prims:    map[byte]*Class{},
-		natives:  map[string]NativeFunc{},
-		interned: map[string]*Object{},
-		groups:   map[*threadGroup]bool{},
+		limits:    opts.Limits.withDefaults(),
+		props:     opts.Properties,
+		stdin:     opts.Stdin,
+		stdout:    opts.Stdout,
+		stderr:    opts.Stderr,
+		start:     time.Now(),
+		prims:     map[byte]*Class{},
+		natives:   map[string]NativeFunc{},
+		interned:  map[string]*Object{},
+		groups:    map[*threadGroup]bool{},
 		loaderIDs: map[int64]weak.Pointer[Loader]{},
 	}
 	if vm.stdin == nil {
@@ -318,7 +318,7 @@ func (vm *VM) Run(ctx context.Context, mainClass string, args []string) error {
 		}
 		m := c.DeclaredMethod("main", "([Ljava/lang/String;)V")
 		if m == nil || !m.IsStatic() || !m.flags.Has(AccPublic) {
-			return fmt.Errorf("jvm: %s has no public static void main(String[])", c.JavaName())
+			return fmt.Errorf("decaf: %s has no public static void main(String[])", c.JavaName())
 		}
 		strs, err := t.stringArray(args)
 		if err != nil {
@@ -401,7 +401,7 @@ func (vm *VM) Run(ctx context.Context, mainClass string, args []string) error {
 func (vm *VM) goError(err error) error {
 	var le *linkError
 	if errors.As(err, &le) {
-		return fmt.Errorf("jvm: %s", le.Error())
+		return fmt.Errorf("decaf: %s", le.Error())
 	}
 	return err
 }
@@ -497,7 +497,7 @@ func (vm *VM) NewString(ctx context.Context, s string) (*Object, error) {
 // GetStatic returns the value of a static field, initializing its class.
 func (vm *VM) GetStatic(ctx context.Context, f *Field) (Value, error) {
 	if !f.IsStatic() {
-		return Value{}, fmt.Errorf("jvm: %s is not static", f)
+		return Value{}, fmt.Errorf("decaf: %s is not static", f)
 	}
 	var v Value
 	err := vm.Do(ctx, func(t *Thread) error {
@@ -513,7 +513,7 @@ func (vm *VM) GetStatic(ctx context.Context, f *Field) (Value, error) {
 // SetStatic sets the value of a static field, initializing its class.
 func (vm *VM) SetStatic(ctx context.Context, f *Field, v Value) error {
 	if !f.IsStatic() {
-		return fmt.Errorf("jvm: %s is not static", f)
+		return fmt.Errorf("decaf: %s is not static", f)
 	}
 	return vm.Do(ctx, func(t *Thread) error {
 		if err := t.Initialize(f.class); err != nil {

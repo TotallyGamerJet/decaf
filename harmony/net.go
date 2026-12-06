@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
 package harmony
 
-import "codeberg.org/totallygamerjet/media/jvm"
+import "github.com/TotallyGamerJet/decaf"
 
 // registerNoSockets provides OSNetworkSystem's natives: the VM opens no
 // sockets, so each throws noNet, except initialization, which succeeds,
 // and the host lookups, which find nothing.
-func registerNoSockets(reg func(class, name, desc string, fn jvm.NativeFunc), noNet jvm.NativeFunc) {
+func registerNoSockets(reg func(class, name, desc string, fn decaf.NativeFunc), noNet decaf.NativeFunc) {
 	const osn = "org/apache/harmony/luni/platform/OSNetworkSystem"
-	noHost := func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
-		return jvm.Value{}, t.Throw("java/net/UnknownHostException", "the VM does not resolve host names")
+	noHost := func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
+		return decaf.Value{}, t.Throw("java/net/UnknownHostException", "the VM does not resolve host names")
 	}
 	for _, n := range [][2]string{
 		{"accept", "(Ljava/io/FileDescriptor;Ljava/net/SocketImpl;Ljava/io/FileDescriptor;I)V"},
@@ -65,7 +65,7 @@ func registerNoSockets(reg func(class, name, desc string, fn jvm.NativeFunc), no
 		fn := noNet
 		switch n[0] {
 		case "oneTimeInitializationImpl":
-			fn = func(*jvm.Thread, []jvm.Value) (jvm.Value, error) { return jvm.Value{}, nil }
+			fn = func(*decaf.Thread, []decaf.Value) (decaf.Value, error) { return decaf.Value{}, nil }
 		case "getHostByName", "getHostByAddr":
 			fn = noHost
 		}

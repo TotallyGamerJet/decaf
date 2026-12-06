@@ -5,7 +5,7 @@
   * limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: private fields read through a cast, as javac 7 and later require.
++ * Modified for decaf: private fields read through a cast, as javac 7 and later require.
 + */
  
  package java.lang;

@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 /*
- * Modified for the media jvm package: the "system" group's constructor is
+ * Modified for decaf: the "system" group's constructor is
  * package-private, for Thread to make, and uncaughtException follows the
  * Java SE 6 specification: the default handler, then the JDK's message.
  */

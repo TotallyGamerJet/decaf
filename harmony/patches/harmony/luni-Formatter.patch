@@ -7,7 +7,7 @@ index 1583853..f6d2899 100644
   * limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: %e, %f and %g round half up, as
++ * Modified for decaf: %e, %f and %g round half up, as
 + * specified.
 + */
  package java.util;

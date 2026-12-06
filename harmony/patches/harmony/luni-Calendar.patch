@@ -7,7 +7,7 @@ index 6212944..4d99389 100644
   *  limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: week data come from a native with
++ * Modified for decaf: week data come from a native with
 + * ICU4J 4.8.2's data, in place of ICU4J.
 + */
  

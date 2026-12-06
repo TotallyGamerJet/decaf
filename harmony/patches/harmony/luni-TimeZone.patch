@@ -7,7 +7,7 @@ index 00498d2..a15250b 100644
   *  limitations under the License.
   */
 +/*
-+ * Modified for the media jvm package: zones with IDs are ZoneInfos, with
++ * Modified for decaf: zones with IDs are ZoneInfos, with
 + * the tz database's rules from natives (Go's time package), and display
 + * names come from natives with ICU4J 4.8.2's English names, in place of
 + * ICU4J and the fixed rules of the TimeZones class.

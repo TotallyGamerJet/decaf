@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
 package harmony
 
@@ -12,7 +12,7 @@ import (
 	"slices"
 	"sync"
 
-	"codeberg.org/totallygamerjet/media/jvm"
+	"github.com/TotallyGamerJet/decaf"
 )
 
 // OSMemory's "native" memory, behind direct NIO buffers and memory-mapped
@@ -142,29 +142,29 @@ func (m *memory) with(addr, n int64, fn func(b []byte)) error {
 	return nil
 }
 
-func (l *library) registerMemory(reg func(class, name, desc string, fn jvm.NativeFunc)) {
+func (l *library) registerMemory(reg func(class, name, desc string, fn decaf.NativeFunc)) {
 	l.mem.limit = l.opts.MaxNativeMemory
 	const osm = "org/apache/harmony/luni/platform/OSMemory"
 	le := binary.LittleEndian
-	bad := func(t *jvm.Thread, err error) error {
+	bad := func(t *decaf.Thread, err error) error {
 		return t.Throw("java/lang/IllegalArgumentException", err.Error())
 	}
-	reg(osm, "isLittleEndianImpl", "()Z", func(*jvm.Thread, []jvm.Value) (jvm.Value, error) { return jvm.Bool(true), nil })
-	reg(osm, "getPointerSizeImpl", "()I", func(*jvm.Thread, []jvm.Value) (jvm.Value, error) { return jvm.Int(8), nil })
-	reg(osm, "malloc", "(J)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osm, "isLittleEndianImpl", "()Z", func(*decaf.Thread, []decaf.Value) (decaf.Value, error) { return decaf.Bool(true), nil })
+	reg(osm, "getPointerSizeImpl", "()I", func(*decaf.Thread, []decaf.Value) (decaf.Value, error) { return decaf.Int(8), nil })
+	reg(osm, "malloc", "(J)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		addr, err := l.mem.malloc(a[1].Long())
 		if err != nil {
-			return jvm.Value{}, t.Throw("java/lang/OutOfMemoryError", err.Error())
+			return decaf.Value{}, t.Throw("java/lang/OutOfMemoryError", err.Error())
 		}
-		return jvm.Long(addr), nil
+		return decaf.Long(addr), nil
 	})
-	reg(osm, "free", "(J)V", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osm, "free", "(J)V", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		if err := l.mem.free(a[1].Long()); err != nil {
-			return jvm.Value{}, bad(t, err)
+			return decaf.Value{}, bad(t, err)
 		}
-		return jvm.Value{}, nil
+		return decaf.Value{}, nil
 	})
-	reg(osm, "memset", "(JBJ)V", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osm, "memset", "(JBJ)V", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		v := byte(a[2].Int())
 		err := l.mem.with(a[1].Long(), a[3].Long(), func(b []byte) {
 			for i := range b {
@@ -172,98 +172,98 @@ func (l *library) registerMemory(reg func(class, name, desc string, fn jvm.Nativ
 			}
 		})
 		if err != nil {
-			return jvm.Value{}, bad(t, err)
+			return decaf.Value{}, bad(t, err)
 		}
-		return jvm.Value{}, nil
+		return decaf.Value{}, nil
 	})
-	reg(osm, "memmove", "(JJJ)V", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osm, "memmove", "(JJJ)V", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		src, err := l.mem.read(a[2].Long(), a[3].Long())
 		if err == nil {
 			err = l.mem.write(a[1].Long(), src)
 		}
 		if err != nil {
-			return jvm.Value{}, bad(t, err)
+			return decaf.Value{}, bad(t, err)
 		}
-		return jvm.Value{}, nil
+		return decaf.Value{}, nil
 	})
-	reg(osm, "getByteArray", "(J[BII)V", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osm, "getByteArray", "(J[BII)V", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		dst, err := byteRange(t, a[2].Ref(), a[3].Int(), a[4].Int())
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		b, err := l.mem.read(a[1].Long(), int64(len(dst)))
 		if err != nil {
-			return jvm.Value{}, bad(t, err)
+			return decaf.Value{}, bad(t, err)
 		}
 		putBytes(dst, b)
-		return jvm.Value{}, nil
+		return decaf.Value{}, nil
 	})
-	reg(osm, "setByteArray", "(J[BII)V", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osm, "setByteArray", "(J[BII)V", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		src, err := byteRange(t, a[2].Ref(), a[3].Int(), a[4].Int())
 		if err != nil {
-			return jvm.Value{}, err
+			return decaf.Value{}, err
 		}
 		if err := l.mem.write(a[1].Long(), goBytes(src)); err != nil {
-			return jvm.Value{}, bad(t, err)
+			return decaf.Value{}, bad(t, err)
 		}
-		return jvm.Value{}, nil
+		return decaf.Value{}, nil
 	})
 	type accessor struct {
 		name, desc string
 		size       int64
-		get        func(b []byte) jvm.Value
-		put        func(b []byte, v jvm.Value)
+		get        func(b []byte) decaf.Value
+		put        func(b []byte, v decaf.Value)
 	}
 	for _, acc := range []accessor{
-		{"Byte", "B", 1, func(b []byte) jvm.Value { return jvm.Int(int32(int8(b[0]))) },
-			func(b []byte, v jvm.Value) { b[0] = byte(v.Int()) }},
-		{"Short", "S", 2, func(b []byte) jvm.Value { return jvm.Int(int32(int16(le.Uint16(b)))) },
-			func(b []byte, v jvm.Value) { le.PutUint16(b, uint16(v.Int())) }},
-		{"Int", "I", 4, func(b []byte) jvm.Value { return jvm.Int(int32(le.Uint32(b))) },
-			func(b []byte, v jvm.Value) { le.PutUint32(b, uint32(v.Int())) }},
-		{"Long", "J", 8, func(b []byte) jvm.Value { return jvm.Long(int64(le.Uint64(b))) },
-			func(b []byte, v jvm.Value) { le.PutUint64(b, uint64(v.Long())) }},
-		{"Address", "J", 8, func(b []byte) jvm.Value { return jvm.Long(int64(le.Uint64(b))) },
-			func(b []byte, v jvm.Value) { le.PutUint64(b, uint64(v.Long())) }},
-		{"Float", "F", 4, func(b []byte) jvm.Value { return jvm.Float(math.Float32frombits(le.Uint32(b))) },
-			func(b []byte, v jvm.Value) { le.PutUint32(b, math.Float32bits(v.Float())) }},
-		{"Double", "D", 8, func(b []byte) jvm.Value { return jvm.Double(math.Float64frombits(le.Uint64(b))) },
-			func(b []byte, v jvm.Value) { le.PutUint64(b, math.Float64bits(v.Double())) }},
+		{"Byte", "B", 1, func(b []byte) decaf.Value { return decaf.Int(int32(int8(b[0]))) },
+			func(b []byte, v decaf.Value) { b[0] = byte(v.Int()) }},
+		{"Short", "S", 2, func(b []byte) decaf.Value { return decaf.Int(int32(int16(le.Uint16(b)))) },
+			func(b []byte, v decaf.Value) { le.PutUint16(b, uint16(v.Int())) }},
+		{"Int", "I", 4, func(b []byte) decaf.Value { return decaf.Int(int32(le.Uint32(b))) },
+			func(b []byte, v decaf.Value) { le.PutUint32(b, uint32(v.Int())) }},
+		{"Long", "J", 8, func(b []byte) decaf.Value { return decaf.Long(int64(le.Uint64(b))) },
+			func(b []byte, v decaf.Value) { le.PutUint64(b, uint64(v.Long())) }},
+		{"Address", "J", 8, func(b []byte) decaf.Value { return decaf.Long(int64(le.Uint64(b))) },
+			func(b []byte, v decaf.Value) { le.PutUint64(b, uint64(v.Long())) }},
+		{"Float", "F", 4, func(b []byte) decaf.Value { return decaf.Float(math.Float32frombits(le.Uint32(b))) },
+			func(b []byte, v decaf.Value) { le.PutUint32(b, math.Float32bits(v.Float())) }},
+		{"Double", "D", 8, func(b []byte) decaf.Value { return decaf.Double(math.Float64frombits(le.Uint64(b))) },
+			func(b []byte, v decaf.Value) { le.PutUint64(b, math.Float64bits(v.Double())) }},
 	} {
-		reg(osm, "get"+acc.name, "(J)"+acc.desc, func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
-			var v jvm.Value
+		reg(osm, "get"+acc.name, "(J)"+acc.desc, func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
+			var v decaf.Value
 			if err := l.mem.with(a[1].Long(), acc.size, func(b []byte) { v = acc.get(b) }); err != nil {
-				return jvm.Value{}, bad(t, err)
+				return decaf.Value{}, bad(t, err)
 			}
 			return v, nil
 		})
-		reg(osm, "set"+acc.name, "(J"+acc.desc+")V", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+		reg(osm, "set"+acc.name, "(J"+acc.desc+")V", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 			if err := l.mem.with(a[1].Long(), acc.size, func(b []byte) { acc.put(b, a[2]) }); err != nil {
-				return jvm.Value{}, bad(t, err)
+				return decaf.Value{}, bad(t, err)
 			}
-			return jvm.Value{}, nil
+			return decaf.Value{}, nil
 		})
 	}
 
 	// Memory-mapped files are copies: read-write mappings are written back
 	// on flush and unmap.
-	reg(osm, "mmapImpl", "(JJJI)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osm, "mmapImpl", "(JJJI)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		fd, off, size, mode := a[1].Long(), a[2].Long(), a[3].Long(), a[4].Int()
 		f := l.file(fd)
 		if f == nil || f.file == nil {
-			return jvm.Value{}, t.Throw("java/io/IOException", "mmap: bad file descriptor")
+			return decaf.Value{}, t.Throw("java/io/IOException", "mmap: bad file descriptor")
 		}
 		write := mode == 2
 		if write && f.wfile == nil {
-			return jvm.Value{}, t.Throw("java/io/IOException", "mmap: file not open for writing")
+			return decaf.Value{}, t.Throw("java/io/IOException", "mmap: file not open for writing")
 		}
 		s, ok := f.file.(io.ReadSeeker)
 		if !ok {
-			return jvm.Value{}, t.Throw("java/io/IOException", "mmap: file cannot seek")
+			return decaf.Value{}, t.Throw("java/io/IOException", "mmap: file cannot seek")
 		}
 		addr, err := l.mem.malloc(size)
 		if err != nil {
-			return jvm.Value{}, t.Throw("java/io/IOException", err.Error())
+			return decaf.Value{}, t.Throw("java/io/IOException", err.Error())
 		}
 		f.mu.Lock()
 		pos, err := s.Seek(0, io.SeekCurrent)
@@ -282,39 +282,39 @@ func (l *library) registerMemory(reg func(class, name, desc string, fn jvm.Nativ
 		f.mu.Unlock()
 		if err != nil {
 			l.mem.free(addr) //nolint:errcheck // just allocated
-			return jvm.Value{}, t.Throw("java/io/IOException", err.Error())
+			return decaf.Value{}, t.Throw("java/io/IOException", err.Error())
 		}
 		l.mem.write(addr, buf) //nolint:errcheck // just allocated
 		l.mem.mu.Lock()
 		l.mem.maps[addr] = &mapping{fd: fd, offset: off, write: write}
 		l.mem.mu.Unlock()
-		return jvm.Long(addr), nil
+		return decaf.Long(addr), nil
 	})
-	reg(osm, "flushImpl", "(JJ)I", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osm, "flushImpl", "(JJ)I", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		if err := l.writeBack(a[1].Long(), a[2].Long()); err != nil {
-			return jvm.Int(-1), nil
+			return decaf.Int(-1), nil
 		}
-		return jvm.Int(0), nil
+		return decaf.Int(0), nil
 	})
-	reg(osm, "unmapImpl", "(JJ)V", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(osm, "unmapImpl", "(JJ)V", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		err := l.writeBack(a[1].Long(), a[2].Long())
 		l.mem.free(a[1].Long()) //nolint:errcheck // unmapping an unknown address does nothing
 		if err != nil {
-			return jvm.Value{}, t.Throw("java/io/IOException", err.Error())
+			return decaf.Value{}, t.Throw("java/io/IOException", err.Error())
 		}
-		return jvm.Value{}, nil
+		return decaf.Value{}, nil
 	})
-	reg(osm, "loadImpl", "(JJ)I", func(*jvm.Thread, []jvm.Value) (jvm.Value, error) { return jvm.Int(0), nil })
-	reg(osm, "isLoadedImpl", "(JJ)Z", func(*jvm.Thread, []jvm.Value) (jvm.Value, error) { return jvm.Bool(true), nil })
+	reg(osm, "loadImpl", "(JJ)I", func(*decaf.Thread, []decaf.Value) (decaf.Value, error) { return decaf.Int(0), nil })
+	reg(osm, "isLoadedImpl", "(JJ)Z", func(*decaf.Thread, []decaf.Value) (decaf.Value, error) { return decaf.Bool(true), nil })
 
-	reg("org/apache/harmony/nio/AddressUtil", "getFDAddress", "(Ljava/io/FileDescriptor;)J", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg("org/apache/harmony/nio/AddressUtil", "getFDAddress", "(Ljava/io/FileDescriptor;)J", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		if a[0].IsNull() {
-			return jvm.Long(0), nil
+			return decaf.Long(0), nil
 		}
 		fd := a[0].Ref()
 		f := fd.Class().DeclaredField("descriptor", "J")
 		if f == nil {
-			return jvm.Long(0), nil
+			return decaf.Long(0), nil
 		}
 		return fd.Get(f), nil
 	})

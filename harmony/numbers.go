@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
 package harmony
 
@@ -8,18 +8,18 @@ import (
 	"math/big"
 	"strconv"
 
-	"codeberg.org/totallygamerjet/media/jvm"
+	"github.com/TotallyGamerJet/decaf"
 )
 
 // The natives behind Double.parseDouble, Float.parseFloat and the
 // toString methods of Double and Float.
 
-func (l *library) registerNumbers(reg func(class, name, desc string, fn jvm.NativeFunc)) {
+func (l *library) registerNumbers(reg func(class, name, desc string, fn decaf.NativeFunc)) {
 	const fpp = "org/apache/harmony/luni/util/FloatingPointParser"
 	// parseDblImpl and parseFltImpl return the value of the decimal digits
 	// s times ten to the e, correctly rounded; the Java code has taken off
 	// the sign and decimal point.
-	parse := func(t *jvm.Thread, a []jvm.Value, bits int) (float64, error) {
+	parse := func(t *decaf.Thread, a []decaf.Value, bits int) (float64, error) {
 		if a[0].IsNull() {
 			return 0, t.Throw("java/lang/NullPointerException", "")
 		}
@@ -38,13 +38,13 @@ func (l *library) registerNumbers(reg func(class, name, desc string, fn jvm.Nati
 		}
 		return f, nil // a range error gives ±Inf or 0, as Java wants
 	}
-	reg(fpp, "parseDblImpl", "(Ljava/lang/String;I)D", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(fpp, "parseDblImpl", "(Ljava/lang/String;I)D", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		f, err := parse(t, a, 64)
-		return jvm.Double(f), err
+		return decaf.Double(f), err
 	})
-	reg(fpp, "parseFltImpl", "(Ljava/lang/String;I)F", func(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+	reg(fpp, "parseFltImpl", "(Ljava/lang/String;I)F", func(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 		f, err := parse(t, a, 32)
-		return jvm.Float(float32(f)), err
+		return decaf.Float(float32(f)), err
 	})
 
 	reg("org/apache/harmony/luni/util/NumberConverter", "bigIntDigitGeneratorInstImpl", "(JIZZI)V", bigIntDigitGenerator)
@@ -61,7 +61,7 @@ func isRangeError(err error) bool {
 // fit in a long, done with big integers. It stores the digits in the
 // converter's uArray, their count in setCount and the exponent of the
 // first in firstK, and resets getCount.
-func bigIntDigitGenerator(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
+func bigIntDigitGenerator(t *decaf.Thread, a []decaf.Value) (decaf.Value, error) {
 	conv := a[0].Ref()
 	f, e := a[1].Long(), int(a[2].Int())
 	isDenormalized, mantissaIsZero, p := a[3].Bool(), a[4].Bool(), int(a[5].Int())
@@ -138,15 +138,15 @@ func bigIntDigitGenerator(t *jvm.Thread, a []jvm.Value) (jvm.Value, error) {
 	fs := c.DeclaredField("setCount", "I")
 	fg := c.DeclaredField("getCount", "I")
 	if fu == nil || fk == nil || fs == nil || fg == nil {
-		return jvm.Value{}, t.Throw("java/lang/InternalError", "NumberConverter fields")
+		return decaf.Value{}, t.Throw("java/lang/InternalError", "NumberConverter fields")
 	}
 	arr := conv.Get(fu).Ref()
 	if arr == nil || len(arr.Ints()) < len(digits) {
-		return jvm.Value{}, t.Throw("java/lang/InternalError", "NumberConverter.uArray too small")
+		return decaf.Value{}, t.Throw("java/lang/InternalError", "NumberConverter.uArray too small")
 	}
 	copy(arr.Ints(), digits)
-	conv.Set(fk, jvm.Int(int32(firstK)))
-	conv.Set(fs, jvm.Int(int32(len(digits))))
-	conv.Set(fg, jvm.Int(0))
-	return jvm.Value{}, nil
+	conv.Set(fk, decaf.Int(int32(firstK)))
+	conv.Set(fs, decaf.Int(int32(len(digits))))
+	conv.Set(fg, decaf.Int(0))
+	return decaf.Value{}, nil
 }

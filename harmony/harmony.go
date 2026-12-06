@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// SPDX-FileCopyrightText: 2026 The Media Authors
+// SPDX-FileCopyrightText: 2026 The Decaf Authors
 
 package harmony
 
@@ -13,7 +13,7 @@ import (
 	"strings"
 	"sync"
 
-	"codeberg.org/totallygamerjet/media/jvm"
+	"github.com/TotallyGamerJet/decaf"
 )
 
 //go:embed harmony.jar
@@ -23,11 +23,11 @@ var harmonyJar string
 var icuJar string
 
 // BootClassPath returns the class library's archives, to use as
-// jvm.Options.BootClassPath: Harmony's classes, then ICU4J's.
+// decaf.Options.BootClassPath: Harmony's classes, then ICU4J's.
 func BootClassPath() ([]fs.FS, error) {
 	var path []fs.FS
 	for _, data := range []string{harmonyJar, icuJar} {
-		j, err := jvm.OpenJAR(strings.NewReader(data), int64(len(data)), jvm.JARLimits{})
+		j, err := decaf.OpenJAR(strings.NewReader(data), int64(len(data)), decaf.JARLimits{})
 		if err != nil {
 			return nil, fmt.Errorf("harmony: %w", err)
 		}
@@ -89,13 +89,13 @@ func (f rootFS) Rename(oldname, newname string) error      { return f.r.Rename(o
 // Install provides the natives of the class library in vm, which must
 // use BootClassPath as its boot class path. Call it before running Java
 // code; each VM needs its own call.
-func Install(vm *jvm.VM, opts Options) error {
+func Install(vm *decaf.VM, opts Options) error {
 	l := &library{vm: vm, opts: opts, files: map[int64]*openFile{}, next: 3}
 	l.files[0] = &openFile{r: vm.Stdin(), stdio: true}
 	l.files[1] = &openFile{w: vm.Stdout(), stdio: true}
 	l.files[2] = &openFile{w: vm.Stderr(), stdio: true}
 	var errs []error
-	reg := func(class, name, desc string, fn jvm.NativeFunc) {
+	reg := func(class, name, desc string, fn decaf.NativeFunc) {
 		if err := vm.RegisterNative(class, name, desc, fn); err != nil {
 			errs = append(errs, err)
 		}
@@ -116,7 +116,7 @@ func Install(vm *jvm.VM, opts Options) error {
 
 // library is the state of the class library's natives in one VM.
 type library struct {
-	vm   *jvm.VM
+	vm   *decaf.VM
 	opts Options
 
 	mu    sync.Mutex
@@ -156,7 +156,7 @@ func putBytes(dst []int8, b []byte) {
 }
 
 // newBytes makes a Java byte array holding b.
-func newBytes(t *jvm.Thread, b []byte) (*jvm.Object, error) {
+func newBytes(t *decaf.Thread, b []byte) (*decaf.Object, error) {
 	c, err := t.LoadClass("[B")
 	if err != nil {
 		return nil, err
@@ -171,7 +171,7 @@ func newBytes(t *jvm.Thread, b []byte) (*jvm.Object, error) {
 
 // newArrayOf makes an array of the class named by the array descriptor
 // desc, holding objs.
-func newArrayOf(t *jvm.Thread, desc string, objs []*jvm.Object) (*jvm.Object, error) {
+func newArrayOf(t *decaf.Thread, desc string, objs []*decaf.Object) (*decaf.Object, error) {
 	c, err := t.LoadClass(desc)
 	if err != nil {
 		return nil, err
@@ -185,7 +185,7 @@ func newArrayOf(t *jvm.Thread, desc string, objs []*jvm.Object) (*jvm.Object, er
 }
 
 // byteRange returns the elements off to off+n of a byte array, or throws.
-func byteRange(t *jvm.Thread, arr *jvm.Object, off, n int32) ([]int8, error) {
+func byteRange(t *decaf.Thread, arr *decaf.Object, off, n int32) ([]int8, error) {
 	if arr == nil {
 		return nil, t.Throw("java/lang/NullPointerException", "")
 	}
