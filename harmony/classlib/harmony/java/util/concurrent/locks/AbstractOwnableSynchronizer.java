@@ -3,6 +3,9 @@
  * Expert Group and released to the public domain, as explained at
  * http://creativecommons.org/licenses/publicdomain
  */
+/*
+ * Modified for decaf: exclusiveOwnerThread is volatile.
+ */
 
 package java.util.concurrent.locks;
 
@@ -32,7 +35,9 @@ public abstract class AbstractOwnableSynchronizer
     /**
      * The current owner of exclusive mode synchronization.
      */
-    private transient Thread exclusiveOwnerThread;
+    // Volatile in decaf: locks read it without holding
+    // them, a race that would be a data race in Go.
+    private transient volatile Thread exclusiveOwnerThread;
 
     /**
      * Sets the thread that currently owns exclusive access. A

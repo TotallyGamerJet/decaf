@@ -255,8 +255,10 @@ backed by a native). The evaluation of the candidates is in `CLASSLIB.md`;
 the maintainer chose Apache Harmony's classlib (java6 branch, commit
 724deb0), with ICU4J 4.8.2, as package `harmony`:
 
-- `harmony/internal/genlib` (`go generate ./harmony`) fetches the pinned
-  sources, applies `patches/`, adds
+- `harmony/classlib` holds the Harmony and ICU4J sources and data the
+  library uses, imported unchanged and then edited in place (each changed
+  file says "Modified for decaf"; both projects are frozen, so nothing is
+  fetched). `harmony/internal/genlib` (`go generate ./harmony`) adds
   the kernel classes of `harmony/java` (Object, Class, Thread,
   ClassLoader, System, Runtime, Throwable, the reflection and reference
   classes, `org.apache.harmony.kernel.vm.*`, http/https and jvm: URL

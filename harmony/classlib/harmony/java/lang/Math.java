@@ -14,6 +14,10 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+/*
+ * Modified for decaf: round rounds exactly, as in later Java
+ * versions.
+ */
 
 package java.lang;
 
@@ -773,11 +777,11 @@ public final class Math {
      * @return the closest integer to the argument.
      */
     public static long round(double d) {
-        // check for NaN
-        if (d != d) {
-            return 0L;
-        }
-        return (long) floor(d + 0.5d);
+        // floor(d + 0.5) rounds wrongly where d + 0.5 is inexact, as for
+        // 0.49999999999999994. d - floor(d) is exact, and NaN gives 0.
+        double fl = floor(d);
+        long r = (long) fl;
+        return d - fl >= 0.5d ? r + 1 : r;
     }
 
     /**
@@ -800,11 +804,9 @@ public final class Math {
      * @return the closest integer to the argument.
      */
     public static int round(float f) {
-        // check for NaN
-        if (f != f) {
-            return 0;
-        }
-        return (int) floor(f + 0.5f);
+        float fl = (float) floor(f);
+        int r = (int) fl;
+        return f - fl >= 0.5f ? r + 1 : r;
     }
 
     /**

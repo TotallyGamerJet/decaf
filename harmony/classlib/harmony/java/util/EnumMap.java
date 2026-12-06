@@ -13,6 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * Modified for decaf: a raw MapEntry made generic, with casts,, as javac 7 and later require.
+ */
 
 package java.util;
 
@@ -151,8 +154,8 @@ public class EnumMap<K extends Enum<K>, V> extends AbstractMap<K, V> implements
                 throw new NoSuchElementException();
             }
             prePosition = position++;
-            return type.get(new MapEntry(enumMap.keys[prePosition],
-                    enumMap.values[prePosition]));
+            return type.get(new MapEntry<KT, VT>((KT) enumMap.keys[prePosition],
+                    (VT) enumMap.values[prePosition]));
         }
 
         public void remove() {

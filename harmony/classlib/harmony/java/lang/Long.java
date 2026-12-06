@@ -14,6 +14,10 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+/*
+ * Modified for decaf: NumberFormatException messages as in
+ * later Java versions.
+ */
 
 package java.lang;
 
@@ -126,13 +130,13 @@ public final class Long extends Number implements Comparable<Long> {
     public static Long decode(String string) throws NumberFormatException {
         int length = string.length(), i = 0;
         if (length == 0) {
-            throw new NumberFormatException();
+            throw new NumberFormatException("Zero length string");
         }
         char firstDigit = string.charAt(i);
         boolean negative = firstDigit == '-';
         if (negative) {
             if (length == 1) {
-                throw new NumberFormatException(string);
+                throw invalid(string);
             }
             firstDigit = string.charAt(++i);
         }
@@ -144,7 +148,7 @@ public final class Long extends Number implements Comparable<Long> {
             }
             if ((firstDigit = string.charAt(i)) == 'x' || firstDigit == 'X') {
                 if (i == length) {
-                    throw new NumberFormatException(string);
+                    throw invalid(string);
                 }
                 i++;
                 base = 16;
@@ -153,7 +157,7 @@ public final class Long extends Number implements Comparable<Long> {
             }
         } else if (firstDigit == '#') {
             if (i == length) {
-                throw new NumberFormatException(string);
+                throw invalid(string);
             }
             i++;
             base = 16;
@@ -325,20 +329,29 @@ public final class Long extends Number implements Comparable<Long> {
      */
     public static long parseLong(String string, int radix)
             throws NumberFormatException {
-        if (string == null || radix < Character.MIN_RADIX
-                || radix > Character.MAX_RADIX) {
-            throw new NumberFormatException();
+        if (string == null) {
+            throw new NumberFormatException("null");
+        }
+        if (radix < Character.MIN_RADIX) {
+            throw new NumberFormatException("radix " + radix + " less than Character.MIN_RADIX");
+        }
+        if (radix > Character.MAX_RADIX) {
+            throw new NumberFormatException("radix " + radix + " greater than Character.MAX_RADIX");
         }
         int length = string.length(), i = 0;
         if (length == 0) {
-            throw new NumberFormatException(string);
+            throw invalid(string);
         }
         boolean negative = string.charAt(i) == '-';
         if (negative && ++i == length) {
-            throw new NumberFormatException(string);
+            throw invalid(string);
         }
 
         return parse(string, i, radix, negative);
+    }
+
+    private static NumberFormatException invalid(String string) {
+        return new NumberFormatException("For input string: \"" + string + "\"");
     }
 
     private static long parse(String string, int offset, int radix,
@@ -348,21 +361,21 @@ public final class Long extends Number implements Comparable<Long> {
         while (offset < length) {
             int digit = Character.digit(string.charAt(offset++), radix);
             if (digit == -1) {
-                throw new NumberFormatException(string);
+                throw invalid(string);
             }
             if (max > result) {
-                throw new NumberFormatException(string);
+                throw invalid(string);
             }
             long next = result * radix - digit;
             if (next > result) {
-                throw new NumberFormatException(string);
+                throw invalid(string);
             }
             result = next;
         }
         if (!negative) {
             result = -result;
             if (result < 0) {
-                throw new NumberFormatException(string);
+                throw invalid(string);
             }
         }
         return result;

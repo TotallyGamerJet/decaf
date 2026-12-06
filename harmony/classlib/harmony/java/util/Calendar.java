@@ -14,6 +14,10 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+/*
+ * Modified for decaf: week data come from a native with
+ * ICU4J 4.8.2's data, in place of ICU4J.
+ */
 
 package java.util;
 
@@ -713,13 +717,17 @@ public abstract class Calendar implements Serializable, Cloneable,
      */
     protected Calendar(TimeZone timezone, Locale locale) {
         this(timezone);
-        com.ibm.icu.util.Calendar icuCalendar = com.ibm.icu.util.Calendar
-                .getInstance(com.ibm.icu.util.SimpleTimeZone
-                        .getTimeZone(timezone.getID()), locale);
-        setFirstDayOfWeek(icuCalendar.getFirstDayOfWeek());
-        setMinimalDaysInFirstWeek(icuCalendar.getMinimalDaysInFirstWeek());
+        int week = weekData(locale.getLanguage(), locale.getCountry());
+        setFirstDayOfWeek(week >> 8);
+        setMinimalDaysInFirstWeek(week & 0xff);
     }
 
+
+    /*
+     * The first day of the week << 8 | the minimal days in the first week,
+     * in a locale.
+     */
+    private static native int weekData(String language, String country);
 
     /**
      * Adds the specified amount to a {@code Calendar} field.

@@ -14,6 +14,10 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+/*
+ * Modified for decaf: park called parkFor for a deadline
+ * and parkUntil for a relative time, the wrong way round.
+ */
 
 package sun.misc;
 
@@ -380,9 +384,9 @@ public class Unsafe {
      */
     public void park(boolean timestamp, long nanosOrTimestamp) {
         if (timestamp) {
-            threads.parkFor(nanosOrTimestamp);
-        } else {
             threads.parkUntil(nanosOrTimestamp);
+        } else {
+            threads.parkFor(nanosOrTimestamp);
         }
     }
 }

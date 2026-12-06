@@ -53,9 +53,10 @@ they compare the VM's output with recorded JDK 8 output.
 go test ./...
 ```
 
-`go generate ./...` rebuilds the embedded class library and every test
-fixture from pinned sources with JDK 8: the one `$JDK8` names, or else in
-Docker.
+`go generate ./...` rebuilds the embedded class library (from the
+sources in [harmony/classlib](harmony/classlib) and
+[harmony/java](harmony/java)) and every test fixture with JDK 8: the one
+`$JDK8` names, or else in Docker. It needs no network.
 
 ## License
 

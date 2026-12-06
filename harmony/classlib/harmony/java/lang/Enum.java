@@ -13,6 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * Modified for decaf: private fields read through a cast, as javac 7 and later require.
+ */
 
 package java.lang;
 
@@ -132,7 +135,7 @@ public abstract class Enum<E extends Enum<E>> implements Serializable,
      * @see java.lang.Comparable
      */
     public final int compareTo(E o) {
-        return ordinal - o.ordinal;
+        return ordinal - ((Enum<?>) o).ordinal;
     }
 
     /**
@@ -176,7 +179,7 @@ public abstract class Enum<E extends Enum<E>> implements Serializable,
             throw new IllegalArgumentException(Messages.getString("luni.4E", enumType)); //$NON-NLS-1$
         }
         for (T enumConst : values) {
-            if (enumConst.name.equals(name)) {
+            if (((Enum<?>) enumConst).name.equals(name)) {
                 return enumConst;
             }
         }

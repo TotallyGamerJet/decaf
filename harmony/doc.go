@@ -69,15 +69,16 @@
 // Date.toLocaleString and no java.net.IDN.
 //
 // Where Harmony deviated from the specification or from later Java
-// versions in ways programs notice, it is patched: see the patches
-// directory. The tests run the same programs on this library and on JDK 8
+// versions in ways programs notice, its source is changed, with a
+// "Modified for decaf" note: see the classlib directory, which holds the
+// Harmony and ICU4J sources the library is built from. The tests run the same programs on this library and on JDK 8
 // and compare their output.
 //
 // # Regenerating
 //
 // "go generate ./harmony" rebuilds harmony.jar, icu4j.jar and tables.go
-// from the pinned upstream sources, the kernel classes in the java
-// directory (written for this VM) and the patches (internal/genlib), then
+// from the sources in the classlib directory and the kernel classes in
+// the java directory, written for this VM (internal/genlib), then
 // the test programs and their expected output (internal/gentestdata),
 // with a JDK 8 named by the JDK8 environment variable or in Docker.
 //

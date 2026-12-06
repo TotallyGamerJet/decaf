@@ -14,6 +14,11 @@
  *  See the License for the specific language governing permissions and
  *  limitations under the License.
  */
+/*
+ * Modified for decaf: remove waits until a reference is
+ * enqueued or the timeout passes, rather than returning null after any
+ * wake-up.
+ */
 
 package java.lang.ref;
 
@@ -115,10 +120,18 @@ public class ReferenceQueue<T> {
 
         Reference<? extends T> ref;
         synchronized (this) {
-            if (empty) {
-                wait(timeout);
-                if (empty) {
-                    return null;
+            if (timeout == 0) {
+                while (empty) {
+                    wait(0);
+                }
+            } else {
+                long deadline = System.currentTimeMillis() + timeout;
+                while (empty) {
+                    long left = deadline - System.currentTimeMillis();
+                    if (left <= 0) {
+                        return null;
+                    }
+                    wait(left);
                 }
             }
             ref = references[head++];

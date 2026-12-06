@@ -4,6 +4,11 @@
  * others. All Rights Reserved.                                                *
  *******************************************************************************
  */
+
+/*
+ * Modified for decaf: formatOffsetRFC822 leaves out the
+ * seconds of an offset, as java.text.SimpleDateFormat's Z does.
+ */
 package com.ibm.icu.text;
 
 import java.io.IOException;
@@ -614,12 +619,11 @@ public class TimeZoneFormat extends UFormat implements Freezable<TimeZoneFormat>
         int offsetH = offset / MILLIS_PER_HOUR;
         offset = offset % MILLIS_PER_HOUR;
         int offsetM = offset / MILLIS_PER_MINUTE;
-        offset = offset % MILLIS_PER_MINUTE;
-        int offsetS = offset / MILLIS_PER_SECOND;
+        // Java's RFC 822 zone is hours and minutes only.
+        int offsetS = 0;
 
         assert(offsetH >= 0 && offsetH < 100);
         assert(offsetM >= 0 && offsetM < 60);
-        assert(offsetS >= 0 && offsetS < 60);
 
         int num = 0, denom = 0;
         if (offsetS == 0) {
