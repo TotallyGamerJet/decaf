@@ -21,7 +21,10 @@ kernel classes written for this VM in `../java`.
   `icu4j-4.8.2.jar`, SHA-1 `4333aba81e47ec3ecb8472802fc8a503c39d2fe8`,
   from Maven Central). Only the sources javac compiles for the library,
   and the data but that of transliteration, spoof checking and the
-  StringPrep profiles other than IDN's.
+  StringPrep profiles other than IDN's. The binary jar's data directory
+  also has compiled classes (holiday bundles, old break-iterator rules
+  and transliteration helpers) that nothing in the library uses; they are
+  left out.
 
 Both projects are frozen, so the sources are kept here rather than
 fetched. Files changed for decaf say so in a "Modified for decaf" comment;
