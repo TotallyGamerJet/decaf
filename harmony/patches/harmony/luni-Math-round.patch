@@ -1,0 +1,92 @@
+diff --git a/classlib/modules/luni/src/main/java/java/lang/Math.java b/classlib/modules/luni/src/main/java/java/lang/Math.java
+index 31513ed..23efee5 100644
+--- a/classlib/modules/luni/src/main/java/java/lang/Math.java
++++ b/classlib/modules/luni/src/main/java/java/lang/Math.java
+@@ -14,6 +14,10 @@
+  *  See the License for the specific language governing permissions and
+  *  limitations under the License.
+  */
++/*
++ * Modified for the media jvm package: round rounds exactly, as in later Java
++ * versions.
++ */
+ 
+ package java.lang;
+ 
+@@ -773,11 +777,11 @@ public final class Math {
+      * @return the closest integer to the argument.
+      */
+     public static long round(double d) {
+-        // check for NaN
+-        if (d != d) {
+-            return 0L;
+-        }
+-        return (long) floor(d + 0.5d);
++        // floor(d + 0.5) rounds wrongly where d + 0.5 is inexact, as for
++        // 0.49999999999999994. d - floor(d) is exact, and NaN gives 0.
++        double fl = floor(d);
++        long r = (long) fl;
++        return d - fl >= 0.5d ? r + 1 : r;
+     }
+ 
+     /**
+@@ -800,11 +804,9 @@ public final class Math {
+      * @return the closest integer to the argument.
+      */
+     public static int round(float f) {
+-        // check for NaN
+-        if (f != f) {
+-            return 0;
+-        }
+-        return (int) floor(f + 0.5f);
++        float fl = (float) floor(f);
++        int r = (int) fl;
++        return f - fl >= 0.5f ? r + 1 : r;
+     }
+ 
+     /**
+diff --git a/classlib/modules/luni/src/main/java/java/lang/StrictMath.java b/classlib/modules/luni/src/main/java/java/lang/StrictMath.java
+index 1e63f7c..0d3e0d7 100644
+--- a/classlib/modules/luni/src/main/java/java/lang/StrictMath.java
++++ b/classlib/modules/luni/src/main/java/java/lang/StrictMath.java
+@@ -14,6 +14,10 @@
+  *  See the License for the specific language governing permissions and
+  *  limitations under the License.
+  */
++/*
++ * Modified for the media jvm package: round rounds exactly, as in later Java
++ * versions.
++ */
+ 
+ package java.lang;
+ 
+@@ -769,10 +773,11 @@ public final class StrictMath {
+      * @return the closest integer to the argument.
+      */
+     public static long round(double d) {
+-        // check for NaN
+-        if (d != d)
+-            return 0L;
+-        return (long) Math.floor(d + 0.5d);
++        // floor(d + 0.5) rounds wrongly where d + 0.5 is inexact, as for
++        // 0.49999999999999994. d - floor(d) is exact, and NaN gives 0.
++        double fl = Math.floor(d);
++        long r = (long) fl;
++        return d - fl >= 0.5d ? r + 1 : r;
+     }
+ 
+     /**
+@@ -795,10 +800,9 @@ public final class StrictMath {
+      * @return the closest integer to the argument.
+      */
+     public static int round(float f) {
+-        // check for NaN
+-        if (f != f)
+-            return 0;
+-        return (int) Math.floor(f + 0.5f);
++        float fl = (float) Math.floor(f);
++        int r = (int) fl;
++        return f - fl >= 0.5f ? r + 1 : r;
+     }
+     
+     /**

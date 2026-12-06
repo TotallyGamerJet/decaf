@@ -23,6 +23,8 @@ const goLoaderName = "jvm/GoClassLoader"
 //
 //	public final class jvm.GoClassLoader extends java.lang.ClassLoader {
 //		protected native Class loadClass(String name, boolean resolve);
+//		protected native URL findResource(String name);
+//		protected native Enumeration findResources(String name);
 //	}
 func goLoaderClassFile() []byte {
 	b := binary.BigEndian.AppendUint32(nil, 0xcafebabe)
@@ -37,18 +39,26 @@ func goLoaderClassFile() []byte {
 		b = append(b, byte(TagClass))
 		b = binary.BigEndian.AppendUint16(b, name)
 	}
-	b = binary.BigEndian.AppendUint16(b, 7) // constant pool count
-	utf8(goLoaderName)                      // 1
-	class(1)                                // 2
-	utf8("java/lang/ClassLoader")           // 3
-	class(3)                                // 4
-	utf8("loadClass")                       // 5
+	b = binary.BigEndian.AppendUint16(b, 11) // constant pool count
+	utf8(goLoaderName)                       // 1
+	class(1)                                 // 2
+	utf8("java/lang/ClassLoader")            // 3
+	class(3)                                 // 4
+	utf8("loadClass")                        // 5
 	utf8("(Ljava/lang/String;Z)Ljava/lang/Class;")
+	utf8("findResource") // 7
+	utf8("(Ljava/lang/String;)Ljava/net/URL;")
+	utf8("findResources") // 9
+	utf8("(Ljava/lang/String;)Ljava/util/Enumeration;")
+	native := uint16(AccProtected | AccNative)
 	for _, v := range []uint16{
 		uint16(AccPublic | AccFinal | AccSuper), 2, 4,
-		0,                                            // interfaces
-		0,                                            // fields
-		1, uint16(AccProtected | AccNative), 5, 6, 0, // loadClass
+		0,                   // interfaces
+		0,                   // fields
+		3,                   // methods
+		native, 5, 6, 0,     // loadClass
+		native, 7, 8, 0,     // findResource
+		native, 9, 10, 0,    // findResources
 		0, // attributes
 	} {
 		b = binary.BigEndian.AppendUint16(b, v)
@@ -177,6 +187,43 @@ func (vm *VM) registerClassLoader(reg func(class, name, desc string, fn NativeFu
 			return v, err
 		}
 		return v, t.vm.classOfMirror(v.r).link(t)
+	})
+	reg(goLoaderName, "findResource", "(Ljava/lang/String;)Ljava/net/URL;", func(t *Thread, a []Value) (Value, error) {
+		l, _ := a[0].r.data.(*Loader)
+		if l == nil || a[1].r == nil {
+			return Null, nil
+		}
+		urls := l.resourceURLs(t.vm.GoString(a[1].r), true)
+		if len(urls) == 0 {
+			return Null, nil
+		}
+		o, err := t.newURL(urls[0])
+		return Ref(o), err
+	})
+	reg(goLoaderName, "findResources", "(Ljava/lang/String;)Ljava/util/Enumeration;", func(t *Thread, a []Value) (Value, error) {
+		l, _ := a[0].r.data.(*Loader)
+		var urls []string
+		if l != nil && a[1].r != nil {
+			urls = l.resourceURLs(t.vm.GoString(a[1].r), false)
+		}
+		vc, err := t.vm.boot.load(t, "java/util/Vector")
+		if err != nil {
+			return Value{}, err
+		}
+		vec, err := t.NewObject(vc, "()V")
+		if err != nil {
+			return Value{}, err
+		}
+		for _, u := range urls {
+			o, err := t.newURL(u)
+			if err != nil {
+				return Value{}, err
+			}
+			if _, err := t.CallVirtual(vec, "addElement", "(Ljava/lang/Object;)V", Ref(o)); err != nil {
+				return Value{}, err
+			}
+		}
+		return t.CallVirtual(vec, "elements", "()Ljava/util/Enumeration;")
 	})
 	reg("sun/reflect/Reflection", "getCallerClass", "(I)Ljava/lang/Class;", func(t *Thread, a []Value) (Value, error) {
 		// Frame 0 is getCallerClass itself, the top of the stack.

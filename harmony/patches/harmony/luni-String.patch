@@ -1,0 +1,63 @@
+diff --git a/classlib/modules/luni/src/main/java/java/lang/String.java b/classlib/modules/luni/src/main/java/java/lang/String.java
+index e18db71..554432f 100644
+--- a/classlib/modules/luni/src/main/java/java/lang/String.java
++++ b/classlib/modules/luni/src/main/java/java/lang/String.java
+@@ -14,6 +14,10 @@
+  *  See the License for the specific language governing permissions and
+  *  limitations under the License.
+  */
++/*
++ * Modified for the media jvm package: hashCode is a native method with no
++ * cache, which threads would race to write.
++ */
+ 
+ package java.lang;
+ 
+@@ -142,7 +146,6 @@ public final class String implements Serializable, Comparable<String>,
+ 
+     private final int count;
+ 
+-    private int hashCode;
+ 
+     private static Charset DefaultCharset;
+ 
+@@ -852,9 +855,7 @@ public final class String implements Serializable, Comparable<String>,
+         }
+         if (object instanceof String) {
+             String s = (String) object;
+-            int hash = hashCode;  // Single read on hashCodes as they may change
+-            int shash = s.hashCode;
+-            if (count != s.count || (hash != shash && hash != 0 && shash != 0)) {
++            if (count != s.count) {
+                 return false;
+             }
+             for (int i = 0; i < count; ++i) {
+@@ -1033,19 +1034,7 @@ public final class String implements Serializable, Comparable<String>,
+     }
+ 
+     @Override
+-    public int hashCode() {
+-        if (hashCode == 0) {
+-            if (count == 0) {
+-                return 0;
+-            }
+-            int hash = 0;
+-            for (int i = offset; i < count + offset; i++) {
+-                hash = value[i] + ((hash << 5) - hash);
+-            }
+-            hashCode = hash;
+-        }
+-        return hashCode;
+-    }
++    public native int hashCode();
+ 
+     /**
+      * Searches in this string for the first index of the specified character.
+@@ -1714,7 +1703,6 @@ public final class String implements Serializable, Comparable<String>,
+         } else {
+             s = new String(0, 1, new char[] { value });
+         }
+-        s.hashCode = value;
+         return s;
+     }
+ 

@@ -2,9 +2,9 @@
 
 The VM runs whatever bootstrap classes the embedder supplies; the tests use
 the minimal `testdata/rt`. A usable library, and later the BD-J stack
-(`bdj` → `jvm`), needs a real one. This note compares the candidates. Nothing
-has been vendored: the choice has licensing consequences for this
-Apache-2.0 repository and is the maintainer's to make.
+(`bdj` → `jvm`), needs a real one. This note compares the candidates. The choice,
+which had licensing consequences for this Apache-2.0 repository, was the
+maintainer's; it is recorded under Decision.
 
 What the VM needs from a library, whichever it is:
 
@@ -46,7 +46,14 @@ org.bluray) written separately; those are not in any of the four.
   could be vendored (as a subset) without changing the repository's terms,
   keeping its NOTICE file.
 
-## Recommendation
+## Decision
+
+The maintainer chose the Apache Harmony subset (December 2026), with
+ICU4J 4.8.2 (ICU license) for java.text, and Go natives instead of ICU in
+java.lang and java.util. It is package `jvm/harmony`; see PLAN.md, Class
+library, for what is done and what is left.
+
+## Recommendation (before the decision)
 
 Use Apache Harmony's classlib, cut down to the CDC/PBP API set the BD-J
 work needs, with the kernel classes written for this VM and its JNI natives
@@ -57,10 +64,6 @@ API fidelity to CDC/PBP matters more than license compatibility, phoneME
 Advanced is the closer match, but its license must be confirmed from its
 source first and it should be supplied by the embedder, not vendored.
 
-Until a choice is made, the remaining phase 10 items that depend on the
-library's internals (reflection natives, `java.lang.ref`, system
-properties, StrictMath) wait: their native names and object layouts differ
-between these libraries.
 
 ## Sources
 

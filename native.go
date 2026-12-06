@@ -135,6 +135,55 @@ func (t *Thread) NewObject(class *Class, desc string, args ...Value) (*Object, e
 	return obj, nil
 }
 
+// TypeClass returns the class of a field type (such as a field's or a
+// method parameter's descriptor) as class's defining loader resolves it,
+// loading it if needed.
+func (t *Thread) TypeClass(class *Class, ft FieldType) (*Class, error) {
+	c, err := class.definingLoader().typeClass(t, ft)
+	if err != nil {
+		return nil, t.vm.toJava(t, err)
+	}
+	return c, nil
+}
+
+// AllocObject makes an instance of class without running a constructor,
+// as JNI's AllocObject does, initializing the class first. The fields
+// have their default values.
+func (t *Thread) AllocObject(class *Class) (*Object, error) {
+	if class.flags&(AccInterface|AccAbstract) != 0 || class.elem != nil || class.prim != 0 {
+		return nil, t.vm.toJava(t, linkErrorf("java/lang/InstantiationException", "%s", class.JavaName()))
+	}
+	if err := class.initialize(t); err != nil {
+		return nil, t.vm.toJava(t, err)
+	}
+	obj, err := t.newObject(class)
+	if err != nil {
+		return nil, t.vm.toJava(t, err)
+	}
+	return obj, nil
+}
+
+// MonitorEnter locks the monitor of obj, as a synchronized block does,
+// blocking while another thread holds it.
+func (t *Thread) MonitorEnter(obj *Object) error {
+	if obj == nil {
+		return t.newThrowable("java/lang/NullPointerException", "")
+	}
+	return t.monitorEnter(obj)
+}
+
+// MonitorExit unlocks the monitor of obj once. It throws
+// IllegalMonitorStateException if the thread does not hold it.
+func (t *Thread) MonitorExit(obj *Object) error {
+	if obj == nil {
+		return t.newThrowable("java/lang/NullPointerException", "")
+	}
+	if err := t.monitorExit(obj); err != nil {
+		return t.vm.toJava(t, err)
+	}
+	return nil
+}
+
 // NewArray makes an array of n elements of the given component type, which
 // may be a primitive type.
 func (t *Thread) NewArray(elem *Class, n int) (*Object, error) {

@@ -1,0 +1,3 @@
+to stderr
+Exception in thread "main" java.lang.UnsupportedOperationException: uncaught at the end
+	at lib.Misc.main(Misc.java:219)

@@ -52,6 +52,7 @@ func (t *Thread) monitorAcquire(m *monitor, count int) error {
 	}
 	m.entrants = append(m.entrants, t)
 	m.mu.Unlock()
+	defer t.setState(stateBlocked)()
 	for {
 		err := t.parkUninterruptible()
 		m.mu.Lock()
@@ -148,7 +149,13 @@ func (t *Thread) wait(o *Object, timeout time.Duration) error {
 	}
 	m.mu.Unlock()
 
+	state := int32(stateWaiting)
+	if timeout > 0 {
+		state = stateTimedWaiting
+	}
+	running := t.setState(state)
 	err := t.park(timeout)
+	running()
 	if errors.Is(err, errInterrupted) {
 		err = nil // decided below
 	}

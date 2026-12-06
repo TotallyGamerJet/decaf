@@ -15,8 +15,10 @@ the coverage matrix. Keep it current when a phase lands.
   changes: StackMapTable and the type-checking verifier). Where later
   editions clarified behavior without changing it (method selection and
   overriding, §5.4.5/§5.4.6 of SE 8), the clarified rule is used and noted.
-- Everything in package `jvm`; no subpackages, no imports from this
-  repository.
+- The VM is package `jvm`, with no imports from this repository. The one
+  subpackage, `jvm/harmony`, is the class library (phase 10); it uses only
+  `jvm`'s exported API, and `jvm` does not import it. Both use only the
+  standard library.
 - Apache-2.0, SPDX headers as in the rest of the repository
   (`SPDX-FileCopyrightText: 2026 The Media Authors`).
 - Errors are values. Java exceptions travel as Java objects inside the
@@ -244,13 +246,36 @@ ExampleJARClassPath.
 
 ### Class library (phase 10)
 
-The VM runs with whatever bootstrap classes the caller supplies. Tests use a
-minimal library under `testdata/rt` (Object, String, Class, System,
-Throwable and the exceptions the VM throws, Thread, a PrintStream backed by
-a native). The evaluation of GNU Classpath, phoneME Advanced, Apache Harmony
-and the OpenJDK 6 library is in `CLASSLIB.md`; it recommends a CDC/PBP
-subset of Harmony's Apache-2.0 classlib. Nothing is vendored until the
-maintainer chooses.
+The VM runs with whatever bootstrap classes the caller supplies. Its own
+tests use a minimal library under `testdata/rt` (Object, String, Class,
+System, Throwable and the exceptions the VM throws, Thread, a PrintStream
+backed by a native). The evaluation of the candidates is in `CLASSLIB.md`;
+the maintainer chose Apache Harmony's classlib (java6 branch, commit
+724deb0), with ICU4J 4.8.2, as package `jvm/harmony`:
+
+- `harmony/gen.sh` fetches the pinned sources, applies `patches/`, adds
+  the kernel classes of `harmony/java` (Object, Class, Thread,
+  ClassLoader, System, Runtime, Throwable, the reflection and reference
+  classes, `org.apache.harmony.kernel.vm.*`, http/https and jvm: URL
+  handlers, the Go message-digest provider) and compiles everything with
+  JDK 8 to version 50, into `harmony.jar` and `icu4j.jar`, which the
+  package embeds.
+- The kernel natives that need the VM's internals (reflection,
+  annotations, generic signatures, stack walking for access control,
+  `Unsafe`-style field access and CAS, `java.lang.ref` over `weak.Pointer`
+  and `runtime.AddCleanup`, thread states and parking, Proxy, resources
+  through jvm: URLs, system properties, `String.hashCode`) are in package
+  `jvm` (kernel.go, reflect.go, atomics.go, annotations.go), registered
+  under Harmony's names. Shutdown hooks run through Harmony's
+  `java.lang.Shutdown` after the non-daemon threads end.
+- The library's natives (file system over `Options.FS`, simulated native
+  memory, zip, fdlibm Math/StrictMath, number conversion, ObjectAccessor
+  for serialization, digests, no-network and no-process stubs) are in
+  `jvm/harmony`.
+- ICU4J is still needed by java.lang.Character, String case mapping,
+  Locale, TimeZone, Calendar and Currency, besides java.text. The
+  maintainer's choice is Go natives for java.lang and java.util, with ICU
+  kept only behind java.text; that replacement is remaining work.
 
 ### Public API
 
@@ -280,7 +305,7 @@ classPath, jar, err := jvm.JARClassPath(fsys, "app.jar", jvm.JARLimits{})
 | 7 | Natives | implemented and tested (registry, reentrancy, UnsatisfiedLinkError, Go errors) |
 | 8 | Threads and monitors | done |
 | 9 | JAR loading | done |
-| 10 | Class-library evaluation and VM natives | pending |
+| 10 | Class library: Apache Harmony subset with Go natives (`jvm/harmony`) | in progress: runs the test programs identically to JDK 8; ICU still required outside java.text |
 | 11 | Conformance review, benchmarks, portability | pending |
 
 ## Coverage matrix
@@ -401,7 +426,8 @@ bit conversions, StrictMath.sqrt, Thread (currentThread, start0, isAlive,
 sleep, yield, interrupt0, isInterrupted, holdsLock, setPriority0),
 Shutdown.halt0, Runtime (availableProcessors, gc, memory), FileInputStream
 and FileOutputStream on file descriptors 0-2, and the `registerNatives` /
-`initIDs` no-ops.
+`initIDs` no-ops. Harmony's kernel natives are listed under Class library
+(phase 10).
 
 ## Testing
 
@@ -426,6 +452,16 @@ and FileOutputStream on file descriptors 0-2, and the `registerNatives` /
   signatures, bytecode decoding, verification (`FuzzVerifyCode`: code the
   verifier accepts must run, under limits, without an internal error), JAR
   archives and manifests.
+- `harmony/testdata`: programs exercising the class library (`src/lib`:
+  collections, text and regex, numbers, reflection and annotations, I/O,
+  serialization and zip, files, threads and java.util.concurrent,
+  java.text, system services), compiled against `harmony.jar` so they
+  cannot use post-Java-6 APIs, with the output JDK 8 gives in an empty
+  working directory (`harmony/testdata/gen.sh`). `harmony.TestPrograms`
+  runs them and the core `run/` programs on the Harmony library, each with
+  a fresh directory as its file system, and requires identical output.
+  `TestStrictMath` compares the fdlibm port bit for bit with JDK 8's
+  StrictMath on 16,000 recorded arguments (`testdata/strictmath`).
 - Platforms: `go test` (and `-race`) natively on darwin/arm64; js/wasm with
   `go_js_wasm_exec` (Node), all tests passing including threads and
   cancellation; the linux/amd64 test binary run in Docker (emulated);
@@ -436,11 +472,13 @@ and FileOutputStream on file descriptors 0-2, and the `registerNatives` /
 
 In order. Each item lists what "done" means.
 
-1. **Phase 10.** Evaluation written (`CLASSLIB.md`); waiting for the
-   maintainer's choice of library before vendoring anything. Then, for
-   that library: reflection natives, `java.lang.ref` with `weak.Pointer`,
-   `System.initProperties` from `Options.Properties`, fdlibm-exact
-   StrictMath (only `sqrt` is exact today).
+1. **Phase 10.** Harmony runs. Left: Go natives in place of ICU for
+   Character (Unicode 4.0 data as Java 6 has), String case mapping,
+   Locale, TimeZone (time/tzdata), Calendar and Currency, so that
+   `icu4j.jar` is needed only for java.text; then trim the ICU data the
+   remaining java.text use needs. Done means the programs still match
+   JDK 8 with `icu4j.jar` left off the boot class path except for
+   `lib.Formats`.
 2. **Phase 11.** Conformance matrix review, benchmarks (interpreter loop,
    calls, allocation), Windows and Linux runs on the Parallels VMs, the
    wasm example, and the remaining documentation.

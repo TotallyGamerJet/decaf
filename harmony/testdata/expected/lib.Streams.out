@@ -1,0 +1,30 @@
+47 fffffffe0000010000000000400921fb54442d183fc00000ffff01000e68c3a96c6c6fc080eda0bdedb88000610062
+-2 1099511627776 3.141592653589793 1.5 65535 true 8 ab -1
+a(1,2)0[b(3,4)0[c(5,6)0[]]] true [arr, big, date, int] [1, 2, 3] 0 1.25 41 BLOCKED [x, null]
+1 8683452581122892189
+NotSerializableException java.lang.Object
+1:line one|2:line two|3:line three|
+x=3\n2.5\nok
+xy
+-3:word -2:12.5 39:quoted -3:x 61:null -3:y 
+5 añ€😀
+68006900ac20
+6 -1
+piped
+7f4b2732 482924a0
+0 true true 5000 5000 true 0 true 5000
+1 true true 5000 5000 true 0 true 5000
+-1 true true 5000 5000 true 0 true 5000
+9 true true 5000 5000 true 0 true 5000
+35 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbb true
+DataFormatException
+true 1f8b0800
+dir/a.txt 8 false 11 - first entry
+b.bin 0 false 3 4b0bfd3b [7, 8, 9]
+15 16909060 BIG_ENDIAN -1 9 1.0 false
+1 2 6 -1 true
+buffer bu 4 2
+6 €uro UTF-8 ISO-8859-1 true true
+MalformedInput MalformedInputException
+a�b 1 [-2, -1, 0, 97, 0, 98]
+UnsupportedEncodingException NO-SUCH-CHARSET

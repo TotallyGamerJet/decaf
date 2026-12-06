@@ -14,6 +14,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+	"weak"
 )
 
 // Options configure a VM.
@@ -132,7 +133,9 @@ type VM struct {
 	internMu sync.Mutex
 	interned map[string]*Object
 
-	loaderMu sync.Mutex
+	loaderMu     sync.Mutex
+	nextLoaderID atomic.Int64
+	loaderIDs    map[int64]weak.Pointer[Loader] // Go loaders with a path (loaderMu)
 
 	hashState    atomic.Uint64
 	allocated    atomic.Int64
@@ -160,6 +163,7 @@ func NewVM(opts Options) (*VM, error) {
 		natives:  map[string]NativeFunc{},
 		interned: map[string]*Object{},
 		groups:   map[*threadGroup]bool{},
+		loaderIDs: map[int64]weak.Pointer[Loader]{},
 	}
 	if vm.stdin == nil {
 		vm.stdin = strings.NewReader("")
@@ -299,8 +303,15 @@ func (vm *VM) Run(ctx context.Context, mainClass string, args []string) error {
 	stop := context.AfterFunc(ctx, func() { g.stopAll(context.Cause(ctx)) })
 	defer stop()
 
+	exited := false
+	exit := func() {
+		if !exited {
+			exited = true
+			t.exit()
+		}
+	}
+	defer exit()
 	runErr := t.protect(func() error {
-		defer t.exit()
 		c, err := vm.app.load(t, internalName(mainClass))
 		if err != nil {
 			return vm.toJava(t, err)
@@ -318,8 +329,16 @@ func (vm *VM) Run(ctx context.Context, mainClass string, args []string) error {
 		if errors.As(err, &ex) {
 			t.uncaught(ex)
 		}
+		if t.obj != nil {
+			if err := t.exitJava(t.obj); err != nil {
+				return err
+			}
+		}
 		return err
 	})
+	// The main thread has ended, but stays attached to run the shutdown
+	// hooks once the other non-daemon threads have ended too.
+	t.alive.Store(false)
 	// Wait for the non-daemon threads.
 	for {
 		g.mu.Lock()
@@ -335,16 +354,40 @@ func (vm *VM) Run(ctx context.Context, mainClass string, args []string) error {
 		}
 	}
 	g.mu.Lock()
+	stoppedEarly := g.stopped != nil
+	g.mu.Unlock()
+	if !stoppedEarly {
+		// The class library's shutdown sequence, as the JDK's launcher
+		// runs it: shutdown hooks. System.exit runs it itself.
+		if sc := vm.boot.loaded("java/lang/Shutdown"); sc != nil {
+			if m := sc.DeclaredMethod("shutdown", "()V"); m != nil && m.IsStatic() {
+				err := t.protect(func() error {
+					_, err := t.Call(m)
+					var ex *Exception
+					if errors.As(err, &ex) {
+						t.uncaught(ex)
+						return nil
+					}
+					return err
+				})
+				if err != nil && runErr == nil {
+					runErr = err
+				}
+			}
+		}
+	}
+	exit()
+	g.mu.Lock()
 	stopped := g.stopped
 	g.mu.Unlock()
-	var exit *ExitError
-	if errors.As(stopped, &exit) {
-		if exit.Code == 0 {
+	var exitErr *ExitError
+	if errors.As(stopped, &exitErr) {
+		if exitErr.Code == 0 {
 			return nil
 		}
-		return exit
+		return exitErr
 	}
-	if errors.As(runErr, &exit) && exit.Code == 0 {
+	if errors.As(runErr, &exitErr) && exitErr.Code == 0 {
 		return nil
 	}
 	if runErr == nil && stopped != nil {

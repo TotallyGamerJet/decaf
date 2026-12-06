@@ -1,0 +1,68 @@
+--- a/classlib/modules/logging/src/main/java/java/util/logging/LogManager.java
++++ b/classlib/modules/logging/src/main/java/java/util/logging/LogManager.java
+@@ -14,6 +14,11 @@
+  * See the License for the specific language governing permissions and
+  * limitations under the License.
+  */
++/*
++ * Modified for the media jvm package: getLoggingMXBean throws
++ * UnsupportedOperationException, as its documentation says, instead of
++ * looking the bean up through JMX, which the library does not include.
++ */
+ 
+ package java.util.logging;
+ 
+@@ -24,7 +29,6 @@
+ import java.io.FileInputStream;
+ import java.io.IOException;
+ import java.io.InputStream;
+-import java.lang.management.ManagementFactory;
+ import java.lang.reflect.Method;
+ import java.security.AccessController;
+ import java.security.PrivilegedAction;
+@@ -38,9 +42,6 @@
+ import java.util.Set;
+ import java.util.StringTokenizer;
+ 
+-import javax.management.MBeanServer;
+-import javax.management.ObjectInstance;
+-import javax.management.ObjectName;
+ 
+ import org.apache.harmony.logging.internal.nls.Messages;
+ 
+@@ -150,34 +151,7 @@
+      * @return the {@code LoggingMXBean} instance
+      */
+     public static LoggingMXBean getLoggingMXBean() {
+-        try {
+-            ObjectName loggingMXBeanName = new ObjectName(LOGGING_MXBEAN_NAME);
+-            MBeanServer platformBeanServer = ManagementFactory
+-                    .getPlatformMBeanServer();
+-            Set<?> loggingMXBeanSet = platformBeanServer.queryMBeans(
+-                    loggingMXBeanName, null);
+-
+-            if (loggingMXBeanSet.size() != 1) {
+-                // logging.21=There Can Be Only One logging MX bean.
+-                throw new AssertionError(Messages.getString("logging.21")); //$NON-NLS-1$
+-            }
+-
+-            Iterator<?> i = loggingMXBeanSet.iterator();
+-            ObjectInstance loggingMXBeanOI = (ObjectInstance) i.next();
+-            String lmxbcn = loggingMXBeanOI.getClassName();
+-            Class<?> lmxbc = Class.forName(lmxbcn);
+-            Method giMethod = lmxbc.getDeclaredMethod("getInstance"); //$NON-NLS-1$
+-            giMethod.setAccessible(true);
+-            LoggingMXBean lmxb = (LoggingMXBean) giMethod.invoke(null,
+-                    new Object[] {});
+-
+-            return lmxb;
+-        } catch (Exception e) {
+-            // TODO
+-            // e.printStackTrace();
+-        }
+-        // logging.22=Exception occurred while getting the logging MX bean.
+-        throw new AssertionError(Messages.getString("logging.22")); //$NON-NLS-1$
++        throw new UnsupportedOperationException();
+     }
+ 
+     // FIXME: use weak reference to avoid heap memory leak

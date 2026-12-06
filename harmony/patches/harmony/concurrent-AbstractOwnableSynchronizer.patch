@@ -1,0 +1,25 @@
+diff --git a/classlib/modules/concurrent/src/main/java/java/util/concurrent/locks/AbstractOwnableSynchronizer.java b/classlib/modules/concurrent/src/main/java/java/util/concurrent/locks/AbstractOwnableSynchronizer.java
+index cc610d4..a913563 100644
+--- a/classlib/modules/concurrent/src/main/java/java/util/concurrent/locks/AbstractOwnableSynchronizer.java
++++ b/classlib/modules/concurrent/src/main/java/java/util/concurrent/locks/AbstractOwnableSynchronizer.java
+@@ -3,6 +3,9 @@
+  * Expert Group and released to the public domain, as explained at
+  * http://creativecommons.org/licenses/publicdomain
+  */
++/*
++ * Modified for the media jvm package: exclusiveOwnerThread is volatile.
++ */
+ 
+ package java.util.concurrent.locks;
+ 
+@@ -32,7 +35,9 @@ public abstract class AbstractOwnableSynchronizer
+     /**
+      * The current owner of exclusive mode synchronization.
+      */
+-    private transient Thread exclusiveOwnerThread;
++    // Volatile in the media jvm package: locks read it without holding
++    // them, a race that would be a data race in Go.
++    private transient volatile Thread exclusiveOwnerThread;
+ 
+     /**
+      * Sets the thread that currently owns exclusive access. A

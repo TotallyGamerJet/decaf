@@ -1,0 +1,116 @@
+--- a/com/ibm/icu/text/Bidi.java
++++ b/com/ibm/icu/text/Bidi.java
+@@ -4,6 +4,12 @@
+ *   Corporation and others.  All Rights Reserved.
+ *******************************************************************************
+ */
++
++/*
++ * Modified for the media jvm package: setPara(AttributedCharacterIterator)
++ * finds the java.awt.font attributes by reflection, so that the class does
++ * not need AWT.
++ */
+ 
+ /* FOOD FOR THOUGHT: currently the reordering modes are a mixture of
+  * algorithm for direct BiDi, algorithm for inverse Bidi and the bizarre
+@@ -25,8 +31,6 @@
+ 
+ package com.ibm.icu.text;
+ 
+-import java.awt.font.NumericShaper;
+-import java.awt.font.TextAttribute;
+ import java.lang.reflect.Array;
+ import java.text.AttributedCharacterIterator;
+ import java.util.Arrays;
+@@ -3541,11 +3545,11 @@
+     public void setPara(AttributedCharacterIterator paragraph)
+     {
+         byte paraLvl;
+-        Boolean runDirection = (Boolean) paragraph.getAttribute(TextAttribute.RUN_DIRECTION);
++        Boolean runDirection = (Boolean) TextAttributes.get(paragraph, TextAttributes.RUN_DIRECTION);
+         if (runDirection == null) {
+             paraLvl = LEVEL_DEFAULT_LTR;
+         } else {
+-            paraLvl = (runDirection.equals(TextAttribute.RUN_DIRECTION_LTR)) ?
++            paraLvl = (runDirection.equals(TextAttributes.RUN_DIRECTION_LTR)) ?
+                         LTR : RTL;
+         }
+ 
+@@ -3557,7 +3561,7 @@
+         char ch = paragraph.first();
+         while (ch != AttributedCharacterIterator.DONE) {
+             txt[i] = ch;
+-            Integer embedding = (Integer) paragraph.getAttribute(TextAttribute.BIDI_EMBEDDING);
++            Integer embedding = (Integer) TextAttributes.get(paragraph, TextAttributes.BIDI_EMBEDDING);
+             if (embedding != null) {
+                 byte level = embedding.byteValue();
+                 if (level == 0) {
+@@ -3574,13 +3578,66 @@
+             ++i;
+         }
+ 
+-        NumericShaper shaper = (NumericShaper) paragraph.getAttribute(TextAttribute.NUMERIC_SHAPING);
++        Object shaper = TextAttributes.get(paragraph, TextAttributes.NUMERIC_SHAPING);
+         if (shaper != null) {
+-            shaper.shape(txt, 0, len);
++            TextAttributes.shape(shaper, txt, len);
+         }
+         setPara(txt, paraLvl, lvls);
+     }
+ 
++    /*
++     * The java.awt.font.TextAttribute keys setPara reads, null if the class
++     * library has no AWT, in which case no text can carry them.
++     */
++    private static final class TextAttributes {
++        static final Object RUN_DIRECTION, RUN_DIRECTION_LTR, BIDI_EMBEDDING, NUMERIC_SHAPING;
++        static {
++            Object[] v = new Object[4];
++            try {
++                Class<?> c = Class.forName("java.awt.font.TextAttribute");
++                String[] names = { "RUN_DIRECTION", "RUN_DIRECTION_LTR", "BIDI_EMBEDDING", "NUMERIC_SHAPING" };
++                for (int i = 0; i < names.length; i++) {
++                    v[i] = c.getField(names[i]).get(null);
++                }
++            } catch (ClassNotFoundException e) {
++                // No AWT.
++            } catch (NoSuchFieldException e) {
++                throw new LinkageError(e.toString());
++            } catch (IllegalAccessException e) {
++                throw new LinkageError(e.toString());
++            }
++            RUN_DIRECTION = v[0];
++            RUN_DIRECTION_LTR = v[1];
++            BIDI_EMBEDDING = v[2];
++            NUMERIC_SHAPING = v[3];
++        }
++
++        static Object get(AttributedCharacterIterator text, Object key) {
++            return key == null ? null : text.getAttribute((AttributedCharacterIterator.Attribute) key);
++        }
++
++        // shape calls NumericShaper.shape(text, 0, len).
++        static void shape(Object shaper, char[] text, int len) {
++            try {
++                shaper.getClass().getMethod("shape", char[].class, int.class, int.class)
++                        .invoke(shaper, text, Integer.valueOf(0), Integer.valueOf(len));
++            } catch (java.lang.reflect.InvocationTargetException e) {
++                Throwable t = e.getCause();
++                if (t instanceof RuntimeException) {
++                    throw (RuntimeException) t;
++                }
++                if (t instanceof Error) {
++                    throw (Error) t;
++                }
++                throw new RuntimeException(t);
++            } catch (NoSuchMethodException e) {
++                throw new LinkageError(e.toString());
++            } catch (IllegalAccessException e) {
++                throw new LinkageError(e.toString());
++            }
++        }
++    }
++
+     /**
+      * Specify whether block separators must be allocated level zero,
+      * so that successive paragraphs will progress from left to right.

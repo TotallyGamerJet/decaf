@@ -11,6 +11,7 @@ import (
 	"io/fs"
 	"strings"
 	"sync"
+	"weak"
 )
 
 // A Loader is a class loader (JVMS §5.3). Every class is defined by one
@@ -23,6 +24,7 @@ import (
 // and those load classes by calling the Java object's loadClass method.
 type Loader struct {
 	vm     *VM
+	id     int64 // names the loader in the jvm: URLs of its resources
 	name   string
 	parent *Loader // nil for the bootstrap loader and Java loaders
 	path   []fs.FS // where a Go-side loader finds class files
@@ -43,8 +45,14 @@ type loading struct {
 }
 
 func newLoader(vm *VM, name string, parent *Loader, path []fs.FS) *Loader {
-	return &Loader{vm: vm, name: name, parent: parent, path: path,
+	l := &Loader{vm: vm, id: vm.nextLoaderID.Add(1), name: name, parent: parent, path: path,
 		classes: map[string]*Class{}, pending: map[string]*loading{}}
+	if len(path) > 0 {
+		vm.loaderMu.Lock()
+		vm.loaderIDs[l.id] = weak.Make(l)
+		vm.loaderMu.Unlock()
+	}
+	return l
 }
 
 // Name returns a description of the loader for messages.
@@ -676,6 +684,32 @@ func (lc *loaderConstraints) record(l *Loader, c *Class) error {
 			return linkErrorf("java/lang/LinkageError", "loader constraint violation: loader %s loaded a different class for %s", l.name, c.JavaName())
 		}
 		s.class = c
+	}
+	return nil
+}
+
+// loaderByID returns the Go loader with the given id, or nil if there is
+// none or it has been collected.
+func (vm *VM) loaderByID(id int64) *Loader {
+	vm.loaderMu.Lock()
+	defer vm.loaderMu.Unlock()
+	wp, ok := vm.loaderIDs[id]
+	if !ok {
+		return nil
+	}
+	l := wp.Value()
+	if l == nil {
+		delete(vm.loaderIDs, id)
+	}
+	return l
+}
+
+// loaded returns the class name if l has defined it, without loading it.
+func (l *Loader) loaded(name string) *Class {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if c := l.classes[name]; c != nil && c.loader == l {
+		return c
 	}
 	return nil
 }

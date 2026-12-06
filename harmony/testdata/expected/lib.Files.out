@@ -1,0 +1,22 @@
+false true true true false false true [a]
+work/hello.txt hello.txt work false false 0 hello.txt
+true true 13 true [héllo, file
+]
+11 appended line null
+sum 30 [a, hello.txt, nums.txt]
+17 17
+-2 raf -1
+[17, 127, 51, 68, -1, -1] 6
+10
+12 12 12
+8 2 3
+8 1 -1 8
+1 99
+27 27
+true false true true
+false true false false [a, chan.bin, copy.txt, data.bin, nums.txt]
+[chan.bin, data.bin] 1 null
+FileNotFoundException
+FileNotFoundException on write
+true true 0 true
+true true true [chan.bin, copy.txt, data.bin, nums.txt]

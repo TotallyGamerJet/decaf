@@ -52,6 +52,7 @@ type Thread struct {
 	parkCh      chan struct{}
 	interrupted atomic.Bool
 	alive       atomic.Bool
+	state       atomic.Int32 // what the thread is blocked in, for Thread.getState0
 	done        chan struct{} // closed when a started thread ends
 	group       *threadGroup
 }

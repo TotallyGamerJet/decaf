@@ -1,0 +1,20 @@
+sum 1399860000
+ExecutionException: java.lang.IllegalStateException: task failed
+xxyyzz
+true true true
+3000 748500 3000 3000 50 true 1 6
+queue sum 55 TERMINATED false
+waiter WAITING true
+waiter TERMINATED
+interrupted false
+true false
+parked and released 0
+main value init-child inherited
+wmn false
+handler: grouped in group tg
+tg main main 5 false
+scheduled
+[1, 2, 3, 10, 20, 30] {a=1, b=2} 120 4 Exchanger
+main done
+last non-daemon thread done
+shutdown hook ran

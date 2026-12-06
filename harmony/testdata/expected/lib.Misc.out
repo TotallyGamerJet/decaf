@@ -1,0 +1,49 @@
+1 / : default true en UTF-8
+v v null false 7
+true true
+[1, 1, 2, 3, 4]
+ArrayStoreException
+ArrayStoreException java.lang.String
+first line ü | second line
+true true true
+102 1 true
+{a=onecontinued, b=two, unicode=é}
+Hi there base value en_US
+java.lang.RuntimeException: wrapped
+	at lib.Misc.wrap(Misc.java:35)
+	at lib.Misc.main(Misc.java:78)
+Caused by: java.lang.IllegalStateException: bottom
+	at lib.Misc.deep(Misc.java:26)
+	at lib.Misc.deep(Misc.java:28)
+	at lib.Misc.deep(Misc.java:28)
+	at lib.Misc.deep(Misc.java:28)
+	at lib.Misc.wrap(Misc.java:33)
+	... 1 more
+lib.Misc wrap Misc.java 35 6
+java.lang.Throwable: custom
+	at a.B.c(B.java:10)
+	at d.E.f(Native Method)
+ClassCastException
+NegativeArraySizeException
+NullPointerException null
+ArithmeticException / by zero
+StringIndexOutOfBoundsException
+IndexOutOfBoundsException
+java.lang.Error: an error an error java.lang.Exception java.io.IOException: io
+9e107d9d372bb6826bd81d3542a419d6 2fd4e1c67a2d28fced849ee1bb76e7391b93eb12 MD5 20
+NoSuchAlgorithmException
+secure random 16
+privileged true
+http example.com 8080 /a/b/../c/./d.html q=1&r=  q=1&r=%20 frag http://user@example.com:8080/a/c/d.html?q=1&r=%20#frag http://user@example.com:8080/a/x?y true
+http example.com 81 80 /path/file.txt?x=y ref http://example.com:81/path/other.txt a+b%26c%3D%C3%A9 a b&c
+MalformedURLException
+127.0.0.1 10.1.2.3
+INFO:info;FINE:fine;WARNING:warn {0}; true 1000
+kept soft null false
+null kept
+1 1
+2 true true
+timer fired
+true true true
+different
+cached

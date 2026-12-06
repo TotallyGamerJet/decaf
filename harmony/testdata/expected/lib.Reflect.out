@@ -1,0 +1,27 @@
+lib.Reflect$Circle Circle java.lang.Object static true Reflect lib.Reflect lib true false true
+[lib.Reflect$Shape, java.lang.Comparable]
+[ void fail[][class java.io.IOException], private String secret[int, class java.lang.String][], public String name[][], public double area[][], public int compareTo[class lib.Reflect$Circle][], public static int count[][]]
+[private static int count, protected double radius, public final java.lang.String label]
+[lib.Reflect$Circle[], lib.Reflect$Circle[double]] 14 1
+12.566370614359172 1 Circle 2
+private method: IllegalAccessException
+n=7 null param
+3.0 3.0 28.274333882308138 radius field c
+IllegalArgumentException
+target: java.io.IOException: from fail
+wrong receiver
+NoSuchMethodException lib.Reflect$Circle.nope()
+a circle [3] FIELD java.lang.String Info 1 1 false
+none [1, 2] TYPE Object true false true
+int[] true RUNTIME
+generic true [T] java.util.List<T>
+[java.util.Map<java.lang.String, ? super T>, T[]] [interface lib.Reflect$Shape, java.lang.Comparable<lib.Reflect$Circle>]
+42.0 proxy Proxy! 7 true [area, name, toString, hashCode, equals] true true
+[MERCURY, home] EARTH Planet false true -1 [MERCURY, home] 5.976E24
+no PLUTO
+3 5 [I 3 [I [[Ljava.lang.String; String[] int int void true true
+AIOOBE
+lib.Reflect$2 true true main java.lang.Thread java.util.Map$Entry
+[Circle, Info, Invisible, Planet, Shape]
+CNFE lib.Missing
+class java.lang.String null true null

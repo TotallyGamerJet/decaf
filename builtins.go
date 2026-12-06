@@ -250,6 +250,7 @@ func (vm *VM) registerBuiltins() {
 
 	vm.registerStdio(reg)
 	vm.registerClassLoader(reg)
+	vm.registerKernel(reg)
 }
 
 // modifiers returns the flags Class.getModifiers reports.
@@ -500,7 +501,7 @@ func (t *Thread) runThread(obj *Object) {
 		if errors.As(err, &ex) {
 			t.uncaught(ex)
 		}
-		return nil
+		return t.exitJava(obj)
 	})
 	if err != nil {
 		t.vm.reportInternal(t, err)
@@ -511,6 +512,23 @@ func (t *Thread) runThread(obj *Object) {
 		t.notify(obj, true) //nolint:errcheck // this thread holds the monitor
 		t.monitorExit(obj)  //nolint:errcheck
 	}
+}
+
+// exitJava runs the class library's Thread.exit, if it has one, which
+// takes the ended thread out of its group. An exception it throws is
+// reported as uncaught.
+func (t *Thread) exitJava(obj *Object) error {
+	m := obj.class.lookupMethod("exit", "()V")
+	if m == nil || m.IsStatic() || m.class.loader != t.vm.boot || m.class.name != "java/lang/Thread" {
+		return nil
+	}
+	_, err := t.invoke(m, []Value{Ref(obj)})
+	var ex *Exception
+	if errors.As(err, &ex) {
+		t.uncaught(ex)
+		return nil
+	}
+	return err
 }
 
 // uncaught handles an exception that ended a thread: the class library's
@@ -555,6 +573,7 @@ func (t *Thread) sleep(ms int64) error {
 	}
 	d := time.Duration(min(ms, math.MaxInt64/int64(time.Millisecond))) * time.Millisecond
 	deadline := time.Now().Add(d)
+	defer t.setState(stateTimedWaiting)()
 	for {
 		left := time.Until(deadline)
 		if left <= 0 && ms > 0 {

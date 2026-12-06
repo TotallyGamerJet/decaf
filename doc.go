@@ -13,6 +13,8 @@
 // A [VM] is made with [NewVM] from [Options]: the boot class path, which
 // must hold a Java class library (java/lang/Object and the classes the VM
 // needs), the application class path, the standard streams and [Limits].
+// Package [codeberg.org/totallygamerjet/media/jvm/harmony] is such a
+// library, with its natives.
 // Class paths are [io/fs.FS] values, so classes can come from a directory,
 // an embedded file system or memory. VMs are independent of each other: each
 // has its own loaders, classes, heap, threads and natives.
