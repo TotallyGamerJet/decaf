@@ -75,10 +75,11 @@
 //
 // # Regenerating
 //
-// gen.sh rebuilds harmony.jar and icu4j.jar from the pinned upstream
-// sources, the kernel classes in the java directory (written for this VM)
-// and the patches, with JDK 8 in Docker. testdata/gen.sh rebuilds the test
-// programs and their expected output.
+// "go generate ./harmony" rebuilds harmony.jar, icu4j.jar and tables.go
+// from the pinned upstream sources, the kernel classes in the java
+// directory (written for this VM) and the patches (internal/genlib), then
+// the test programs and their expected output (internal/gentestdata),
+// with a JDK 8 named by the JDK8 environment variable or in Docker.
 //
 // # License
 //

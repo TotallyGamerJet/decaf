@@ -20,7 +20,7 @@ import com.ibm.icu.util.UResourceBundle;
  * Dumps the ICU4J data that the Go natives of java.lang and java.util use
  * in place of ICU4J: Unicode character properties and case mappings, and
  * English locale, currency, week and time zone data. Run on ICU4J 4.8.2;
- * mktables turns the output into Go tables. Each line is a record kind
+ * genlib turns the output into Go tables. Each line is a record kind
  * followed by tab-separated fields.
  */
 public class Dump {

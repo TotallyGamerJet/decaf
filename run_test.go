@@ -105,7 +105,7 @@ func programs(t *testing.T) []program {
 			p.class, p.dir = class, "classes-old/"+v
 		}
 		if p.class == "run.Hello" {
-			p.args = []string{"one", "two words"} // as gen.sh passes them
+			p.args = []string{"one", "two words"} // as internal/gentestdata passes them
 		}
 		ps = append(ps, p)
 	}

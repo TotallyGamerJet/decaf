@@ -97,7 +97,7 @@ func TestPrograms(t *testing.T) {
 		}
 		var args []string
 		if class == "run.Hello" {
-			args = []string{"one", "two words"} // as gen.sh passes them
+			args = []string{"one", "two words"} // as internal/gentestdata passes them
 		}
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()

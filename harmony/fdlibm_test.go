@@ -26,7 +26,7 @@ var strictBinary = map[string]func(float64, float64) float64{
 }
 
 // TestStrictMath compares the fdlibm port with JDK 8's StrictMath, as
-// recorded by testdata/strictmath/gen.sh. Results must be identical,
+// recorded by internal/gentestdata. Results must be identical,
 // except that any NaN matches any NaN.
 func TestStrictMath(t *testing.T) {
 	data, err := os.ReadFile("testdata/strictmath/expected.txt")

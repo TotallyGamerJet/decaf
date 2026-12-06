@@ -53,6 +53,10 @@ they compare the VM's output with recorded JDK 8 output.
 go test ./...
 ```
 
+`go generate ./...` rebuilds the embedded class library and every test
+fixture from pinned sources with JDK 8: the one `$JDK8` names, or else in
+Docker.
+
 ## License
 
 Apache License 2.0 ([LICENSE](LICENSE)). The embedded class library is

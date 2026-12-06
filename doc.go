@@ -95,12 +95,13 @@
 //
 // The tests run on a minimal class library, testdata/rt, written for them;
 // it is not a usable Java library. The class files under testdata are
-// compiled from the Java sources there by testdata/gen.sh, which needs a
-// JDK 8 (named by the JDK8 environment variable) or Docker. JDK 8 is the
-// last javac that writes class files older than Java 6 and the jsr/ret
-// instructions that compilers of that time used. gen.sh also records what
-// the JDK's java command prints for each test program, in
-// testdata/expected, which the tests compare the VM's output with. The JARs
+// compiled from the Java sources there by internal/gentestdata ("go
+// generate ."), which needs a JDK 8 (named by the JDK8 environment
+// variable) or Docker. JDK 8 is the last javac that writes class files
+// older than Java 6 and the jsr/ret instructions that compilers of that
+// time used. It also records what the JDK's java command prints for each
+// test program, in testdata/expected, which the tests compare the VM's
+// output with. The JARs
 // in testdata/jars are built from those class files by the tests themselves
 // ("go test -run TestJARFixtures -update").
 package decaf

@@ -13,7 +13,7 @@ import (
 )
 
 // javapCases pairs each class file with the javap -c -p listing that
-// testdata/gen.sh made of it.
+// internal/gentestdata made of it.
 func javapCases(t *testing.T) map[string]string {
 	t.Helper()
 	cases := map[string]string{}

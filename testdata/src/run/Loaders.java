@@ -4,7 +4,7 @@
 package run;
 
 // Loaders defines classes with Java class loaders from the class files in
-// Blobs (compiled by gen.sh from src/blob) and checks loading, delegation,
+// Blobs (compiled by gentestdata from src/blob) and checks loading, delegation,
 // definition errors, class circularity, loader constraints, the access
 // checks of linking and handlers for missing exception classes, which
 // need class files compiled against other versions of the classes they
