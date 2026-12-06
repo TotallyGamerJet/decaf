@@ -1,0 +1,357 @@
+diff --git a/classlib/modules/luni/src/main/java/java/util/SimpleTimeZone.java b/classlib/modules/luni/src/main/java/java/util/SimpleTimeZone.java
+index 521ea15..b434d95 100644
+--- a/classlib/modules/luni/src/main/java/java/util/SimpleTimeZone.java
++++ b/classlib/modules/luni/src/main/java/java/util/SimpleTimeZone.java
+@@ -14,6 +14,12 @@
+  *  See the License for the specific language governing permissions and
+  *  limitations under the License.
+  */
++/*
++ * Modified for the media jvm package: the offsets come from the rules of
++ * the zone, in place of ICU4J's zone of the same ID; the time modes of the
++ * rules are kept apart from their kinds, and serialized; setStartYear does
++ * not turn on daylight time.
++ */
+ 
+ package java.util;
+ 
+@@ -21,10 +27,9 @@ import java.io.IOException;
+ import java.io.ObjectInputStream;
+ import java.io.ObjectOutputStream;
+ import java.io.ObjectStreamField;
+-import java.security.AccessController;
+-import java.security.PrivilegedAction;
+ 
+ import org.apache.harmony.luni.internal.nls.Messages;
++import org.apache.harmony.luni.internal.util.ZoneInfo.Days;
+ 
+ /**
+  * {@code SimpleTimeZone} is a concrete subclass of {@code TimeZone}
+@@ -43,14 +48,7 @@ import org.apache.harmony.luni.internal.nls.Messages;
+ public class SimpleTimeZone extends TimeZone {
+ 
+     private static final long serialVersionUID = -403250971215465050L;
+-    
+-    private static com.ibm.icu.util.TimeZone getICUTimeZone(final String name){
+-        return AccessController.doPrivileged(new PrivilegedAction<com.ibm.icu.util.TimeZone>(){
+-            public com.ibm.icu.util.TimeZone run() {
+-                return com.ibm.icu.util.TimeZone.getTimeZone(name);
+-            }
+-        });
+-    }
++
+ 
+     private int rawOffset;
+ 
+@@ -88,9 +86,10 @@ public class SimpleTimeZone extends TimeZone {
+ 
+     private int dstSavings = 3600000;
+ 
+-    private final transient com.ibm.icu.util.TimeZone icuTZ;
+ 
+-    private final transient boolean isSimple;
++    // The time modes of the start and end rules: WALL_TIME, STANDARD_TIME
++    // or UTC_TIME.
++    private int startTimeMode = WALL_TIME, endTimeMode = WALL_TIME;
+ 
+     /**
+      * Constructs a {@code SimpleTimeZone} with the given base time zone offset from GMT
+@@ -107,14 +106,6 @@ public class SimpleTimeZone extends TimeZone {
+     public SimpleTimeZone(int offset, final String name) {
+         setID(name);
+         rawOffset = offset;
+-        icuTZ = getICUTimeZone(name); 
+-        if (icuTZ instanceof com.ibm.icu.util.SimpleTimeZone) {
+-            isSimple = true;
+-            icuTZ.setRawOffset(offset);
+-        } else {
+-            isSimple = false;
+-        }
+-        useDaylight = icuTZ.useDaylightTime();
+     }
+ 
+     /**
+@@ -238,17 +229,6 @@ public class SimpleTimeZone extends TimeZone {
+     public SimpleTimeZone(int offset, String name, int startMonth,
+             int startDay, int startDayOfWeek, int startTime, int endMonth,
+             int endDay, int endDayOfWeek, int endTime, int daylightSavings) {
+-        icuTZ = getICUTimeZone(name);
+-        if (icuTZ instanceof com.ibm.icu.util.SimpleTimeZone) {
+-            isSimple = true;
+-            com.ibm.icu.util.SimpleTimeZone tz = (com.ibm.icu.util.SimpleTimeZone)icuTZ;
+-            tz.setRawOffset(offset);
+-            tz.setStartRule(startMonth, startDay, startDayOfWeek, startTime);
+-            tz.setEndRule(endMonth, endDay, endDayOfWeek, endTime);
+-            tz.setDSTSavings(daylightSavings);
+-        } else {
+-            isSimple = false;
+-        }
+         setID(name);
+         rawOffset = offset;
+         if (daylightSavings <= 0) {
+@@ -259,8 +239,6 @@ public class SimpleTimeZone extends TimeZone {
+ 
+         setStartRule(startMonth, startDay, startDayOfWeek, startTime);
+         setEndRule(endMonth, endDay, endDayOfWeek, endTime);
+-        
+-        useDaylight = daylightSavings > 0 || icuTZ.useDaylightTime();
+     }
+ 
+     /**
+@@ -313,11 +291,14 @@ public class SimpleTimeZone extends TimeZone {
+             int startDay, int startDayOfWeek, int startTime, int startTimeMode,
+             int endMonth, int endDay, int endDayOfWeek, int endTime,
+             int endTimeMode, int daylightSavings) {
+-
+         this(offset, name, startMonth, startDay, startDayOfWeek, startTime,
+                 endMonth, endDay, endDayOfWeek, endTime, daylightSavings);
+-        startMode = startTimeMode;
+-        endMode = endTimeMode;
++        if (startTimeMode < WALL_TIME || startTimeMode > UTC_TIME
++                || endTimeMode < WALL_TIME || endTimeMode > UTC_TIME) {
++            throw new IllegalArgumentException();
++        }
++        this.startTimeMode = startTimeMode;
++        this.endTimeMode = endTimeMode;
+     }
+ 
+     /**
+@@ -363,7 +344,8 @@ public class SimpleTimeZone extends TimeZone {
+                         && startTime == tz.startTime && endMonth == tz.endMonth
+                         && endDay == tz.endDay
+                         && endDayOfWeek == tz.endDayOfWeek
+-                        && endTime == tz.endTime && endMode == tz.endMode && dstSavings == tz.dstSavings));
++                        && endTime == tz.endTime && endMode == tz.endMode && dstSavings == tz.dstSavings
++                        && startTimeMode == tz.startTimeMode && endTimeMode == tz.endTimeMode));
+     }
+ 
+     @Override
+@@ -384,12 +366,15 @@ public class SimpleTimeZone extends TimeZone {
+         if (month != Calendar.FEBRUARY || day != 29 || !isLeapYear(year)) {
+             checkDay(month, day);
+         }
+-        return icuTZ.getOffset(era, year, month, day, dayOfWeek, time);
++        // The fields are local standard time.
++        long local = Days.of(era == GregorianCalendar.BC ? 1 - year : year,
++                month, day) * 86400000L + time;
++        return getOffset(local - rawOffset);
+     }
+ 
+     @Override
+     public int getOffset(long time) {
+-        return icuTZ.getOffset(time);
++        return inDaylight(time) ? rawOffset + dstSavings : rawOffset;
+     }
+ 
+     @Override
+@@ -433,12 +418,88 @@ public class SimpleTimeZone extends TimeZone {
+                 && startDayOfWeek == tz.startDayOfWeek
+                 && startTime == tz.startTime && endMonth == tz.endMonth
+                 && endDay == tz.endDay && endDayOfWeek == tz.endDayOfWeek
+-                && endTime == tz.endTime && endMode == tz.endMode;
++                && endTime == tz.endTime && endMode == tz.endMode
++                && startTimeMode == tz.startTimeMode && endTimeMode == tz.endTimeMode;
+     }
+ 
+     @Override
+     public boolean inDaylightTime(Date time) {
+-        return icuTZ.inDaylightTime(time);
++        return inDaylight(time.getTime());
++    }
++
++    /*
++     * Reports whether daylight time is in effect at a time, in milliseconds
++     * since the epoch.
++     */
++    private boolean inDaylight(long time) {
++        if (!useDaylight) {
++            return false;
++        }
++        long year = Days.yearOf(floorDiv(time + rawOffset, 86400000L));
++        if (year < startYear) {
++            return false;
++        }
++        long start = transition(year, startMonth, startMode, startDay,
++                startDayOfWeek, startTime, startTimeMode, 0);
++        long end = transition(year, endMonth, endMode, endDay, endDayOfWeek,
++                endTime, endTimeMode, dstSavings);
++        if (start < end) {
++            return time >= start && time < end;
++        }
++        // Daylight time spans the new year.
++        return time >= start || time < end;
++    }
++
++    /*
++     * Returns the time a rule takes effect in a year, in milliseconds since
++     * the epoch; savings is the daylight time in effect before it.
++     */
++    private long transition(long year, int month, int mode, int day,
++            int dayOfWeek, int millis, int timeMode, int savings) {
++        long first = Days.of(year, month, 1);
++        long date;
++        switch (mode) {
++        case DOM_MODE:
++            date = first + day - 1;
++            break;
++        case DOW_IN_MONTH_MODE:
++            if (day > 0) {
++                date = first + floorMod(dayOfWeek - Days.weekday(first), 7)
++                        + (day - 1) * 7L;
++            } else {
++                long last = (month == Calendar.DECEMBER ? Days.of(year + 1, 0, 1)
++                        : Days.of(year, month + 1, 1)) - 1;
++                date = last - floorMod(Days.weekday(last) - dayOfWeek, 7)
++                        + (day + 1) * 7L;
++            }
++            break;
++        case DOW_GE_DOM_MODE:
++            date = first + day - 1;
++            date += floorMod(dayOfWeek - Days.weekday(date), 7);
++            break;
++        default: // DOW_LE_DOM_MODE
++            date = first + day - 1;
++            date -= floorMod(Days.weekday(date) - dayOfWeek, 7);
++            break;
++        }
++        long t = date * 86400000L + millis;
++        switch (timeMode) {
++        case UTC_TIME:
++            return t;
++        case STANDARD_TIME:
++            return t - rawOffset;
++        default:
++            return t - rawOffset - savings;
++        }
++    }
++
++    private static long floorDiv(long a, long b) {
++        long q = a / b;
++        return (a % b != 0 && (a < 0) != (b < 0)) ? q - 1 : q;
++    }
++
++    private static long floorMod(long a, long b) {
++        return a - floorDiv(a, b) * b;
+     }
+ 
+     private boolean isLeapYear(int year) {
+@@ -531,10 +592,6 @@ public class SimpleTimeZone extends TimeZone {
+         endDayOfWeek = 0; // Initialize this value for hasSameRules()
+         endTime = time;
+         setEndMode();
+-        if (isSimple) {
+-            ((com.ibm.icu.util.SimpleTimeZone) icuTZ).setEndRule(month,
+-                    dayOfMonth, time);
+-        }
+     }
+ 
+     /**
+@@ -558,10 +615,6 @@ public class SimpleTimeZone extends TimeZone {
+         endDayOfWeek = dayOfWeek;
+         endTime = time;
+         setEndMode();
+-        if (isSimple) {
+-            ((com.ibm.icu.util.SimpleTimeZone) icuTZ).setEndRule(month, day,
+-                    dayOfWeek, time);
+-        }
+     }
+ 
+     /**
+@@ -587,10 +640,6 @@ public class SimpleTimeZone extends TimeZone {
+         endDayOfWeek = -dayOfWeek;
+         endTime = time;
+         setEndMode();
+-        if (isSimple) {
+-            ((com.ibm.icu.util.SimpleTimeZone) icuTZ).setEndRule(month, day,
+-                    dayOfWeek, time, after);
+-        }
+     }
+ 
+     /**
+@@ -602,7 +651,6 @@ public class SimpleTimeZone extends TimeZone {
+     @Override
+     public void setRawOffset(int offset) {
+         rawOffset = offset;
+-        icuTZ.setRawOffset(offset);
+     }
+ 
+     private void setStartMode() {
+@@ -655,10 +703,6 @@ public class SimpleTimeZone extends TimeZone {
+         startDayOfWeek = 0; // Initialize this value for hasSameRules()
+         startTime = time;
+         setStartMode();
+-        if (isSimple) {
+-            ((com.ibm.icu.util.SimpleTimeZone) icuTZ).setStartRule(month,
+-                    dayOfMonth, time);
+-        }
+     }
+ 
+     /**
+@@ -682,10 +726,6 @@ public class SimpleTimeZone extends TimeZone {
+         startDayOfWeek = dayOfWeek;
+         startTime = time;
+         setStartMode();
+-        if (isSimple) {
+-            ((com.ibm.icu.util.SimpleTimeZone) icuTZ).setStartRule(month, day,
+-                    dayOfWeek, time);
+-        }
+     }
+ 
+     /**
+@@ -711,10 +751,6 @@ public class SimpleTimeZone extends TimeZone {
+         startDayOfWeek = -dayOfWeek;
+         startTime = time;
+         setStartMode();
+-        if (isSimple) {
+-            ((com.ibm.icu.util.SimpleTimeZone) icuTZ).setStartRule(month, day,
+-                    dayOfWeek, time, after);
+-        }
+     }
+ 
+     /**
+@@ -726,7 +762,6 @@ public class SimpleTimeZone extends TimeZone {
+      */
+     public void setStartYear(int year) {
+         startYear = year;
+-        useDaylight = true;
+     }
+ 
+     /**
+@@ -773,6 +808,7 @@ public class SimpleTimeZone extends TimeZone {
+             new ObjectStreamField("endDayOfWeek", Integer.TYPE), //$NON-NLS-1$
+             new ObjectStreamField("endMode", Integer.TYPE), //$NON-NLS-1$
+             new ObjectStreamField("endMonth", Integer.TYPE), //$NON-NLS-1$
++            new ObjectStreamField("endTimeMode", Integer.TYPE), //$NON-NLS-1$
+             new ObjectStreamField("endTime", Integer.TYPE), //$NON-NLS-1$
+             new ObjectStreamField("monthLength", byte[].class), //$NON-NLS-1$
+             new ObjectStreamField("rawOffset", Integer.TYPE), //$NON-NLS-1$
+@@ -782,6 +818,7 @@ public class SimpleTimeZone extends TimeZone {
+             new ObjectStreamField("startMode", Integer.TYPE), //$NON-NLS-1$
+             new ObjectStreamField("startMonth", Integer.TYPE), //$NON-NLS-1$
+             new ObjectStreamField("startTime", Integer.TYPE), //$NON-NLS-1$
++            new ObjectStreamField("startTimeMode", Integer.TYPE), //$NON-NLS-1$
+             new ObjectStreamField("startYear", Integer.TYPE), //$NON-NLS-1$
+             new ObjectStreamField("useDaylight", Boolean.TYPE), }; //$NON-NLS-1$
+ 
+@@ -816,7 +853,9 @@ public class SimpleTimeZone extends TimeZone {
+         fields.put("endTime", endTime); //$NON-NLS-1$
+         fields.put("monthLength", GregorianCalendar.DaysInMonth); //$NON-NLS-1$
+         fields.put("rawOffset", rawOffset); //$NON-NLS-1$
+-        fields.put("serialVersionOnStream", 1); //$NON-NLS-1$
++        fields.put("serialVersionOnStream", 2); //$NON-NLS-1$
++        fields.put("startTimeMode", startTimeMode); //$NON-NLS-1$
++        fields.put("endTimeMode", endTimeMode); //$NON-NLS-1$
+         fields.put("startDay", sStartDay); //$NON-NLS-1$
+         fields.put("startDayOfWeek", sStartDayOfWeek); //$NON-NLS-1$
+         fields.put("startMode", startMode); //$NON-NLS-1$
+@@ -856,6 +895,10 @@ public class SimpleTimeZone extends TimeZone {
+             }
+         } else {
+             dstSavings = fields.get("dstSavings", 0); //$NON-NLS-1$
++            if (fields.get("serialVersionOnStream", 0) >= 2) { //$NON-NLS-1$
++                startTimeMode = fields.get("startTimeMode", WALL_TIME); //$NON-NLS-1$
++                endTimeMode = fields.get("endTimeMode", WALL_TIME); //$NON-NLS-1$
++            }
+             if (useDaylight) {
+                 endMode = fields.get("endMode", 0); //$NON-NLS-1$
+                 startMode = fields.get("startMode", 0); //$NON-NLS-1$

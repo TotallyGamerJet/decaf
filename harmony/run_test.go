@@ -28,6 +28,12 @@ func newVM(t testing.TB, opts jvm.Options, classPath ...fs.FS) *jvm.VM {
 	if err != nil {
 		t.Fatal(err)
 	}
+	return newVMOn(t, boot, opts, classPath...)
+}
+
+// newVMOn is newVM with the given boot class path.
+func newVMOn(t testing.TB, boot []fs.FS, opts jvm.Options, classPath ...fs.FS) *jvm.VM {
+	t.Helper()
 	opts.BootClassPath = boot
 	opts.ClassPath = append(opts.ClassPath, classPath...)
 	vm, err := jvm.NewVM(opts)
@@ -95,39 +101,59 @@ func TestPrograms(t *testing.T) {
 		}
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
-			read := func(ext string) string {
-				b, err := os.ReadFile(base + ext)
-				if err != nil {
-					t.Fatal(err)
-				}
-				return string(b)
-			}
-			wantCode, err := strconv.Atoi(strings.TrimSpace(read(".exit")))
-			if err != nil {
-				t.Fatal(err)
-			}
-			var stdout, stderr bytes.Buffer
-			vm := newVM(t, jvm.Options{Stdout: &stdout, Stderr: &stderr}, os.DirFS(filepath.Join(root, dir)))
-			timeout := 2 * time.Minute
-			if d, err := time.ParseDuration(os.Getenv("JVM_PROGRAM_TIMEOUT")); err == nil {
-				timeout = d
-			}
-			ctx, cancel := context.WithTimeout(context.Background(), timeout)
-			defer cancel()
-			code, err := exitCode(vm.Run(ctx, class, args))
-			if err != nil {
-				t.Fatalf("Run: %v\nstdout:\n%s\nstderr:\n%s", err, stdout.String(), stderr.String())
-			}
-			if code != wantCode {
-				t.Errorf("exit status %d, want %d", code, wantCode)
-			}
-			if got, want := stdout.String(), read(".out"); got != want {
-				t.Errorf("stdout differs:\n%s", diff(got, want))
-			}
-			if got, want := stderr.String(), read(".err"); got != want {
-				t.Errorf("stderr differs:\n%s", diff(got, want))
-			}
+			runProgram(t, newVM, base, root, dir, class, args)
 		})
+	}
+}
+
+// TestWithoutICU runs a program that uses java.lang and java.util's
+// Unicode, locale, currency, calendar and time zone data on harmony.jar
+// alone: only java.text and what uses it need icu4j.jar.
+func TestWithoutICU(t *testing.T) {
+	boot, err := harmony.BootClassPath()
+	if err != nil {
+		t.Fatal(err)
+	}
+	harmonyOnly := func(t testing.TB, opts jvm.Options, classPath ...fs.FS) *jvm.VM {
+		return newVMOn(t, boot[:1], opts, classPath...)
+	}
+	runProgram(t, harmonyOnly, "testdata/expected/lib.Intl", "testdata", "classes", "lib.Intl", nil)
+}
+
+// runProgram runs class from root/dir on a VM from newVM and compares its
+// output and exit status with base.out, base.err and base.exit.
+func runProgram(t *testing.T, newVM func(testing.TB, jvm.Options, ...fs.FS) *jvm.VM, base, root, dir, class string, args []string) {
+	read := func(ext string) string {
+		b, err := os.ReadFile(base + ext)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b)
+	}
+	wantCode, err := strconv.Atoi(strings.TrimSpace(read(".exit")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	vm := newVM(t, jvm.Options{Stdout: &stdout, Stderr: &stderr}, os.DirFS(filepath.Join(root, dir)))
+	timeout := 2 * time.Minute
+	if d, err := time.ParseDuration(os.Getenv("JVM_PROGRAM_TIMEOUT")); err == nil {
+		timeout = d
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	code, err := exitCode(vm.Run(ctx, class, args))
+	if err != nil {
+		t.Fatalf("Run: %v\nstdout:\n%s\nstderr:\n%s", err, stdout.String(), stderr.String())
+	}
+	if code != wantCode {
+		t.Errorf("exit status %d, want %d", code, wantCode)
+	}
+	if got, want := stdout.String(), read(".out"); got != want {
+		t.Errorf("stdout differs:\n%s", diff(got, want))
+	}
+	if got, want := stderr.String(), read(".err"); got != want {
+		t.Errorf("stderr differs:\n%s", diff(got, want))
 	}
 }
 

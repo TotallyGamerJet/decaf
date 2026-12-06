@@ -1,0 +1,91 @@
+diff --git a/classlib/modules/luni/src/main/java/java/util/Currency.java b/classlib/modules/luni/src/main/java/java/util/Currency.java
+index 8de70d9..31f6478 100644
+--- a/classlib/modules/luni/src/main/java/java/util/Currency.java
++++ b/classlib/modules/luni/src/main/java/java/util/Currency.java
+@@ -14,6 +14,12 @@
+  *  See the License for the specific language governing permissions and
+  *  limitations under the License.
+  */
++/*
++ * Modified for the media jvm package: currency data come from natives
++ * with ICU4J 4.8.2's data, in place of ICU4J; unknown codes are rejected,
++ * and a currency's symbol is its code except in locales of countries that
++ * use it, as in the JDK.
++ */
+ 
+ package java.util;
+ 
+@@ -52,12 +58,13 @@ public final class Currency implements Serializable {
+      */
+     public static Currency getInstance(String currencyCode) {
+         Currency currency = codesToCurrencies.get(currencyCode);
+-
+         if (currency == null) {
++            if (digits(currencyCode) == Integer.MIN_VALUE) {
++                throw new IllegalArgumentException();
++            }
+             currency = new Currency(currencyCode);
+             codesToCurrencies.put(currencyCode, currency);
+         }
+-
+         return currency;
+     }
+ 
+@@ -72,19 +79,11 @@ public final class Currency implements Serializable {
+      *             if the locale's country is not a supported ISO 3166 Country.
+      */
+     public static Currency getInstance(Locale locale) {
+-        com.ibm.icu.util.Currency currency = null;
+-        currency = com.ibm.icu.util.Currency.getInstance(locale);
+-
+-        if (currency == null) {
++        String currencyCode = countryCurrency(locale.getCountry());
++        if (currencyCode == null) {
+             checkCountry(locale.getCountry());
+             return null;
+         }
+-        String currencyCode = currency.getCurrencyCode();
+-
+-        if (currencyCode.equals("None")) { //$NON-NLS-1$
+-            return null;
+-        }
+-
+         return getInstance(currencyCode);
+     }
+ 
+@@ -144,7 +143,8 @@ public final class Currency implements Serializable {
+         if (locale.getCountry().equals("")) { //$NON-NLS-1$
+             return currencyCode;
+         }
+-        return com.ibm.icu.util.Currency.getInstance(currencyCode).getSymbol(locale);
++        String symbol = symbol(currencyCode, locale.getLanguage(), locale.getCountry());
++        return symbol != null ? symbol : currencyCode;
+     }
+ 
+     /**
+@@ -156,7 +156,7 @@ public final class Currency implements Serializable {
+      * @return the default number of fraction digits for this currency.
+      */
+     public int getDefaultFractionDigits() {
+-        return com.ibm.icu.util.Currency.getInstance(currencyCode).getDefaultFractionDigits();
++        return digits(currencyCode);
+     }
+ 
+     /**
+@@ -169,6 +169,16 @@ public final class Currency implements Serializable {
+         return currencyCode;
+     }
+ 
++    // The default fraction digits of a currency, or Integer.MIN_VALUE if
++    // the code is not a currency's.
++    private static native int digits(String code);
++
++    // The code of a country's currency, or null.
++    private static native String countryCurrency(String country);
++
++    // The symbol of a currency in a locale, or null.
++    private static native String symbol(String code, String language, String country);
++
+     private Object readResolve() {
+         return getInstance(currencyCode);
+     }

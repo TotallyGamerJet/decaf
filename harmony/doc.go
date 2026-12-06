@@ -53,6 +53,21 @@
 // there are no ciphers, MACs or signature algorithms beyond Harmony's
 // SHA1withDSA.
 //
+// The Unicode data is that of Unicode 6.0 (ICU4J 4.8.2's), where JDK 8
+// has 6.2; Character.isLowerCase and isUpperCase follow Java 7 and later
+// in counting the Other_Lowercase and Other_Uppercase properties. Locale,
+// Currency and TimeZone display names are English, whatever the locale.
+// Time zones are those of Go's time package: the host's tz database
+// where it has one, else the copy built into Go (time/tzdata), so offsets
+// can differ from a JDK's with older or newer data. As in JDK 8, a local
+// time that such a zone's clocks show twice is taken as standard time,
+// and one they skip with the offset before the change.
+//
+// java.lang and java.util do not use ICU4J, so a VM can leave icu4j.jar
+// off its boot class path if its Java code uses no java.text, no
+// java.util.Formatter (String.format, printf) or Scanner, no
+// Date.toLocaleString and no java.net.IDN.
+//
 // Where Harmony deviated from the specification or from later Java
 // versions in ways programs notice, it is patched: see the patches
 // directory. The tests run the same programs on this library and on JDK 8

@@ -1,0 +1,103 @@
+diff --git a/classlib/modules/text/src/main/java/java/text/SimpleDateFormat.java b/classlib/modules/text/src/main/java/java/text/SimpleDateFormat.java
+index 7029771..26f0171 100644
+--- a/classlib/modules/text/src/main/java/java/text/SimpleDateFormat.java
++++ b/classlib/modules/text/src/main/java/java/text/SimpleDateFormat.java
+@@ -14,6 +14,11 @@
+  * See the License for the specific language governing permissions and
+  * limitations under the License.
+  */
++/*
++ * Modified for the media jvm package: the ICU4J format has the offsets of
++ * the calendar's zone itself (an ICUTimeZone), not ICU4J's zone of the
++ * same ID, and is given it again whenever the calendar's zone changes.
++ */
+ 
+ package java.text;
+ 
+@@ -23,6 +28,7 @@ import java.io.ObjectOutputStream;
+ import java.io.ObjectStreamField;
+ import java.util.Calendar;
+ import java.util.Date;
++import java.util.TimeZone;
+ import java.util.GregorianCalendar;
+ import java.util.Locale;
+ import java.util.Vector;
+@@ -318,6 +324,16 @@ public class SimpleDateFormat extends DateFormat {
+ 
+     private transient String tzId;
+ 
++    // The zone the ICU4J format was last given the offsets of.
++    private transient TimeZone icuZoneSource;
++
++    // Gives the ICU4J format the offsets of the calendar's zone.
++    private void setICUZone() {
++        icuZoneSource = calendar.getTimeZone();
++        tzId = icuZoneSource.getID();
++        icuFormat.setTimeZone(ICUTimeZone.of(icuZoneSource));
++    }
++
+     private transient com.ibm.icu.text.SimpleDateFormat icuFormat;
+ 
+     /**
+@@ -327,7 +343,7 @@ public class SimpleDateFormat extends DateFormat {
+     public SimpleDateFormat() {
+         this(Locale.getDefault());
+         icuFormat = new com.ibm.icu.text.SimpleDateFormat();
+-        icuFormat.setTimeZone(com.ibm.icu.util.TimeZone.getTimeZone(tzId));
++        setICUZone();
+         pattern = (String)getInternalField("pattern", icuFormat); //$NON-NLS-1$
+         formatData = new DateFormatSymbols(Locale.getDefault());
+     }
+@@ -446,7 +462,7 @@ public class SimpleDateFormat extends DateFormat {
+         this(Locale.getDefault());
+         validatePattern(template);
+         icuFormat = new com.ibm.icu.text.SimpleDateFormat(template, Locale.getDefault());
+-        icuFormat.setTimeZone(com.ibm.icu.util.TimeZone.getTimeZone(tzId));
++        setICUZone();
+         pattern = template;
+         formatData = (DateFormatSymbols) value.clone();
+     }
+@@ -480,7 +496,7 @@ public class SimpleDateFormat extends DateFormat {
+         this(locale);
+         validatePattern(template);
+         icuFormat = new com.ibm.icu.text.SimpleDateFormat(template, locale);
+-        icuFormat.setTimeZone(com.ibm.icu.util.TimeZone.getTimeZone(tzId));
++        setICUZone();
+         pattern = template;
+         formatData = new DateFormatSymbols(locale, icuFormat.getDateFormatSymbols());
+     }
+@@ -488,7 +504,7 @@ public class SimpleDateFormat extends DateFormat {
+     SimpleDateFormat(Locale locale, com.ibm.icu.text.SimpleDateFormat icuFormat){
+         this(locale);
+         this.icuFormat = icuFormat;
+-        this.icuFormat.setTimeZone(com.ibm.icu.util.TimeZone.getTimeZone(tzId));
++        this.setICUZone();
+         pattern = (String)Format.getInternalField("pattern", icuFormat); //$NON-NLS-1$
+         formatData = new DateFormatSymbols(locale);
+     }
+@@ -952,10 +968,8 @@ public class SimpleDateFormat extends DateFormat {
+     @Override
+     public StringBuffer format(Date date, StringBuffer buffer,
+             FieldPosition fieldPos) {
+-        String id = calendar.getTimeZone().getID();
+-        if (!tzId.equals(id)) {
+-            tzId = id;
+-            icuFormat.setTimeZone(com.ibm.icu.util.TimeZone.getTimeZone(tzId));
++        if (calendar.getTimeZone() != icuZoneSource) {
++            setICUZone();
+         }
+         // As ICU has its own implementation for DateFormat.Field, we need to
+         // pass an ICU instance of DateFormat.Field to the FieldPosition to get
+@@ -1075,10 +1089,8 @@ public class SimpleDateFormat extends DateFormat {
+      */
+     @Override
+     public Date parse(String string, ParsePosition position) {
+-        String id = calendar.getTimeZone().getID();
+-        if (!tzId.equals(id)) {
+-            tzId = id;
+-            icuFormat.setTimeZone(com.ibm.icu.util.TimeZone.getTimeZone(tzId));
++        if (calendar.getTimeZone() != icuZoneSource) {
++            setICUZone();
+         }
+         icuFormat.setLenient(calendar.isLenient());
+         return icuFormat.parse(string,position);

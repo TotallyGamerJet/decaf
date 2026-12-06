@@ -3,7 +3,8 @@
 # SPDX-FileCopyrightText: 2026 The Media Authors
 
 # Regenerates harmony.jar and icu4j.jar, the class library this package
-# embeds, from pinned upstream sources:
+# embeds, and tables.go, the data of the natives that stand in for ICU4J
+# in java.lang and java.util, from pinned upstream sources:
 #
 #   - Apache Harmony's class library (Java SE 6 branch) at HARMONY_COMMIT,
 #     the modules in MODULES, fetched with git into upstream/harmony;
@@ -14,8 +15,10 @@
 #   - the patches in patches/, applied to the upstream sources.
 #
 # The sources are compiled by javac from JDK 8 in Docker (JDK_IMAGE) to
-# class file version 50. Needs git, curl, patch, zip, unzip, shasum or
-# sha1sum, and docker. Run from anywhere; it works in this directory.
+# class file version 50. tables.go is made by internal/mktables from what
+# its Dump.java reads from ICU4J. Needs git, curl, patch, zip, unzip,
+# shasum or sha1sum, docker and go. Run from anywhere; it works in this
+# directory.
 #
 # Usage: ./gen.sh
 set -eu
@@ -57,7 +60,8 @@ com/ibm/icu/util/CalendarServiceShim
 com/ibm/icu/util/CurrencyServiceShim"
 # Upstream files left out, as grep patterns over their paths: they need
 # APIs outside the library (AWT, JNDI, XML, javax.tools, SSL, JMX) or
-# native code this VM does not provide (epoll).
+# native code this VM does not provide (epoll), or the patched classes no
+# longer use them (TimeZones).
 EXCLUDE="/protocol/https\{0,1\}/
 /java/net/SecureCacheResponse\.java
 /java/util/jar/Pack200\.java
@@ -69,7 +73,8 @@ EXCLUDE="/protocol/https\{0,1\}/
 /LdapPrincipal\.java
 /javax/annotation/processing/
 /javax/lang/model/
-/Epoll[A-Za-z]*\.java"
+/Epoll[A-Za-z]*\.java
+/java/util/TimeZones\.java"
 
 UP=upstream
 
@@ -171,7 +176,10 @@ for m in $MODULES $KERNEL_MODULES; do
 		done)
 	done
 done
-(cd $UP/icu4j-bin && find com -type f | while read -r f; do
+# Not the data of the ICU4J classes the library leaves out:
+# transliteration, spoof checking and StringPrep profiles but IDN's.
+(cd $UP/icu4j-bin && find com -type f ! -path '*/translit/*' ! -name confusables.cfu \
+	! \( -name 'rfc*.spp' ! -name rfc3491.spp \) | while read -r f; do
 	mkdir -p "$OLDPWD/$B/classes/$(dirname "$f")"
 	cp "$f" "$OLDPWD/$B/classes/$f"
 done)
@@ -191,3 +199,11 @@ cp $UP/harmony/classlib/NOTICE NOTICE
 cp $UP/icu4j/license.html ICU-LICENSE.html
 cp $UP/icu4j/unicode-license.txt ICU-UNICODE-LICENSE.txt
 echo "harmony.jar: $(wc -l <$B/core.list) files; icu4j.jar: $(wc -l <$B/icu.list) files"
+
+# The natives' tables, from ICU4J's data.
+mkdir -p $B/dump
+docker run --rm -v "$PWD:/h" -w /h $JDK_IMAGE sh -c \
+	"javac -nowarn -cp $UP/icu4j-$ICU_VERSION.jar -d $B/dump internal/mktables/Dump.java &&
+	java -cp $UP/icu4j-$ICU_VERSION.jar:$B/dump Dump >$B/dump.txt"
+go run ./internal/mktables $B/dump.txt tables.go
+echo "tables.go: $(wc -c <tables.go) bytes"

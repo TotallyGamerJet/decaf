@@ -1,0 +1,158 @@
+41 type=1 dir=0 num=10 digit=10,-1 lower=61 upper=41 title=41 010110100001111 char=same
+61 type=2 dir=0 num=10 digit=10,-1 lower=61 upper=41 title=41 010111000001111 char=same
+35 type=9 dir=3 num=5 digit=5,5 lower=35 upper=35 title=35 011010000000101 char=same
+24 type=26 dir=5 num=-1 digit=-1,-1 lower=24 upper=24 title=24 010000000001100 char=same
+5f type=23 dir=13 num=-1 digit=-1,-1 lower=5f upper=5f title=5f 010000000001101 char=same
+20 type=12 dir=12 num=-1 digit=-1,-1 lower=20 upper=20 title=20 010000001100000 char=same
+9 type=15 dir=11 num=-1 digit=-1,-1 lower=9 upper=9 title=9 010000000100000 char=same
+28 type=21 dir=13 num=-1 digit=-1,-1 lower=28 upper=28 title=28 110000000000000 char=same
+a0 type=12 dir=7 num=-1 digit=-1,-1 lower=a0 upper=a0 title=a0 010000001000000 char=same
+bd type=11 dir=13 num=-2 digit=-1,-1 lower=bd upper=bd title=bd 010000000000000 char=same
+e9 type=2 dir=0 num=-1 digit=-1,-1 lower=e9 upper=c9 title=c9 010111000001111 char=same
+df type=2 dir=0 num=-1 digit=-1,-1 lower=df upper=df title=df 010111000001111 char=same
+130 type=1 dir=0 num=-1 digit=-1,-1 lower=69 upper=130 title=130 010110100001111 char=same
+131 type=2 dir=0 num=-1 digit=-1,-1 lower=131 upper=49 title=49 010111000001111 char=same
+1c5 type=3 dir=0 num=-1 digit=-1,-1 lower=1c6 upper=1c4 title=1c5 010110010001111 char=same
+300 type=6 dir=8 num=-1 digit=-1,-1 lower=300 upper=300 title=300 010000000000101 char=same
+5d0 type=5 dir=1 num=-1 digit=-1,-1 lower=5d0 upper=5d0 title=5d0 010110000001111 char=same
+627 type=5 dir=2 num=-1 digit=-1,-1 lower=627 upper=627 title=627 010110000001111 char=same
+660 type=9 dir=6 num=0 digit=0,0 lower=660 upper=660 title=660 011010000000101 char=same
+f33 type=11 dir=0 num=-2 digit=-1,-1 lower=f33 upper=f33 title=f33 010000000000000 char=same
+200b type=16 dir=9 num=-1 digit=-1,-1 lower=200b upper=200b title=200b 010000000010101 char=same
+2028 type=13 dir=12 num=-1 digit=-1,-1 lower=2028 upper=2028 title=2028 010000001100000 char=same
+2163 type=10 dir=0 num=4 digit=-1,-1 lower=2173 upper=2163 title=2163 010000100001111 char=same
+ff21 type=1 dir=0 num=10 digit=10,-1 lower=ff41 upper=ff21 title=ff21 010110100001111 char=same
+d800 type=19 dir=0 num=-1 digit=-1,-1 lower=d800 upper=d800 title=d800 010000000000000 char=same
+e000 type=18 dir=0 num=-1 digit=-1,-1 lower=e000 upper=e000 title=e000 010000000000000 char=same
+378 type=0 dir=-1 num=-1 digit=-1,-1 lower=378 upper=378 title=378 000000000000000 char=same
+10400 type=1 dir=0 num=-1 digit=-1,-1 lower=10428 upper=10400 title=10400 010110100001111
+1d7ce type=9 dir=3 num=0 digit=0,0 lower=1d7ce upper=1d7ce title=1d7ce 011010000000101
+1f601 type=28 dir=13 num=-1 digit=-1,-1 lower=1f601 upper=1f601 title=1f601 010000000000000
+ffffffff type=0 dir=-1 num=-1 digit=-1,-1 lower=ffffffff upper=ffffffff title=ffffffff 000000000000000
+110000 type=0 dir=-1 num=-1 digit=-1,-1 lower=110000 upper=110000 title=110000 000000000000000
+digit radix 37: -1
+U 53 74 72 61 df 65 -> 53 54 52 41 53 53 45
+L 39f 394 39f 3a3 -> 3bf 3b4 3bf 3c2
+L 39f 394 39f 3a3 20 39f 394 39f 3a3 2e -> 3bf 3b4 3bf 3c2 20 3bf 3b4 3bf 3c2 2e
+L 3a3 -> 3c3
+L 41 3a3 27 3a3 -> 61 3c3 27 3c2
+U fb00 20 149 20 1f0 -> 46 46 20 2bc 4e 20 4a 30c
+L 130 -> 69 307
+L d801 dc00 d801 dc28 -> d801 dc28 d801 dc28
+U d801 dc00 d801 dc28 -> d801 dc00 d801 dc00
+L 4d 49 58 45 44 20 63 61 73 65 20 31 32 33 -> 6d 69 78 65 64 20 63 61 73 65 20 31 32 33
+U 4d 49 58 45 44 20 63 61 73 65 20 31 32 33 -> 4d 49 58 45 44 20 43 41 53 45 20 31 32 33
+U 1c5 -> 1c4
+L 1c5 -> 1c6
+tr L 54 49 54 4c 45 -> 74 131 74 6c 65
+tr U 74 69 74 6c 65 -> 54 130 54 4c 45
+tr L 49 307 -> 69
+tr L 49 300 307 -> 131 300 307
+tr L 130 -> 69
+lt L 49 300 -> 69 307 300
+lt L 4a 301 78 -> 6a 307 301 78
+lt L cc -> 69 307 300
+lt L 49 -> 69
+lt U 69 307 -> 49
+lt U 69 323 307 -> 49 323
+lt U 61 307 -> 41 307
+same: true false
+equalsIgnoreCase: true true
+[en_US] en|US| 'English (United States)' 'English' 'United States' '' iso3=eng USA
+[fr_FR] fr|FR| 'French (France)' 'French' 'France' '' iso3=fra FRA
+[de] de|| 'German' 'German' '' '' iso3=deu 
+[en_GB] en|GB| 'English (United Kingdom)' 'English' 'United Kingdom' '' iso3=eng GBR
+[iw_IL] iw|IL| 'Hebrew (Israel)' 'Hebrew' 'Israel' '' iso3=heb ISR
+[in] in|| 'Indonesian' 'Indonesian' '' '' iso3=ind 
+[ji] ji|| 'Yiddish' 'Yiddish' '' '' iso3=yid 
+[xx_YY_ZZZ] xx|YY|ZZZ 'xx (YY,ZZZ)' 'xx' 'YY' 'ZZZ' iso3= Couldn't find 3-letter language code for xx (ShortLanguage)  Couldn't find 3-letter country code for YY (ShortCountry)
+[_CA] |CA| 'Canada' '' 'Canada' '' iso3= CAN
+[en__V] en||V 'English (V)' 'English' '' 'V' iso3=eng 
+[en_us] en_us|| 'en_us' 'en_us' '' '' iso3= Couldn't find 3-letter language code for en_us (ShortLanguage) 
+[] || '' '' '' '' iso3= 
+equal: true 96636889
+countries: true
+languages: true
+available: true
+default: en_US
+en_US: USD USD 2 24 USD true
+ja_JP: JPY JPY 0 ffe5 JPY true
+de_DE: EUR EUR 2 20ac EUR true
+en_GB: GBP GBP 2 a3 GBP true
+en_AQ: none
+XYZ: IllegalArgumentException
+ZZ: IllegalArgumentException
+CHF 2 KWD 3
+en_US: 1 1
+de_DE: 2 4
+fr_FR: 2 4
+en_GB: 2 4
+en: 1 1
+fr: 2 4
+pt_BR: 1 1
+America/New_York: America/New_York raw=-18000000 dst=3600000 use=true -18000000 -14400000D -18000000 -18000000 -18000000 -14400000D -14400000D -18000000
+US/Eastern: US/Eastern raw=-18000000 dst=3600000 use=true -18000000 -14400000D -18000000 -18000000 -18000000 -14400000D -14400000D -18000000
+Europe/London: Europe/London raw=0 dst=3600000 use=true 0 3600000D 0 0 0 0 0 0
+Europe/Moscow: Europe/Moscow raw=10800000 dst=0 use=false 10800000 10800000 10800000 9017000 10800000 10800000 10800000 10800000
+Asia/Kolkata: Asia/Kolkata raw=19800000 dst=0 use=false 19800000 19800000 19800000 19270000 19800000 19800000 19800000 19800000
+Australia/Sydney: Australia/Sydney raw=36000000 dst=3600000 use=true 39600000D 36000000 36000000 36000000 39600000D 39600000D 39600000D 39600000D
+PST: PST raw=-28800000 dst=3600000 use=true -28800000 -25200000D -28800000 -28800000 -28800000 -28800000 -25200000D -25200000D
+EST: EST raw=-18000000 dst=0 use=false -18000000 -18000000 -18000000 -18000000 -18000000 -18000000 -18000000 -18000000
+UTC: UTC raw=0 dst=0 use=false 0 0 0 0 0 0 0 0
+GMT: GMT raw=0 dst=0 use=false 0 0 0 0 0 0 0 0
+GMT+05:30: GMT+05:30 raw=19800000 dst=0 use=false 19800000 19800000 19800000 19800000 19800000 19800000 19800000 19800000
+GMT+5: GMT+05:00 raw=18000000 dst=0 use=false 18000000 18000000 18000000 18000000 18000000 18000000 18000000 18000000
+GMT-0330: GMT-03:30 raw=-12600000 dst=0 use=false -12600000 -12600000 -12600000 -12600000 -12600000 -12600000 -12600000 -12600000
+Foo/Bar: GMT raw=0 dst=0 use=false 0 0 0 0 0 0 0 0
+Etc/GMT+5: Etc/GMT+5 raw=-18000000 dst=0 use=false -18000000 -18000000 -18000000 -18000000 -18000000 -18000000 -18000000 -18000000
+Eastern Standard Time|Eastern Daylight Time|EST|EDT
+India Standard Time|GMT+05:30|GMT+01:00|GMT-03:30
+style: Illegal style: 7
+offset: -14400000 -18000000
+same rules: true false true false
+shifted: -14400000 -14400000 -10800000
+ids: true true false
+default: GMT
+date: Tue Jan 14 19:00:00 EST 2025 | Mon Jul 14 20:00:00 EDT 2025
+default again: GMT
+US: use=true dst=3600000 -480 -420D -480 -480 -420D -420D -420D -420D -420D -420D -420D -420D -420D -480
+EU: use=true dst=3600000 60 120D 60 60 60 60 60 120D 120D 60 120D 120D 120D 60
+AU: use=true dst=3600000 660D 600 660D 660D 660D 660D 660D 660D 660D 660D 600 600 600 660D
+DOM: use=true dst=1800000 0 30D 0 0 0 0 0 0 0 0 30D 0 30D 0
+LE: use=true dst=3600000 0 60D 0 0 0 0 0 0 0 0 0 60D 60D 0
+Fixed: use=false dst=0 -300 -300 -300 -300 -300 -300 -300 -300 -300 -300 -300 -300 -300 -300
+fields: -28800000 -25200000 -28800000
+start year: -28800000 true false true false
+bad month: IllegalArgumentException
+bad mode: IllegalArgumentException
+America/New_York 1736899200000: 1 2025-1-14 19:0:0 dow=3 doy=14 zone=-18000000 dst=0
+America/New_York 1752537600000: 1 2025-7-14 20:0:0 dow=2 doy=195 zone=-18000000 dst=3600000
+America/New_York 1338508800000: 1 2012-5-31 20:0:0 dow=5 doy=152 zone=-18000000 dst=3600000
+America/New_York -2208988800000: 1 1899-12-31 19:0:0 dow=1 doy=365 zone=-18000000 dst=0
+America/New_York -631152000000: 1 1949-12-31 19:0:0 dow=7 doy=365 zone=-18000000 dst=0
+Australia/Sydney 1736899200000: 1 2025-1-15 11:0:0 dow=4 doy=15 zone=36000000 dst=3600000
+Australia/Sydney 1752537600000: 1 2025-7-15 10:0:0 dow=3 doy=196 zone=36000000 dst=0
+Australia/Sydney 1338508800000: 1 2012-6-1 10:0:0 dow=6 doy=153 zone=36000000 dst=0
+Australia/Sydney -2208988800000: 1 1900-1-1 10:0:0 dow=2 doy=1 zone=36000000 dst=0
+Australia/Sydney -631152000000: 1 1950-1-1 10:0:0 dow=1 doy=1 zone=36000000 dst=0
+Europe/Moscow 1736899200000: 1 2025-1-15 3:0:0 dow=4 doy=15 zone=10800000 dst=0
+Europe/Moscow 1752537600000: 1 2025-7-15 3:0:0 dow=3 doy=196 zone=10800000 dst=0
+Europe/Moscow 1338508800000: 1 2012-6-1 4:0:0 dow=6 doy=153 zone=14400000 dst=0
+Europe/Moscow -2208988800000: 1 1900-1-1 2:30:17 dow=2 doy=1 zone=9017000 dst=0
+Europe/Moscow -631152000000: 1 1950-1-1 3:0:0 dow=1 doy=1 zone=10800000 dst=0
+Asia/Kolkata 1736899200000: 1 2025-1-15 5:30:0 dow=4 doy=15 zone=19800000 dst=0
+Asia/Kolkata 1752537600000: 1 2025-7-15 5:30:0 dow=3 doy=196 zone=19800000 dst=0
+Asia/Kolkata 1338508800000: 1 2012-6-1 5:30:0 dow=6 doy=153 zone=19800000 dst=0
+Asia/Kolkata -2208988800000: 1 1900-1-1 5:21:10 dow=2 doy=1 zone=19270000 dst=0
+Asia/Kolkata -631152000000: 1 1950-1-1 5:30:0 dow=1 doy=1 zone=19800000 dst=0
+local 2025-7-15 12:0 -> 1752595200000 1 2025-7-15 12:0:0 dow=3 doy=196 zone=-18000000 dst=3600000
+local 2025-3-9 2:30 -> 1741505400000 1 2025-3-9 3:30:0 dow=1 doy=68 zone=-18000000 dst=3600000
+local 2025-3-9 3:30 -> 1741505400000 1 2025-3-9 3:30:0 dow=1 doy=68 zone=-18000000 dst=3600000
+local 2025-11-2 0:30 -> 1762057800000 1 2025-11-2 0:30:0 dow=1 doy=306 zone=-18000000 dst=3600000
+local 2025-11-2 2:30 -> 1762068600000 1 2025-11-2 2:30:0 dow=1 doy=306 zone=-18000000 dst=0
+local 1900-1-1 0:0 -> -2208970800000 1 1900-1-1 0:0:0 dow=2 doy=1 zone=-18000000 dst=0
+add day: 1741579200000 1 2025-3-10 0:0:0 dow=2 doy=69 zone=-18000000 dst=3600000
+add hours: 1741665600000 1 2025-3-11 0:0:0 dow=3 doy=70 zone=-18000000 dst=3600000
+add day: 1762146000000 1 2025-11-3 0:0:0 dow=2 doy=307 zone=-18000000 dst=0
+simple: 1 2025-7-14 17:0:0 dow=2 doy=195 zone=-28800000 dst=3600000
+simple gap: 1741512600000

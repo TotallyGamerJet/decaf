@@ -108,6 +108,9 @@ func Install(vm *jvm.VM, opts Options) error {
 	l.registerMemory(reg)
 	l.registerMisc(reg)
 	l.registerDigests(reg)
+	l.registerUnicode(reg)
+	l.registerLocales(reg)
+	l.registerZones(reg)
 	return errors.Join(errs...)
 }
 
@@ -120,8 +123,9 @@ type library struct {
 	files map[int64]*openFile // open file descriptors
 	next  int64
 
-	mem memory // OSMemory's simulated native heap
-	zip zipStreams
+	mem   memory // OSMemory's simulated native heap
+	zip   zipStreams
+	zones zones // ZoneInfo's time zones
 }
 
 // builtinLibraries are the native libraries Harmony's classes load whose
