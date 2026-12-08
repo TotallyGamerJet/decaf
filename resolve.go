@@ -21,7 +21,29 @@ type resolved struct {
 	method *Method
 	str    *Object
 	err    *linkError
+
+	// site caches the method selected for the first receiver class an
+	// invoke instruction using this entry saw: the call sites of most
+	// entries see one class.
+	site atomic.Pointer[callSite]
+
+	// checked has a bit for each field or invoke instruction, by opcodeBit,
+	// that has passed the checks resolveFieldFor or resolveInvoke make of
+	// this field or method, which need not be made again.
+	checked atomic.Uint32
 }
+
+// A callSite is a selection an invoke instruction made: op on an object of
+// class recv calls sel.
+type callSite struct {
+	op   Opcode
+	recv *Class
+	sel  *Method
+}
+
+// opcodeBit is the bit of resolved.checked for a field or invoke opcode,
+// getstatic through invokeinterface.
+func opcodeBit(op Opcode) uint32 { return 1 << (op - Getstatic) }
 
 func (c *Class) cached(idx int) *resolved {
 	if idx <= 0 || idx >= len(c.rcp) {
@@ -299,12 +321,10 @@ func (c *Class) selectVirtual(m *Method) *Method {
 	if m.flags.Has(AccPrivate) || m.flags.Has(AccFinal) && !m.class.IsInterface() {
 		return m
 	}
-	c.selectMu.Lock()
-	sel, ok := c.selected[m]
-	c.selectMu.Unlock()
-	if ok {
-		return sel
+	if sel, ok := c.selected.Load(m); ok {
+		return sel.(*Method)
 	}
+	var sel *Method
 	start := c
 	if c.elem != nil || c.IsInterface() {
 		start = c.vm.objectClass
@@ -319,12 +339,7 @@ func (c *Class) selectVirtual(m *Method) *Method {
 	if sel != nil && sel.flags.Has(AccAbstract) {
 		sel = nil
 	}
-	c.selectMu.Lock()
-	if c.selected == nil {
-		c.selected = map[*Method]*Method{}
-	}
-	c.selected[m] = sel
-	c.selectMu.Unlock()
+	c.selected.Store(m, sel)
 	return sel
 }
 

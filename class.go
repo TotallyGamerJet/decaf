@@ -56,9 +56,9 @@ type Class struct {
 	initWait   []*Thread  // threads waiting for initialization to finish
 	rcp        []rcpEntry // resolved constant pool
 	mirror     atomic.Pointer[Object]
-	selectMu   sync.Mutex
-	selected   map[*Method]*Method // invokevirtual selection cache
-	ifaceSet   map[*Class]bool     // all superinterfaces, for subtype checks
+	selected   sync.Map        // *Method to *Method: invokevirtual selections
+	iselected  sync.Map        // *Method to *Method: invokeinterface selections that passed its checks
+	ifaceSet   map[*Class]bool // all superinterfaces, for subtype checks
 	stringSlot struct{ value, offset, count, hash int }
 	volMu      sync.Mutex // guards volatile static fields
 }
@@ -239,6 +239,7 @@ type Field struct {
 	desc  string
 	flags AccessFlags
 	slot  int // index into the object's fields or the class's statics
+	slots int // operand stack slots the value takes: 1, or 2 for long and double
 	info  *FieldInfo
 }
 
@@ -272,8 +273,10 @@ type Method struct {
 	code     *Code
 	params   []FieldType
 	ret      FieldType
-	argSlots int // local slots taken by the arguments, receiver included
-	argCount int // Values taken by the arguments, receiver included
+	argSlots int  // local slots taken by the arguments, receiver included
+	argCount int  // Values taken by the arguments, receiver included
+	retSlots int  // operand stack slots the result takes
+	empty    bool // the code is just return, and the method not synchronized
 
 	native atomic.Pointer[NativeFunc]
 }

@@ -419,7 +419,7 @@ func (c *Class) layoutFields() {
 	}
 	statics := 0
 	for _, fi := range c.file.Fields {
-		f := &Field{class: c, name: fi.Name, desc: fi.Descriptor, flags: fi.AccessFlags, info: fi}
+		f := &Field{class: c, name: fi.Name, desc: fi.Descriptor, flags: fi.AccessFlags, info: fi, slots: FieldType(fi.Descriptor).Slots()}
 		if f.IsStatic() {
 			f.slot = statics
 			statics++
@@ -442,7 +442,9 @@ func (c *Class) makeMethods() error {
 			return linkErrorf("java/lang/ClassFormatError", "%v", err)
 		}
 		m := &Method{class: c, name: mi.Name, desc: mi.Descriptor, flags: mi.AccessFlags, info: mi,
-			code: mi.Code, params: md.Params, ret: md.Return, argSlots: md.ArgSlots(), argCount: len(md.Params)}
+			code: mi.Code, params: md.Params, ret: md.Return, retSlots: md.Return.Slots(),
+			argSlots: md.ArgSlots(), argCount: len(md.Params)}
+		m.empty = m.code != nil && string(m.code.Bytecode) == string([]byte{byte(Return)}) && !m.flags.Has(AccSynchronized)
 		if !m.IsStatic() {
 			m.argSlots++
 			m.argCount++

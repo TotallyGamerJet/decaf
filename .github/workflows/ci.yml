@@ -73,6 +73,8 @@ jobs:
           go-version-file: go.mod
           cache: false
       - run: go test -race ./...
+      - name: benchmarks run
+        run: go test -race -run '^$' -bench . -benchtime 1x ./...
 
   wasm:
     runs-on: ubuntu-latest

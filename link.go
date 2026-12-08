@@ -13,7 +13,9 @@ import (
 // A class that fails verification stays unlinked and every later attempt
 // fails the same way.
 func (c *Class) link(t *Thread) error {
-	if c.file == nil {
+	// Every state from linked on means the class and its supertypes
+	// linked, so the common case takes no locks.
+	if c.file == nil || c.state.Load() >= stateLinked {
 		return nil
 	}
 	if c.super != nil {

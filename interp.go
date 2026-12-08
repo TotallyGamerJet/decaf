@@ -280,8 +280,10 @@ func (t *Thread) run(base int) (ret Value, err error) {
 			locals[i+1] = Value{}
 			pc++
 
-		// Array loads and stores.
-		case Iaload, Laload, Faload, Daload, Aaload, Baload, Caload, Saload:
+		// Array loads and stores. The verifier checks that each array
+		// has the element type of its instruction; badArray is for the
+		// unverified case where it does not.
+		case Iaload:
 			sp--
 			i = int(int32(stack[sp].n))
 			obj = stack[sp-1].r
@@ -290,35 +292,317 @@ func (t *Thread) run(base int) (ret Value, err error) {
 				err = t.newThrowable("java/lang/NullPointerException", "")
 				goto exception
 			}
-			if i < 0 || i >= obj.Len() {
+			if arr, ok := obj.data.([]int32); !ok {
+				f.pc = pc
+				err = badArray(obj)
+				goto exception
+			} else if uint(i) >= uint(len(arr)) {
 				f.pc = pc
 				err = t.indexError(i)
 				goto exception
-			}
-			switch arr := obj.data.(type) {
-			case []int32:
-				stack[sp-1] = Value{n: int64(arr[i])}
-			case []int64:
-				stack[sp-1] = Value{n: arr[i]}
-				stack[sp] = Value{}
-				sp++
-			case []float32:
-				stack[sp-1] = Value{n: int64(math.Float32bits(arr[i]))}
-			case []float64:
-				stack[sp-1] = Value{n: int64(math.Float64bits(arr[i]))}
-				stack[sp] = Value{}
-				sp++
-			case []*Object:
-				stack[sp-1] = Value{r: arr[i]}
-			case []int8:
-				stack[sp-1] = Value{n: int64(arr[i])}
-			case []uint16:
-				stack[sp-1] = Value{n: int64(arr[i])}
-			case []int16:
+			} else {
 				stack[sp-1] = Value{n: int64(arr[i])}
 			}
 			pc++
-		case Iastore, Fastore, Aastore, Bastore, Castore, Sastore:
+		case Laload:
+			sp--
+			i = int(int32(stack[sp].n))
+			obj = stack[sp-1].r
+			if obj == nil {
+				f.pc = pc
+				err = t.newThrowable("java/lang/NullPointerException", "")
+				goto exception
+			}
+			if arr, ok := obj.data.([]int64); !ok {
+				f.pc = pc
+				err = badArray(obj)
+				goto exception
+			} else if uint(i) >= uint(len(arr)) {
+				f.pc = pc
+				err = t.indexError(i)
+				goto exception
+			} else {
+				stack[sp-1] = Value{n: arr[i]}
+				stack[sp] = Value{}
+				sp++
+			}
+			pc++
+		case Faload:
+			sp--
+			i = int(int32(stack[sp].n))
+			obj = stack[sp-1].r
+			if obj == nil {
+				f.pc = pc
+				err = t.newThrowable("java/lang/NullPointerException", "")
+				goto exception
+			}
+			if arr, ok := obj.data.([]float32); !ok {
+				f.pc = pc
+				err = badArray(obj)
+				goto exception
+			} else if uint(i) >= uint(len(arr)) {
+				f.pc = pc
+				err = t.indexError(i)
+				goto exception
+			} else {
+				stack[sp-1] = Value{n: int64(math.Float32bits(arr[i]))}
+			}
+			pc++
+		case Daload:
+			sp--
+			i = int(int32(stack[sp].n))
+			obj = stack[sp-1].r
+			if obj == nil {
+				f.pc = pc
+				err = t.newThrowable("java/lang/NullPointerException", "")
+				goto exception
+			}
+			if arr, ok := obj.data.([]float64); !ok {
+				f.pc = pc
+				err = badArray(obj)
+				goto exception
+			} else if uint(i) >= uint(len(arr)) {
+				f.pc = pc
+				err = t.indexError(i)
+				goto exception
+			} else {
+				stack[sp-1] = Value{n: int64(math.Float64bits(arr[i]))}
+				stack[sp] = Value{}
+				sp++
+			}
+			pc++
+		case Aaload:
+			sp--
+			i = int(int32(stack[sp].n))
+			obj = stack[sp-1].r
+			if obj == nil {
+				f.pc = pc
+				err = t.newThrowable("java/lang/NullPointerException", "")
+				goto exception
+			}
+			if arr, ok := obj.data.([]*Object); !ok {
+				f.pc = pc
+				err = badArray(obj)
+				goto exception
+			} else if uint(i) >= uint(len(arr)) {
+				f.pc = pc
+				err = t.indexError(i)
+				goto exception
+			} else {
+				stack[sp-1] = Value{r: arr[i]}
+			}
+			pc++
+		case Baload:
+			sp--
+			i = int(int32(stack[sp].n))
+			obj = stack[sp-1].r
+			if obj == nil {
+				f.pc = pc
+				err = t.newThrowable("java/lang/NullPointerException", "")
+				goto exception
+			}
+			if arr, ok := obj.data.([]int8); !ok {
+				f.pc = pc
+				err = badArray(obj)
+				goto exception
+			} else if uint(i) >= uint(len(arr)) {
+				f.pc = pc
+				err = t.indexError(i)
+				goto exception
+			} else {
+				stack[sp-1] = Value{n: int64(arr[i])}
+			}
+			pc++
+		case Caload:
+			sp--
+			i = int(int32(stack[sp].n))
+			obj = stack[sp-1].r
+			if obj == nil {
+				f.pc = pc
+				err = t.newThrowable("java/lang/NullPointerException", "")
+				goto exception
+			}
+			if arr, ok := obj.data.([]uint16); !ok {
+				f.pc = pc
+				err = badArray(obj)
+				goto exception
+			} else if uint(i) >= uint(len(arr)) {
+				f.pc = pc
+				err = t.indexError(i)
+				goto exception
+			} else {
+				stack[sp-1] = Value{n: int64(arr[i])}
+			}
+			pc++
+		case Saload:
+			sp--
+			i = int(int32(stack[sp].n))
+			obj = stack[sp-1].r
+			if obj == nil {
+				f.pc = pc
+				err = t.newThrowable("java/lang/NullPointerException", "")
+				goto exception
+			}
+			if arr, ok := obj.data.([]int16); !ok {
+				f.pc = pc
+				err = badArray(obj)
+				goto exception
+			} else if uint(i) >= uint(len(arr)) {
+				f.pc = pc
+				err = t.indexError(i)
+				goto exception
+			} else {
+				stack[sp-1] = Value{n: int64(arr[i])}
+			}
+			pc++
+		case Iastore:
+			sp -= 3
+			obj = stack[sp].r
+			i = int(int32(stack[sp+1].n))
+			if obj == nil {
+				f.pc = pc
+				err = t.newThrowable("java/lang/NullPointerException", "")
+				goto exception
+			}
+			if arr, ok := obj.data.([]int32); !ok {
+				f.pc = pc
+				err = badArray(obj)
+				goto exception
+			} else if uint(i) >= uint(len(arr)) {
+				f.pc = pc
+				err = t.indexError(i)
+				goto exception
+			} else {
+				arr[i] = int32(stack[sp+2].n)
+			}
+			pc++
+		case Fastore:
+			sp -= 3
+			obj = stack[sp].r
+			i = int(int32(stack[sp+1].n))
+			if obj == nil {
+				f.pc = pc
+				err = t.newThrowable("java/lang/NullPointerException", "")
+				goto exception
+			}
+			if arr, ok := obj.data.([]float32); !ok {
+				f.pc = pc
+				err = badArray(obj)
+				goto exception
+			} else if uint(i) >= uint(len(arr)) {
+				f.pc = pc
+				err = t.indexError(i)
+				goto exception
+			} else {
+				arr[i] = math.Float32frombits(uint32(stack[sp+2].n))
+			}
+			pc++
+		case Bastore:
+			sp -= 3
+			obj = stack[sp].r
+			i = int(int32(stack[sp+1].n))
+			if obj == nil {
+				f.pc = pc
+				err = t.newThrowable("java/lang/NullPointerException", "")
+				goto exception
+			}
+			if arr, ok := obj.data.([]int8); !ok {
+				f.pc = pc
+				err = badArray(obj)
+				goto exception
+			} else if uint(i) >= uint(len(arr)) {
+				f.pc = pc
+				err = t.indexError(i)
+				goto exception
+			} else {
+				arr[i] = int8(stack[sp+2].n)
+			}
+			pc++
+		case Castore:
+			sp -= 3
+			obj = stack[sp].r
+			i = int(int32(stack[sp+1].n))
+			if obj == nil {
+				f.pc = pc
+				err = t.newThrowable("java/lang/NullPointerException", "")
+				goto exception
+			}
+			if arr, ok := obj.data.([]uint16); !ok {
+				f.pc = pc
+				err = badArray(obj)
+				goto exception
+			} else if uint(i) >= uint(len(arr)) {
+				f.pc = pc
+				err = t.indexError(i)
+				goto exception
+			} else {
+				arr[i] = uint16(stack[sp+2].n)
+			}
+			pc++
+		case Sastore:
+			sp -= 3
+			obj = stack[sp].r
+			i = int(int32(stack[sp+1].n))
+			if obj == nil {
+				f.pc = pc
+				err = t.newThrowable("java/lang/NullPointerException", "")
+				goto exception
+			}
+			if arr, ok := obj.data.([]int16); !ok {
+				f.pc = pc
+				err = badArray(obj)
+				goto exception
+			} else if uint(i) >= uint(len(arr)) {
+				f.pc = pc
+				err = t.indexError(i)
+				goto exception
+			} else {
+				arr[i] = int16(stack[sp+2].n)
+			}
+			pc++
+		case Lastore:
+			sp -= 4
+			obj = stack[sp].r
+			i = int(int32(stack[sp+1].n))
+			if obj == nil {
+				f.pc = pc
+				err = t.newThrowable("java/lang/NullPointerException", "")
+				goto exception
+			}
+			if arr, ok := obj.data.([]int64); !ok {
+				f.pc = pc
+				err = badArray(obj)
+				goto exception
+			} else if uint(i) >= uint(len(arr)) {
+				f.pc = pc
+				err = t.indexError(i)
+				goto exception
+			} else {
+				arr[i] = stack[sp+2].n
+			}
+			pc++
+		case Dastore:
+			sp -= 4
+			obj = stack[sp].r
+			i = int(int32(stack[sp+1].n))
+			if obj == nil {
+				f.pc = pc
+				err = t.newThrowable("java/lang/NullPointerException", "")
+				goto exception
+			}
+			if arr, ok := obj.data.([]float64); !ok {
+				f.pc = pc
+				err = badArray(obj)
+				goto exception
+			} else if uint(i) >= uint(len(arr)) {
+				f.pc = pc
+				err = t.indexError(i)
+				goto exception
+			} else {
+				arr[i] = math.Float64frombits(uint64(stack[sp+2].n))
+			}
+			pc++
+		case Aastore:
 			sp -= 3
 			obj = stack[sp].r
 			i = int(int32(stack[sp+1].n))
@@ -328,51 +612,21 @@ func (t *Thread) run(base int) (ret Value, err error) {
 				err = t.newThrowable("java/lang/NullPointerException", "")
 				goto exception
 			}
-			if i < 0 || i >= obj.Len() {
+			if arr, ok := obj.data.([]*Object); !ok {
+				f.pc = pc
+				err = badArray(obj)
+				goto exception
+			} else if uint(i) >= uint(len(arr)) {
 				f.pc = pc
 				err = t.indexError(i)
 				goto exception
-			}
-			switch arr := obj.data.(type) {
-			case []int32:
-				arr[i] = int32(v.n)
-			case []float32:
-				arr[i] = math.Float32frombits(uint32(v.n))
-			case []*Object:
-				if v.r != nil && !v.r.class.assignableTo(obj.class.elem) {
+			} else {
+				if v.r != nil && v.r.class != obj.class.elem && !v.r.class.assignableTo(obj.class.elem) {
 					f.pc = pc
 					err = t.newThrowable("java/lang/ArrayStoreException", v.r.class.JavaName())
 					goto exception
 				}
 				arr[i] = v.r
-			case []int8:
-				arr[i] = int8(v.n)
-			case []uint16:
-				arr[i] = uint16(v.n)
-			case []int16:
-				arr[i] = int16(v.n)
-			}
-			pc++
-		case Lastore, Dastore:
-			sp -= 4
-			obj = stack[sp].r
-			i = int(int32(stack[sp+1].n))
-			v = stack[sp+2]
-			if obj == nil {
-				f.pc = pc
-				err = t.newThrowable("java/lang/NullPointerException", "")
-				goto exception
-			}
-			if i < 0 || i >= obj.Len() {
-				f.pc = pc
-				err = t.indexError(i)
-				goto exception
-			}
-			switch arr := obj.data.(type) {
-			case []int64:
-				arr[i] = v.n
-			case []float64:
-				arr[i] = math.Float64frombits(uint64(v.n))
 			}
 			pc++
 
@@ -806,7 +1060,7 @@ func (t *Thread) run(base int) (ret Value, err error) {
 				}
 				f.lockObj = nil
 			}
-			n = f.m.ret.Slots()
+			n = f.m.retSlots
 			t.popFrame()
 			if len(t.frames) == base {
 				return v, nil
@@ -828,7 +1082,7 @@ func (t *Thread) run(base int) (ret Value, err error) {
 			if fld, err = t.resolveFieldFor(f.class, u16(code, pc+1), Opcode(code[pc])); err != nil {
 				goto exception
 			}
-			n = FieldType(fld.desc).Slots()
+			n = fld.slots
 			switch Opcode(code[pc]) {
 			case Getstatic:
 				stack[sp] = fld.class.getStatic(fld)
@@ -877,37 +1131,17 @@ func (t *Thread) run(base int) (ret Value, err error) {
 					err = t.newThrowable("java/lang/NullPointerException", "")
 					goto exception
 				}
-				switch Opcode(code[pc]) {
-				case Invokevirtual:
-					sel := obj.class.selectVirtual(m)
-					if sel == nil {
-						err = linkErrorf("java/lang/AbstractMethodError", "%s", m)
+				op := Opcode(code[pc])
+				r := f.class.cached(u16(code, pc+1))
+				if cs := r.site.Load(); cs != nil && cs.recv == obj.class && cs.op == op {
+					m = cs.sel
+				} else {
+					if m, err = t.dispatch(f.class, op, obj.class, m); err != nil {
 						goto exception
 					}
-					m = sel
-				case Invokeinterface:
-					if !obj.class.implements(m.class) && m.class != vm.objectClass {
-						err = linkErrorf("java/lang/IncompatibleClassChangeError", "Class %s does not implement the requested interface %s",
-							obj.class.JavaName(), m.class.JavaName())
-						goto exception
+					if cs == nil {
+						r.site.CompareAndSwap(nil, &callSite{op: op, recv: obj.class, sel: m})
 					}
-					sel := obj.class.selectInterface(m)
-					switch {
-					case sel == nil, sel.flags.Has(AccAbstract):
-						err = linkErrorf("java/lang/AbstractMethodError", "%s.%s%s", obj.class.JavaName(), m.name, m.desc)
-						goto exception
-					case !sel.flags.Has(AccPublic):
-						err = linkErrorf("java/lang/IllegalAccessError", "%s.%s%s", obj.class.JavaName(), m.name, m.desc)
-						goto exception
-					}
-					m = sel
-				default: // Invokespecial
-					sel := f.class.selectSpecial(m)
-					if sel == nil || sel.flags.Has(AccAbstract) {
-						err = linkErrorf("java/lang/AbstractMethodError", "%s", m)
-						goto exception
-					}
-					m = sel
 				}
 			}
 			sp -= n
@@ -927,7 +1161,7 @@ func (t *Thread) run(base int) (ret Value, err error) {
 				if v, err = t.callNative(m, args); err != nil {
 					goto exception
 				}
-				if n = m.ret.Slots(); n > 0 {
+				if n = m.retSlots; n > 0 {
 					stack[sp] = v
 					if n == 2 {
 						stack[sp+1] = Value{}
@@ -939,6 +1173,13 @@ func (t *Thread) run(base int) (ret Value, err error) {
 			}
 			if err = m.class.link(t); err != nil {
 				goto exception
+			}
+			if m.empty {
+				// Such as Object.<init>, which every constructor calls:
+				// there is nothing to run, so no frame is made.
+				clear(stack[sp : sp+n])
+				pc += invokeLen(code[pc])
+				continue
 			}
 			{
 				callee, perr := t.pushFrame(m)
@@ -1247,11 +1488,19 @@ func (t *Thread) ldc(c *Class, idx int) (Value, error) {
 // the instruction can use it (JVMS §6 getfield, putfield, getstatic,
 // putstatic), initializing the class for static fields.
 func (t *Thread) resolveFieldFor(c *Class, idx int, op Opcode) (*Field, error) {
+	static := op == Getstatic || op == Putstatic
+	if r := c.cached(idx); r != nil && r.checked.Load()&opcodeBit(op) != 0 {
+		if static {
+			if err := r.field.class.initialize(t); err != nil {
+				return nil, err
+			}
+		}
+		return r.field, nil
+	}
 	f, err := c.resolveField(t, idx)
 	if err != nil {
 		return nil, err
 	}
-	static := op == Getstatic || op == Putstatic
 	if f.IsStatic() != static {
 		kind := "Expected static field "
 		if static {
@@ -1262,6 +1511,7 @@ func (t *Thread) resolveFieldFor(c *Class, idx int, op Opcode) (*Field, error) {
 	if (op == Putfield || op == Putstatic) && f.flags.Has(AccFinal) && f.class != c {
 		return nil, linkErrorf("java/lang/IllegalAccessError", "Field %s.%s is final", f.class.JavaName(), f.name)
 	}
+	c.cached(idx).checked.Or(opcodeBit(op))
 	if static {
 		if err := f.class.initialize(t); err != nil {
 			return nil, err
@@ -1273,6 +1523,14 @@ func (t *Thread) resolveFieldFor(c *Class, idx int, op Opcode) (*Field, error) {
 // resolveInvoke resolves the method of an invoke instruction and checks
 // the instruction can call it, initializing the class for invokestatic.
 func (t *Thread) resolveInvoke(c *Class, op Opcode, idx int) (*Method, error) {
+	if r := c.cached(idx); r != nil && r.checked.Load()&opcodeBit(op) != 0 {
+		if op == Invokestatic {
+			if err := r.method.class.initialize(t); err != nil {
+				return nil, err
+			}
+		}
+		return r.method, nil
+	}
 	k := c.file.ConstantPool[idx]
 	if (op == Invokeinterface) != (k.Tag == TagInterfaceMethodref) {
 		return nil, linkErrorf("java/lang/VerifyError", "%v of %v entry", op, k.Tag)
@@ -1293,12 +1551,55 @@ func (t *Thread) resolveInvoke(c *Class, op Opcode, idx int) (*Method, error) {
 			return nil, linkErrorf("java/lang/NoSuchMethodError", "%s", m)
 		}
 	}
+	c.cached(idx).checked.Or(opcodeBit(op))
 	if op == Invokestatic {
 		if err := m.class.initialize(t); err != nil {
 			return nil, err
 		}
 	}
 	return m, nil
+}
+
+// dispatch selects the method that invokevirtual, invokeinterface or
+// invokespecial in class c calls on an object of class recv for the
+// resolved method m, or returns the error the instruction throws.
+func (t *Thread) dispatch(c *Class, op Opcode, recv *Class, m *Method) (*Method, error) {
+	switch op {
+	case Invokevirtual:
+		if sel := recv.selectVirtual(m); sel != nil {
+			return sel, nil
+		}
+		return nil, linkErrorf("java/lang/AbstractMethodError", "%s", m)
+	case Invokeinterface:
+		if sel, ok := recv.iselected.Load(m); ok {
+			return sel.(*Method), nil
+		}
+		if !recv.implements(m.class) && m.class != t.vm.objectClass {
+			return nil, linkErrorf("java/lang/IncompatibleClassChangeError", "Class %s does not implement the requested interface %s",
+				recv.JavaName(), m.class.JavaName())
+		}
+		sel := recv.selectInterface(m)
+		switch {
+		case sel == nil, sel.flags.Has(AccAbstract):
+			return nil, linkErrorf("java/lang/AbstractMethodError", "%s.%s%s", recv.JavaName(), m.name, m.desc)
+		case !sel.flags.Has(AccPublic):
+			return nil, linkErrorf("java/lang/IllegalAccessError", "%s.%s%s", recv.JavaName(), m.name, m.desc)
+		}
+		recv.iselected.Store(m, sel)
+		return sel, nil
+	default: // Invokespecial
+		sel := c.selectSpecial(m)
+		if sel == nil || sel.flags.Has(AccAbstract) {
+			return nil, linkErrorf("java/lang/AbstractMethodError", "%s", m)
+		}
+		return sel, nil
+	}
+}
+
+// badArray is the error of an array instruction used on an array of
+// another element type, which verified code does not do.
+func badArray(obj *Object) error {
+	return linkErrorf("java/lang/VerifyError", "array instruction on %s", obj.class.JavaName())
 }
 
 // indexError makes an ArrayIndexOutOfBoundsException for index i.

@@ -325,7 +325,7 @@ classPath, jar, err := decaf.JARClassPath(fsys, "app.jar", decaf.JARLimits{})
 | 8 | Threads and monitors | done |
 | 9 | JAR loading | done |
 | 10 | Class library: Apache Harmony subset with Go natives (`harmony`) | done: runs the test programs identically to JDK 8; ICU4J only behind java.text |
-| 11 | Conformance review, benchmarks, portability | pending |
+| 11 | Conformance review, benchmarks, portability | benchmarks and a first optimization pass done (see Performance) |
 
 ## Coverage matrix
 
@@ -488,10 +488,62 @@ and FileOutputStream on file descriptors 0-2, and the `registerNatives` /
   cross-compiled for linux/arm64, windows/amd64 and darwin/amd64. Windows
   and Linux runs on the Parallels VMs are left for phase 11.
 
+## Performance
+
+`harmony/bench_test.go` runs the workloads of
+`harmony/testdata/src/bench/Bench.java` on the Harmony library, each
+called once from Go with `b.N` as its repeat count, and
+`BenchmarkStartup` makes a VM with the library and runs a small program.
+CI runs them once each under `-race` so that they keep working:
+
+    cd harmony && go test -run '^$' -bench . -benchmem
+
+Apple M1 Max, Go 1.26, before and after the first optimization pass
+(ns per repeat):
+
+| Workload | Before | After | What a repeat is |
+|---|---:|---:|---|
+| loop | 85 | 84 | ~28 bytecodes of int and long arithmetic |
+| calls | 84 | 61 | a static call |
+| virtual | 153 | 105 | a virtual call at a site seeing two classes |
+| iface | 143 | 90 | an interface call and a field update |
+| alloc | 335 | 234 | `new` of a small object, its constructor, field reads |
+| sieve | 1,377,000 | 1,280,000 | a sieve of Eratosthenes to 8192 |
+| strings | 8,900 | 6,020 | StringBuilder appends, toString, hashCode |
+| collections | 1,090,000 | 487,000 | 100 HashMap puts and gets, an ArrayList sort |
+| regex | 687,000 | 353,000 | finding three e-mail addresses in a line |
+| exceptions | 469 | 277 | a throw caught one frame up |
+| sync | 152 | 123 | a synchronized method and a synchronized block |
+| startup | 43 ms | 35 ms | NewVM, harmony.Install, a small program |
+
+What changed:
+
+- `Class.link` returns at once for a linked class; it took every
+  superclass's lock on every call, a third of the time in collections.
+- A resolved constant-pool entry remembers which field and invoke
+  instructions have passed their checks, so they are not repeated.
+- Each invoke entry caches the method selected for the first receiver
+  class it sees; other classes use per-class `sync.Map` caches for
+  invokevirtual and invokeinterface (whose checks are cached with the
+  selection), in place of a mutex-guarded map and a hierarchy walk.
+- Array instructions make one type assertion each, in place of two type
+  switches.
+- Fields and methods record their slot counts; methods whose code is just
+  `return` (such as `Object.<init>`) are not given a frame.
+- `harmony.BootClassPath` opens the embedded archives once and shares
+  them between VMs.
+
+What is left: the interpreter now spends its time dispatching, about 3 ns
+a bytecode, on the `switch` of `Thread.run`. Keeping the instruction
+budget in a local saves only ~4%. Larger gains need a different design:
+decoding each method once into instructions with their resolved operands
+and fused common sequences. Startup is mostly verification (~40%) and
+class parsing. (On macOS, CPU profiles badly under-sample the
+interpreter; profile the linux/arm64 test binary in Docker instead.)
+
 ## Remaining work
 
 In order. Each item lists what "done" means.
 
-1. **Phase 11.** Conformance matrix review, benchmarks (interpreter loop,
-   calls, allocation), Windows and Linux runs on the Parallels VMs, the
-   wasm example, and the remaining documentation.
+1. **Phase 11.** Conformance matrix review, Windows and Linux runs on the
+   Parallels VMs, the wasm example, and the remaining documentation.

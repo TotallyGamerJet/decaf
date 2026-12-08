@@ -10,6 +10,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 
@@ -23,8 +24,15 @@ var harmonyJar string
 var icuJar string
 
 // BootClassPath returns the class library's archives, to use as
-// decaf.Options.BootClassPath: Harmony's classes, then ICU4J's.
+// decaf.Options.BootClassPath: Harmony's classes, then ICU4J's. The
+// archives are opened once and shared by every VM, which may use them at
+// the same time.
 func BootClassPath() ([]fs.FS, error) {
+	path, err := bootClassPath()
+	return slices.Clone(path), err
+}
+
+var bootClassPath = sync.OnceValues(func() ([]fs.FS, error) {
 	var path []fs.FS
 	for _, data := range []string{harmonyJar, icuJar} {
 		j, err := decaf.OpenJAR(strings.NewReader(data), int64(len(data)), decaf.JARLimits{})
@@ -34,7 +42,7 @@ func BootClassPath() ([]fs.FS, error) {
 		path = append(path, j)
 	}
 	return path, nil
-}
+})
 
 // Options configures the class library in one VM.
 type Options struct {
