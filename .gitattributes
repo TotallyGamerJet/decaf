@@ -1,0 +1,3 @@
+# The test fixtures (expected program output, javap listings) must keep
+# their bytes on every platform: no line-ending conversion anywhere.
+* -text
